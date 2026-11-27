@@ -7,6 +7,7 @@ This folder contains all runtime code for the Spawnfile CLI and compiler.
 ```text
 src/
 ├── auth/         # Local auth profile storage and auth import flows
+├── browser/      # `spawnfile/browser`: browser-safe organization resolution, scripted decisions, in-memory rooms
 ├── cli/          # User-facing command parsing and terminal entrypoints
 ├── compiler/     # Graph resolution, compile planning, and artifact emission
 ├── evidenceExportHelper/ # Package-owned local evidence helper recipe and authority

@@ -115,6 +115,7 @@
     "@noopolis/mneme": "^0.1.1",
     "@types/node": "^24.6.0",
     "@vitest/coverage-v8": "^3.2.4",
+    "esbuild": "0.28.2",
     "eslint": "10.10.0",
     "jiti": "2.7.0",
     "tsx": "^4.20.6",
@@ -144,6 +145,10 @@
     "./adapter": {
       "types": "./dist/runtime/adapterPublic.d.ts",
       "import": "./dist/runtime/adapterPublic.js"
+    },
+    "./browser": {
+      "types": "./dist/browser/index.d.ts",
+      "import": "./dist/browser/index.js"
     }
   }
 }
