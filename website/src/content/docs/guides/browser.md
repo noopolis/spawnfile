@@ -59,14 +59,16 @@ These inputs are refused with an error:
 ```ts
 createBrowserOrganization(
   files: Record<string, string>,
-  options: { seed: string }
+  options: { seed: string; root?: string }
 ): BrowserOrganization
 ```
+
+The optional `root` selects a team directory inside the supplied file map. Member references still resolve relative to their declaring team.
 
 | Member | Purpose |
 | --- | --- |
 | `agentIds` | Every agent id, in byte order. |
-| `step(tick)` | Evaluates the decisions scheduled for `tick`. Returns `{ actions, messages }`. |
+| `step(tick, publicVariables?)` | Evaluates scheduled decisions against the last public world readings and the agent’s room history. Returns `{ actions, messages }`. |
 | `send(message)` | Sends one message as an agent account through the same room grants. |
 | `read(account, query?)` | Returns the delivered messages that account can see. |
 | `reset()` | Clears messages and message ids so a new loop starts clean. |
