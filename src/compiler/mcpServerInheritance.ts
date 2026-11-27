@@ -3,8 +3,9 @@ import {
   type McpServer,
   type McpServerEntry,
   type SharedMcpServer
-} from "../manifest/index.js";
-import { SpawnfileError } from "../shared/index.js";
+} from "../manifest/schemas.js";
+// Direct module imports keep this resolver free of Node-only barrels for spawnfile/browser.
+import { SpawnfileError } from "../shared/errors.js";
 
 /**
  * Resolves an agent's effective MCP servers from its team's
