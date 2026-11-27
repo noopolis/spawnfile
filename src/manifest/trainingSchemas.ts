@@ -1,5 +1,8 @@
-import { posix, win32 } from "node:path";
 import { z } from "zod";
+
+/** Equals `posix.isAbsolute || win32.isAbsolute` once backslashes are refused; kept free of `node:path` so the schema loads in a browser. */
+const isAbsolutePortablePath = (value: string): boolean =>
+  value.startsWith("/") || /^[A-Za-z]:\//u.test(value);
 
 export const trainingNameSchema = z.string().regex(/^[A-Za-z0-9_-]+$/u);
 
@@ -15,7 +18,7 @@ export const trainingNamedMapSchema = <T extends z.ZodType>(valueSchema: T) => z
 ).pipe(z.record(trainingNameSchema, valueSchema));
 
 export const trainingRelativePathSchema = z.string().min(1).refine(
-  (value) => !posix.isAbsolute(value) && !win32.isAbsolute(value) && !value.includes("\\"),
+  (value) => !value.includes("\\") && !isAbsolutePortablePath(value),
   { message: "training paths must be relative to the declaring file and use forward slashes" }
 );
 
