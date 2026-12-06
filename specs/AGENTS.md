@@ -14,6 +14,7 @@ specs/
 ├── RELEASE.md               # Drained release: identity no-op, drain/resume, ledger, notifier
 ├── ECOSYSTEM_RUNTIME_BOUNDARIES.md # Cross-project runtime authority and enforcement gates
 ├── USAGE_ACCOUNTING_DESIGN.md # Daimon turn-usage envelope and Spawnfile aggregation design
+├── PLACEMENT.md             # Multi-machine agent placement, target bindings, and composed lifecycle design
 ├── research/
 │   ├── AUTH-NOTES.md        # Authentication research and implementation notes
 │   ├── DIRECT-SURFACES.md   # Direct protocol surface research

@@ -23,6 +23,7 @@ These are the source of truth. Implementation in `src/` must stay aligned with t
 | [TARGETS.md](TARGETS.md) | evolving | Project-neutral target-resource public contracts and staged target-adapter boundary |
 | [ECOSYSTEM_RUNTIME_BOUNDARIES.md](ECOSYSTEM_RUNTIME_BOUNDARIES.md) | normative, evolving | Cross-project runtime authority — lifecycle composition, autonomous agents, world execution, provider ownership, Stele verification, senses/actions/MCP, and enforcement gates |
 | [USAGE_ACCOUNTING_DESIGN.md](USAGE_ACCOUNTING_DESIGN.md) | design, not yet implemented | Usage accounting — the `noopolis.daimon.turn-usage.v1` wire envelope, Daimon-side measurement and ledger, and Spawnfile-side transport, aggregation, and `spawnfile usage` CLI surface |
+| [PLACEMENT.md](PLACEMENT.md) | design, not yet implemented | Multi-machine agent placement: portable placement declarations, operator target bindings, cross-host Moltnet and world reachability, per-target T6 secrets, composed CLI lifecycle, Stele reconciliation, and Live run panel projection |
 
 ## Research
 
