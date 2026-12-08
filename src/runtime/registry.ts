@@ -1,17 +1,13 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { readFile } from "node:fs/promises";
-
-import { parse as parseYaml } from "yaml";
-import { z } from "zod";
 
 import type { DiagnosticReport } from "../report/index.js";
-import type { RuntimeLifecycleStatus } from "../shared/index.js";
 import { SpawnfileError } from "../shared/index.js";
 
 import { builtinRuntimeRegistrations, type LegacyCredentialUidOption } from "./builtinAdapters.generated.js";
 import { type RuntimeAdapterPlugin, validateRuntimeAdapterPlugin } from "./pluginDefinition.js";
 import type { RuntimeAdapter } from "./types.js";
 import type { RuntimeRegistryEntry } from "./registryTypes.js";
+import { parseRuntimeCatalog, readRuntimeCatalog, type RuntimeCatalogEntry } from "./runtimeCatalog.js";
 
 export type { RuntimeRegistryInstall, RuntimeCapabilityReceipts, RuntimeRegistryEntry } from "./registryTypes.js";
 
@@ -31,138 +27,18 @@ const adapterScope = new AsyncLocalStorage<AdapterScope>();
 const selectedRuntimeAdapter = (name: string): RuntimeAdapter | undefined =>
   adapterScope.getStore()?.get(name)?.adapter ?? runtimeAdapters.get(name);
 
-const runtimeInstallSchema = z.discriminatedUnion("kind", [
-  z
-    .object({
-      capability_receipt: z.string().regex(/^sha256:[a-f0-9]{64}$/).optional(),
-      capability_receipts: z
-        .object({
-          amd64: z.string().regex(/^sha256:[a-f0-9]{64}$/).optional(),
-          arm64: z.string().regex(/^sha256:[a-f0-9]{64}$/).optional()
-        })
-        .strict()
-        .refine((receipts) => Object.keys(receipts).length > 0, "capability_receipts must pin at least one architecture")
-        .optional(),
-      contract_manifest_sha256: z.string().regex(/^sha256:[a-f0-9]{64}$/).optional(),
-      digest: z.string().regex(/^sha256:[a-f0-9]{64}$/).optional(),
-      image: z.string().min(1),
-      kind: z.literal("container_image"),
-      tag: z.string().min(1)
-    })
-    .strict()
-    .refine(
-      (install) => !(install.capability_receipt && install.capability_receipts),
-      "capability_receipt and capability_receipts are mutually exclusive"
-    ),
-  z
-    .object({
-      kind: z.literal("npm"),
-      package: z.string().min(1),
-      version: z.string().min(1)
-    })
-    .strict(),
-  z
-    .object({
-      assets: z.record(z.string(), z.string().min(1)),
-      binary: z.string().min(1),
-      kind: z.literal("github_release_archive"),
-      repository: z.string().min(1),
-      tag: z.string().min(1)
-    })
-    .strict(),
-  z
-    .object({
-      kind: z.literal("source_repo")
-    })
-    .strict()
-]);
-
-const runtimeRegistrySchema = z
-  .object({
-    runtimes: z.record(
-      z.string(),
-      z
-        .object({
-          default_branch: z.string().min(1),
-          install: runtimeInstallSchema.optional(),
-          ref: z.string().min(1),
-          remote: z.string().min(1),
-          status: z.enum(["active", "deprecated", "exploratory"])
-        })
-        .strict()
-    )
-  })
-  .strict();
-
-const runtimeRegistryUrl = new URL("../../runtimes.yaml", import.meta.url);
-
 let runtimeRegistryPromise: Promise<RuntimeRegistryEntry[]> | undefined;
 
 const trainingFor = (adapter?: RuntimeAdapter): Pick<RuntimeRegistryEntry, "training"> =>
   adapter?.training ? { training: adapter.training } : {};
 
-export const parseRuntimeRegistry = (source: string): RuntimeRegistryEntry[] => {
-  try {
-    const parsed = runtimeRegistrySchema.parse(parseYaml(source));
+const withTraining = (entries: readonly RuntimeCatalogEntry[]): RuntimeRegistryEntry[] =>
+  entries.map((entry) => ({ ...trainingFor(runtimeAdapters.get(entry.name)), ...entry }));
 
-    return Object.entries(parsed.runtimes)
-      .map(([name, entry]) => ({
-        ...trainingFor(runtimeAdapters.get(name)),
-        defaultBranch: entry.default_branch,
-        install: entry.install?.kind === "container_image"
-          ? {
-              ...(entry.install.capability_receipt
-                ? { capabilityReceipt: entry.install.capability_receipt }
-                : {}),
-              ...(entry.install.capability_receipts
-                ? { capabilityReceipts: { ...entry.install.capability_receipts } }
-                : {}),
-              ...(entry.install.contract_manifest_sha256
-                ? { contractManifestSha256: entry.install.contract_manifest_sha256 }
-                : {}),
-              ...(entry.install.digest ? { digest: entry.install.digest } : {}),
-              image: entry.install.image,
-              kind: entry.install.kind,
-              tag: entry.install.tag
-            }
-          : entry.install,
-        name,
-        ref: entry.ref,
-        remote: entry.remote,
-        status: entry.status
-      }))
-      .sort((left, right) => left.name.localeCompare(right.name));
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      const issue = error.issues[0];
-      throw new SpawnfileError(
-        "runtime_error",
-        `Invalid runtime registry: ${issue.message}`
-      );
-    }
-
-    throw error;
-  }
-};
-
-const readRuntimeRegistry = async (): Promise<RuntimeRegistryEntry[]> => {
-  try {
-    const source = await readFile(runtimeRegistryUrl, "utf8");
-    return parseRuntimeRegistry(source);
-  } catch (error) {
-    if (error instanceof SpawnfileError) {
-      throw error;
-    }
-
-    throw new SpawnfileError(
-      "runtime_error",
-      `Unable to read runtime registry at ${runtimeRegistryUrl.pathname}`
-    );
-  }
-};
+export const parseRuntimeRegistry = (source: string): RuntimeRegistryEntry[] => withTraining(parseRuntimeCatalog(source));
 
 const loadBuiltinCatalog = (): Promise<RuntimeRegistryEntry[]> =>
-  runtimeRegistryPromise ??= readRuntimeRegistry();
+  runtimeRegistryPromise ??= readRuntimeCatalog().then(withTraining);
 
 export const loadRuntimeRegistry = async (): Promise<RuntimeRegistryEntry[]> => {
   const catalog = await loadBuiltinCatalog();

@@ -1,4 +1,5 @@
 import { SpawnfileError } from "../../shared/index.js";
+import { readRuntimeInstall } from "../runtimeCatalog.js";
 import { DAIMON_LOCAL_RUNTIME_IDENTITY_ENV, loadLocalDaimonRuntimeIdentity } from "./localDaimonAuthority.js";
 
 import { DAIMON_DREAM_SCHEDULE_MANIFEST_SHA256, isSupportedDaimonManifestDigest } from "./contractManifest.js";
@@ -12,11 +13,10 @@ const selectedScheduleManifestDigest = async (): Promise<string | undefined> => 
   if (identityPath) {
     return (await loadLocalDaimonRuntimeIdentity(identityPath)).manifestSha256;
   }
-  // Lazy: install.js -> registry.js -> this adapter would otherwise form an import cycle.
-  const { resolveRuntimeInstallSelection } = await import("../install.js");
-  const selection = await resolveRuntimeInstallSelection("daimon");
-  if (selection.kind !== "container_image" || !selection.digest || !(selection.capabilityReceipt || selection.capabilityReceipts)) return undefined;
-  return selection.contractManifestSha256;
+  // The pin in runtimes.yaml, read without the adapter registry, which loads this adapter.
+  const install = await readRuntimeInstall("daimon");
+  if (install?.kind !== "container_image" || !install.digest || !(install.capabilityReceipt || install.capabilityReceipts)) return undefined;
+  return install.contractManifestSha256;
 };
 
 export const hasDaimonScheduleAuthority = async (): Promise<boolean> =>
