@@ -1,10 +1,13 @@
+import {
+  createDockerOrganizationHandoffSession,
+  initializeOrganizationHandoffAuthorityStore,
+  parseCanonicalSha256Digest,
+  type DockerTargetExecFile,
+  type OrganizationHandoffInput,
+} from "../deployment/index.js";
 import { createHash } from "node:crypto";
 import { rm } from "node:fs/promises";
 
-import { createDockerOrganizationHandoffSession } from "../deployment/dockerManager.js";
-import { initializeOrganizationHandoffAuthorityStore } from "../deployment/organizationHandoffAuthorityStore.js";
-import { parseCanonicalSha256Digest, type OrganizationHandoffInput } from "../deployment/organizationHandoffTypes.js";
-import { type DockerTargetExecFile } from "../target/dockerTargetTypes.js";
 import {
   createCanonicalSelectedTargetReceiptBytes,
   parseOpaqueTargetHandle,

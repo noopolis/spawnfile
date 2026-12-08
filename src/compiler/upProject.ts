@@ -1,18 +1,21 @@
+import {
+  createOrganizationReadinessPending,
+  createDockerDeploymentRecord,
+  probeDockerOrganizationReadiness,
+  readDeploymentRecord,
+  recordDeploymentRollback,
+  resolveDockerDeploymentTarget,
+  resolveDeploymentRecordPath,
+  type DeploymentActivation,
+  type DockerTargetExecFile,
+  publishProjectDeploymentRecord,
+  writeDockerDeploymentRecordForRun,
+} from "../deployment/index.js";
+import { requireAuthProfile } from "../auth/index.js";
+import { fileExists } from "../filesystem/index.js";
 import path from "node:path";
 import { readFile, rm } from "node:fs/promises";
 
-import { createOrganizationReadinessPending } from "../deployment/organizationReady.js";
-import {
-  createDockerDeploymentRecord,
-  probeDockerOrganizationReadiness,
-  writeDockerDeploymentRecordForRun
-} from "../deployment/dockerManager.js";
-import { readDeploymentRecord, publishProjectDeploymentRecord } from "../deployment/record.js";
-import { recordDeploymentRollback } from "../deployment/candidateRecording.js";
-import { resolveDockerDeploymentTarget } from "../target/dockerTarget.js";
-import { resolveDeploymentRecordPath } from "../deployment/names.js";
-import { type DeploymentActivation } from "../deployment/resourceLog.js";
-import { type DockerTargetExecFile } from "../target/dockerTargetTypes.js";
 import type { UpLifecycleRecovery } from "../deployment/upLifecycleRecoveryState.js";
 import {
   buildProject,
@@ -27,7 +30,6 @@ import {
   type DockerRunRunner
 } from "./runProject.js";
 import { executeDockerRunWithSupportCleanup } from "./runProjectLifecycle.js";
-import { requireAuthProfile } from "../auth/profileStore.js";
 import { CompileProjectOptions } from "./compileProject.js";
 import { DEFAULT_OUTPUT_DIRECTORY, SpawnfileError } from "../shared/index.js";
 import {
@@ -35,7 +37,6 @@ import {
   resolveDeploymentLineage
 } from "./deploymentLineage.js";
 import { ensureNoopolisRunId, resolveNoopolisRunId } from "../runtime/common.js";
-import { fileExists } from "../filesystem/index.js";
 import { resolveHostCliCredential } from "./runProjectAuth.js";
 import { defaultDockerTargetExecFile } from "../target/dockerTargetExecFile.js";
 import {

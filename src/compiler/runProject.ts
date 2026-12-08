@@ -1,3 +1,18 @@
+import {
+  appendDockerLabelArgs,
+  createDockerDeploymentLabels,
+  createDockerDeploymentUnitId,
+  createDockerProjectLabel,
+  dockerContextNameForTarget,
+  dockerHostValueForTarget,
+  normalizeDeploymentName,
+  readDeploymentRecordFromOutput,
+  resolveDeploymentRecordPath,
+  type DeploymentRecord,
+  type DockerTargetExecFile,
+  verifyDockerDeploymentTarget,
+  writeDockerDeploymentRecordForRun
+} from "../deployment/index.js";
 import os from "node:os";
 import path from "node:path";
 import { mkdtemp } from "node:fs/promises";
@@ -6,21 +21,6 @@ import { requireAuthProfile } from "../auth/profileStore.js";
 import { type ResolvedAuthProfile } from "../auth/types.js";
 import { ensureDirectory, fileExists, removeDirectory, writeUtf8File } from "../filesystem/index.js";
 import type { ContainerReport } from "../report/index.js";
-import { appendDockerLabelArgs, createDockerDeploymentLabels } from "../deployment/dockerLabels.js";
-import {
-  createDockerDeploymentUnitId,
-  createDockerProjectLabel,
-  writeDockerDeploymentRecordForRun
-} from "../deployment/dockerManager.js";
-import {
-  dockerContextNameForTarget,
-  dockerHostValueForTarget,
-  verifyDockerDeploymentTarget
-} from "../target/dockerTarget.js";
-import { normalizeDeploymentName, resolveDeploymentRecordPath } from "../deployment/names.js";
-import { readDeploymentRecordFromOutput } from "../deployment/record.js";
-import { type DeploymentRecord } from "../deployment/recordSchema.js";
-import { type DockerTargetExecFile } from "../target/dockerTargetTypes.js";
 import { DEFAULT_OUTPUT_DIRECTORY, SpawnfileError } from "../shared/index.js";
 import { ensureNoopolisRunId, resolveNoopolisRunId } from "../runtime/common.js";
 import { isBundledRuntimeAdapter, listRuntimeAdapters } from "../runtime/registry.js";
