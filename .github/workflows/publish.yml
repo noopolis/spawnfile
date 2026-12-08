@@ -23,6 +23,11 @@ jobs:
     name: publish spawnfile to npm
     timeout-minutes: 45
     runs-on: ubuntu-latest
+    # npm trusted publishing: npm trusts this workflow through GitHub's OIDC
+    # token, so no npm token is stored and every release carries provenance.
+    permissions:
+      contents: read
+      id-token: write
     env:
       RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
     steps:
@@ -38,6 +43,9 @@ jobs:
           registry-url: https://registry.npmjs.org
           cache: npm
           cache-dependency-path: package-lock.json
+
+      - name: Use an npm that supports trusted publishing
+        run: npm install -g npm@11.6.2
 
       - name: Install dependencies
         run: npm ci
@@ -152,9 +160,7 @@ jobs:
       - name: Publish to npm
         # Full typecheck and test coverage run on pull requests and main.
         # This tag job publishes only the artifact built and verified above.
-        run: npm publish --ignore-scripts
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public --provenance --ignore-scripts
 
   release:
     name: create GitHub release
