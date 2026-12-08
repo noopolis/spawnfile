@@ -316,13 +316,20 @@ export const probeDockerOrganizationReadiness = async (
           evidence: input.evidence, inspection, probe: null, record: correlation
         });
       }
-      const health = await gateway.httpGet(network.internalPort, "/healthz");
-      if (!health.ok) {
-        return organizationReadinessFromProbeError(
-          input.evidence,
-          correlation,
-          new Error(health.error ?? "probe unavailable")
-        );
+      const budget = input.timeoutMs ?? 120_000;
+      const started = Date.now();
+      let health = await gateway.httpGet(network.internalPort, "/healthz");
+      while (!health.ok) {
+        const reason = health.error ?? "probe unavailable";
+        if (/\bHTTP 4\d{2}\b/iu.test(reason)) {
+          return organizationReadinessFromProbeError(input.evidence, correlation, new Error(reason));
+        }
+        const elapsed = Date.now() - started;
+        if (elapsed >= budget) {
+          throw new Error(`organization readiness probe timed out after ${budget}ms: ${reason}`);
+        }
+        await new Promise((resolve) => { setTimeout(resolve, Math.min(1_000, budget - elapsed)); });
+        health = await gateway.httpGet(network.internalPort, "/healthz");
       }
       networks.push({
         healthOk: health.ok,

@@ -350,14 +350,18 @@ describe("organization readiness manager seam", () => {
     const record = readinessRecord();
     const inspected = readinessInspection();
     vi.mocked(inspectDockerDeployment).mockResolvedValue(new Map([[record.units[0]!.id, inspected]]));
+    const httpGet = vi.fn(async () => ({ body: "", error: "unavailable", ok: false }));
     vi.mocked(createDockerProbeGateway).mockReturnValue({
       exec: vi.fn(async () => ({ stderr: "", stdout: bindingBytes })),
-      httpGet: vi.fn(async () => ({ body: "", error: "unavailable", ok: false })),
+      httpGet,
       inspectUnit: vi.fn(async () => inspected)
     });
-    await expect(probeDockerOrganizationReadiness({ evidence: readinessEvidence, record })).resolves.toMatchObject({
-      code: "probe_unavailable", state: "pending"
+    await expect(probeDockerOrganizationReadiness({
+      evidence: readinessEvidence, record, timeoutMs: 30
+    })).resolves.toMatchObject({
+      code: "probe_timeout", state: "failed", reason: expect.stringContaining("timed out")
     });
+    expect(httpGet.mock.calls.length).toBeGreaterThan(1);
 
     vi.mocked(inspectDockerDeployment).mockRejectedValueOnce(new Error("timed out"));
     await expect(probeDockerOrganizationReadiness({ evidence: readinessEvidence, record })).resolves.toMatchObject({
@@ -394,6 +398,27 @@ describe("organization readiness manager seam", () => {
     });
     expect(exec).toHaveBeenCalledWith(["cat", "/spawnfile/world-bindings.json"]);
     expect(exec).not.toHaveBeenCalledWith(expect.arrayContaining(["-u", "0"]));
+  });
+
+  it("polls health until a slow container answers", async () => {
+    const record = readinessRecord();
+    const inspected = readinessInspection();
+    vi.mocked(inspectDockerDeployment).mockResolvedValue(new Map([[record.units[0]!.id, inspected]]));
+    let checks = 0;
+    vi.mocked(createDockerProbeGateway).mockReturnValue({
+      exec: vi.fn(async () => ({ stderr: "", stdout: bindingBytes })),
+      httpGet: vi.fn(async () => {
+        checks += 1;
+        return checks < 3
+          ? { body: "", error: "connection refused", ok: false }
+          : { body: "{}", ok: true };
+      }),
+      inspectUnit: vi.fn(async () => inspected)
+    });
+    await expect(probeDockerOrganizationReadiness({
+      evidence: readinessEvidence, record, timeoutMs: 5_000
+    })).resolves.toMatchObject({ code: "organization_ready", state: "ready" });
+    expect(checks).toBe(3);
   });
 
   it("treats an HTTP 401 health rejection as terminal topology mismatch", async () => {
