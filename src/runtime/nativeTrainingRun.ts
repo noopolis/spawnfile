@@ -1,14 +1,13 @@
-import type { InferenceProviderDescriptor } from "./trainingTypes.js";
-import { requireAuthProfile } from "../auth/index.js";
-import { TRAINING_MOMENT_PROFILE } from "../compiler/training/index.js";
-import { momentPreparation } from "../compiler/training/trial/index.js";
+import type { InferenceProviderDescriptor, RuntimeTrainingRunOptions } from "./trainingTypes.js";
+import { requireAuthProfile } from "../auth/profileStore.js";
+import { TRAINING_MOMENT_PROFILE } from "../compiler/training/moments.js";
+import { momentPreparation } from "../compiler/training/trial/momentPreparation.js";
 import { SpawnfileError } from "../shared/index.js";
 import { bootNativeTrainingTrial } from "./nativeTrainingContainer.js";
 import { createNativeTrainingSubject } from "./nativeTrainingSubject.js";
 import type { NativeTrainingDriver } from "./nativeTraining.js";
 import { invokeTrainingCore } from "./trainingCoreInvoker.js";
 import { composeTrainingInference, type TrainingInferenceComposition } from "./trainingComposition.js";
-import type { RuntimeTrainingRunOptions } from "./trainingTypes.js";
 
 export async function runNativeTraining(runtime: string, driver: NativeTrainingDriver, options: RuntimeTrainingRunOptions): Promise<number> {
   const { context, args } = options;

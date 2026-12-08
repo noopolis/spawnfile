@@ -1,4 +1,4 @@
-import type { DeployResources } from "../deployment/index.js";
+import type { DeployResources } from "../deployment/resourceLog.js";
 import type { FeedLanding } from "../volume/index.js";
 
 export const WAKE_MOMENT_VERSION = "noopolis.daimon.wake-moment.v1";

@@ -1,15 +1,21 @@
-import type { ResolvedAuthProfile, SubscriptionRealmBinding } from "../auth/index.js";
-import type { TrainingContext } from "../compiler/training/index.js";
-import type { TrialCacheMode } from "../compiler/training/trial/index.js";
+import type { ResolvedAuthProfile, SubscriptionRealmBinding } from "../auth/types.js";
+import type { TrainingContext } from "../compiler/training/contract.js";
+import type { TrialCacheMode } from "../compiler/training/trial/cache/store.js";
 import type {
   InferenceProviderDescriptor, Observation, ObservationCoverage, StopReceipt, SubjectAdapter, SubjectAdapterRegistration,
   SubjectOutput, SubjectStart, Usage
 } from "../training/index.js";
 
 export type { InferenceProviderDescriptor, Observation, ObservationCoverage, StopReceipt, SubjectAdapter, SubjectOutput, SubjectStart, Usage };
-import type { RuntimeTrainingGraderContribution, RuntimeTrainingInferenceContribution } from "./trainingProviderTypes.js";
+import type {
+  RuntimeTrainingGraderContribution,
+  RuntimeTrainingInferenceContribution
+} from "./trainingProviderTypes.js";
 
-export type { RuntimeTrainingGraderContribution, RuntimeTrainingInferenceContribution } from "./trainingProviderTypes.js";
+export type {
+  RuntimeTrainingGraderContribution,
+  RuntimeTrainingInferenceContribution
+} from "./trainingProviderTypes.js";
 
 export interface RuntimeTrainingStreams {
   stdout(line: string): void;

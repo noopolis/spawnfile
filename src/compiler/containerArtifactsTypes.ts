@@ -1,12 +1,7 @@
 /* v8 ignore file -- type-only module */
-import type { DistributionReport } from "../distribution/index.js";
-import type { ContainerReport } from "../report/index.js";
-import type { ContainerPersistentMountReport } from "../report/index.js";
-import type {
-  EmittedFile,
-  RuntimeContainerConfigEnvBinding,
-  RuntimeContainerMeta
-} from "../runtime/index.js";
+import type { DistributionReport } from "../distribution/types.js";
+import type { ContainerReport, ContainerPersistentMountReport } from "../report/index.js";
+import type { EmittedFile, RuntimeContainerConfigEnvBinding, RuntimeContainerMeta } from "../runtime/types.js";
 import type { ModelAuthMethod } from "../shared/index.js";
 
 import type { ResolvedAgentNode, ResolvedPackage, ResolvedTeamNode } from "./types.js";

@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { resolveSpawnfileHome } from "../auth/index.js";
+import { resolveSpawnfileHome } from "../auth/paths.js";
 import { SpawnfileError } from "../shared/index.js";
 import { lifecycleIdSchema } from "./lifecycleCompletionContracts.js";
 

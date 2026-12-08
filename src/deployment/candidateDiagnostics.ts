@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { lstat, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { resolveSpawnfileHome } from "../auth/index.js";
+import { resolveSpawnfileHome } from "../auth/paths.js";
 import type { DockerCommandRunner } from "../distribution/dockerRunner.js";
 import { redactDockerLogText } from "./dockerLogs.js";
 import { resolveHomeDeploymentDirectory } from "./homeStore.js";

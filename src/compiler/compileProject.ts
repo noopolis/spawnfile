@@ -14,13 +14,9 @@ import {
   NodeReport
 } from "../report/index.js";
 import { DEFAULT_OUTPUT_DIRECTORY } from "../shared/index.js";
-import {
-  assertRuntimeCanCompile,
-  createRuntimeLifecycleDiagnostics,
-  getRuntimeAdapter,
-  resolveNoopolisRunId,
-  type RuntimeRecordingOptions
-} from "../runtime/index.js";
+import { assertRuntimeCanCompile, createRuntimeLifecycleDiagnostics, getRuntimeAdapter } from "../runtime/registry.js";
+import { resolveNoopolisRunId } from "../runtime/common.js";
+import { type RuntimeRecordingOptions } from "../runtime/operations.js";
 
 import { buildCompilePlan, type BuildCompilePlanOptions } from "./buildCompilePlan.js";
 import { createContainerArtifacts } from "./containerArtifacts.js";

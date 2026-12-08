@@ -2,9 +2,10 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { ensureAuthProfile, registerSubscriptionRealm, type ResolvedAuthProfile, type SubscriptionRealmBinding } from "../../../../auth/index.js";
-import { slugify } from "../../../../compiler/index.js";
-import { createTrialDocker, type TrialDocker } from "../../../../compiler/training/trial/index.js";
+import { ensureAuthProfile, registerSubscriptionRealm } from "../../../../auth/profileStore.js";
+import { type ResolvedAuthProfile, type SubscriptionRealmBinding } from "../../../../auth/types.js";
+import { slugify } from "../../../../compiler/helpers.js";
+import { createTrialDocker, type TrialDocker } from "../../../../compiler/training/trial/docker.js";
 import { SpawnfileError } from "../../../../shared/index.js";
 import { DAIMON_ORGANIZATION_UID, DAIMON_PROFILE_UNLOCK_FILE, getDaimonEngineDescriptor } from "../../index.js";
 

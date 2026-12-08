@@ -1,7 +1,8 @@
 import path from "node:path";
 
 import { fileExists, readUtf8File } from "../filesystem/index.js";
-import { derivePersistentMountVolumeName, parseDistributionReport } from "../distribution/index.js";
+import { derivePersistentMountVolumeName } from "../distribution/consumeImageSupport.js";
+import { parseDistributionReport } from "../distribution/distributionReportSchema.js";
 import type { CompileReport } from "../report/index.js";
 import { REPORT_FILENAME, SpawnfileError } from "../shared/index.js";
 

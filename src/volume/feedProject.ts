@@ -3,7 +3,7 @@
 
 import path from "node:path";
 
-import { buildCompilePlan } from "../compiler/index.js";
+import { buildCompilePlan } from "../compiler/buildCompilePlan.js";
 import { resolveBundleArchitecture } from "../compiler/workspaceBundleResolve.js";
 import type { TeamWorkspaceResource } from "../manifest/index.js";
 import { recordingKeepMs, SpawnfileError } from "../shared/index.js";

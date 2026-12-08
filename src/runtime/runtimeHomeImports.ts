@@ -1,6 +1,7 @@
 import path from "node:path";
 
-import { loadImportedClaudeCodeCredential, loadImportedCodexCredential, type ResolvedAuthProfile } from "../auth/index.js";
+import { loadImportedClaudeCodeCredential, loadImportedCodexCredential } from "../auth/runtimeCredentials.js";
+import { type ResolvedAuthProfile } from "../auth/types.js";
 import { fileExists } from "../filesystem/index.js";
 import { SpawnfileError } from "../shared/errors.js";
 import { getRuntimeAdapter, hasRuntimeAdapter, isBundledRuntimeAdapter } from "./registry.js";

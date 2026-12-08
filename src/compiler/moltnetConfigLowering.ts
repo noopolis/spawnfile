@@ -1,4 +1,4 @@
-import { resolveMoltnetActorTokenScopes } from "../runtime/index.js";
+import { resolveMoltnetActorTokenScopes } from "../runtime/wiringSelection.js";
 import type { TeamNetworkServer } from "../manifest/index.js";
 import { SpawnfileError } from "../shared/index.js";
 

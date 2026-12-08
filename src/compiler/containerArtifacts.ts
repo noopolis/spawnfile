@@ -1,8 +1,11 @@
 import { createHash } from "node:crypto";
-import { buildDistributionReport, createDistributionImageLabels, DISTRIBUTION_REPORT_OUTPUT_FILE, normalizeProjectLabelSlug, WORLD_BINDINGS_IMAGE_PATH } from "../distribution/index.js";
-import type { DistributionReport } from "../distribution/index.js";
+import { buildDistributionReport, createDistributionImageLabels } from "../distribution/buildDistributionReport.js";
+import { DISTRIBUTION_REPORT_OUTPUT_FILE, WORLD_BINDINGS_IMAGE_PATH } from "../distribution/types.js";
+import { normalizeProjectLabelSlug } from "../distribution/projectName.js";
+import type { DistributionReport } from "../distribution/types.js";
 import type { CompileReport, ContainerPersistentMountReport } from "../report/index.js";
-import type { EmittedFile, RuntimeContainerPackageOverrides } from "../runtime/index.js";
+import type { EmittedFile } from "../runtime/types.js";
+import type { RuntimeContainerPackageOverrides } from "../runtime/containerPackageOverrides.js";
 import { selectedRuntimeHosts } from "../runtime/hostSelection.js";
 import { SpawnfileError } from "../shared/index.js";
 import { createMoltnetSummary, createOrganizationSummary } from "./containerArtifactSummaries.js";
@@ -18,7 +21,11 @@ import type { CompiledNodeArtifact, GeneratedContainerArtifacts } from "./contai
 import { resolveWorkspaceResourceVolumes, type ResolvedTargetResourcePlan } from "./containerTargetResources.js";
 import { mergePersistentMounts } from "./containerPersistentMounts.js";
 import type { CompilePlan } from "./types.js";
-import { SIMFILE_WORLD_BINDINGS_VERSION, WORLD_BINDINGS_OUTPUT_FILE, type ResolvedWorldBindings } from "./worldBindings.js";
+import {
+  SIMFILE_WORLD_BINDINGS_VERSION,
+  WORLD_BINDINGS_OUTPUT_FILE,
+  type ResolvedWorldBindings
+} from "./worldBindings.js";
 export type { CompiledNodeArtifact, GeneratedContainerArtifacts } from "./containerArtifactsTypes.js";
 
 export interface ContainerArtifactOptions {

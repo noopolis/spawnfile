@@ -1,6 +1,6 @@
-import type { ResolvedAuthProfile } from "../auth/index.js";
+import type { ResolvedAuthProfile } from "../auth/types.js";
 import type { CompileProjectResult } from "../compiler/compileProject.js";
-import type { DockerDeploymentTarget } from "../deployment/index.js";
+import type { DockerDeploymentTarget } from "../target/dockerTargetTypes.js";
 
 import type { Availability, DrainWait, RuntimeControlTarget, WaitForDrainedOptions } from "./drainControl.js";
 import type { NotifierConfig, NotifyResult, ReleaseNotification } from "./notify.js";

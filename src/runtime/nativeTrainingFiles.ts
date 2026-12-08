@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { TrialDocker } from "../compiler/training/trial/index.js";
+import type { TrialDocker } from "../compiler/training/trial/docker.js";
 
 /** Evaluated paths may reach declared workspace resources that the compiler mounted outside the workspace. */
 const reader = `

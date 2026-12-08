@@ -1,4 +1,4 @@
-import type { ResolvedAuthProfile } from "../../auth/index.js";
+import type { ResolvedAuthProfile } from "../../auth/types.js";
 import { daimonGatewayBootstrapMountPath, daimonGatewayedEngines, daimonGatewayRealmPath } from "./gateway.js";
 import { DAIMON_ENGINES } from "./engines.js";
 

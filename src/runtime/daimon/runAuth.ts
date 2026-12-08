@@ -5,7 +5,7 @@ import { constants } from "node:fs";
 import { chmod, lstat, mkdir, open, readFile } from "node:fs/promises";
 
 import { SpawnfileError } from "../../shared/index.js";
-import type { ResolvedAuthProfile } from "../../auth/index.js";
+import type { ResolvedAuthProfile } from "../../auth/types.js";
 import type { RuntimeAuthPreparationInput, RuntimeAuthPreparationResult } from "../types.js";
 
 import {
@@ -13,7 +13,13 @@ import {
   DAIMON_ORGANIZATION_RUNTIME_CONFIG_VERSIONS,
   type DaimonEngine
 } from "./contractManifest.js";
-import { DAIMON_ENGINE_DESCRIPTORS, DAIMON_ENGINES, DAIMON_PORTABLE_ENGINE_ID, DAIMON_SECRET_SERVICE_ENGINE_ID, getDaimonEngineDescriptor } from "./engines.js";
+import {
+  DAIMON_ENGINE_DESCRIPTORS,
+  DAIMON_ENGINES,
+  DAIMON_PORTABLE_ENGINE_ID,
+  DAIMON_SECRET_SERVICE_ENGINE_ID,
+  getDaimonEngineDescriptor
+} from "./engines.js";
 import type { DaimonEngineDescriptor } from "./engineDescriptorSchema.js";
 import { DAIMON_ORGANIZATION_UID } from "./runtimeIdentity.js";
 import { daimonProfileUnlockMountArgs } from "./subscriptionRealms.js";

@@ -1,4 +1,4 @@
-import { findRuntimeWiring } from "../runtime/index.js";
+import { findRuntimeWiring } from "../runtime/wiringSelection.js";
 import { createExclusiveReattachVolumeName, isContainerMountTarget, SpawnfileError } from "../shared/index.js";
 
 import { slugify } from "./helpers.js";

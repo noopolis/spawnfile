@@ -1,4 +1,4 @@
-import type { DistributionOrganizationSummary } from "../distribution/index.js";
+import type { DistributionOrganizationSummary } from "../distribution/types.js";
 import { SpawnfileError } from "../shared/index.js";
 
 import type { MoltnetArtifacts, MoltnetServerPlan } from "./moltnetArtifacts.js";

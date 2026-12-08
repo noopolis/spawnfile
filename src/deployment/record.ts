@@ -8,7 +8,10 @@ import {
 } from "../filesystem/index.js";
 import { deployResourcesSchema } from "./resourceLog.js";
 import { acquirePidLock } from "./pidLock.js";
-import { assertDeploymentLifecycleCorrelation, createDeploymentLifecycleCorrelation } from "./deploymentLifecycleCorrelation.js";
+import {
+  assertDeploymentLifecycleCorrelation,
+  createDeploymentLifecycleCorrelation
+} from "./deploymentLifecycleCorrelation.js";
 import { publishDeploymentRecord } from "./recordPublication.js";
 import { compatibleIsoDateTimeSchema, SpawnfileError } from "../shared/index.js";
 import { recordingReportSchema } from "../report/index.js";
@@ -25,7 +28,7 @@ import {
   parseOrganizationReadiness,
   organizationReadinessSchema,
   type OrganizationReadiness
-} from "./organizationReady.js";
+} from "./organizationReadiness.js";
 
 const contextTargetSchema = z.object({
   endpoint_fingerprint: z.string().regex(/^sha256:[a-f0-9]{32}$/),

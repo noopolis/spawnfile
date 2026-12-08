@@ -3,10 +3,17 @@ import path from "node:path";
 import type { DaimonControlCall, DaimonControlTarget } from "../../index.js";
 import { maskSecrets, SpawnfileError } from "../../../../shared/index.js";
 import type { BootedTrial, TrialWake } from "./boot.js";
-import type { TrialDocker } from "../../../../compiler/training/trial/index.js";
-import { agentExecutionError, agentSettled, readLedger, readRequestLedger, readTranscript, requestUsage } from "./trialReads.js";
+import type { TrialDocker } from "../../../../compiler/training/trial/docker.js";
+import {
+  agentExecutionError,
+  agentSettled,
+  readLedger,
+  readRequestLedger,
+  readTranscript,
+  requestUsage
+} from "./trialReads.js";
 import { wakeToolEvidence } from "./nativeToolEvidence.js";
-import { renderMomentWake, type TrainingMoment } from "../../../../compiler/training/index.js";
+import { renderMomentWake, type TrainingMoment } from "../../../../compiler/training/moments.js";
 
 const WAKE_VERSION = "noopolis.daimon.wake.v2";
 const TERMINAL = new Set(["completed", "failed", "stopped"]);

@@ -1,7 +1,8 @@
-import { TRAINING_MOMENT_PROFILE } from "../../../../compiler/training/index.js";
-import { momentPreparation } from "../../../../compiler/training/trial/index.js";
+import { TRAINING_MOMENT_PROFILE } from "../../../../compiler/training/moments.js";
+import { momentPreparation } from "../../../../compiler/training/trial/momentPreparation.js";
 import { SpawnfileError } from "../../../../shared/index.js";
-import { invokeTrainingCore, type RuntimeTrainingRunOptions } from "../../../index.js";
+import { invokeTrainingCore } from "../../../trainingCoreInvoker.js";
+import { type RuntimeTrainingRunOptions } from "../../../trainingTypes.js";
 import { createDaimonBootedAdapter } from "../booted/index.js";
 import { openTrainingRun } from "./run.js";
 

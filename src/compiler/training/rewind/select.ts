@@ -1,5 +1,5 @@
 import type { TrainingPlan } from "../plan/index.js";
-import type { MomentRecord } from "../../../recording/index.js";
+import type { MomentRecord } from "../../../recording/moment.js";
 import { compareInstants, normalizeInstant } from "./instant.js";
 import { hasRecordPin, recordActivationErrors, recordForInput, recordPins } from "./recordInput.js";
 import type { InputIdentity, RewindInput } from "./types.js";

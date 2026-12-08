@@ -6,11 +6,11 @@ import type {
   ResolvedTeamNode
 } from "../compiler/types.js";
 import type { SimfileWorldBindingV1 } from "../compiler/worldBindings.js";
-import type { ResolvedAuthProfile } from "../auth/index.js";
+import type { ResolvedAuthProfile } from "../auth/types.js";
 import type { AgentManifest } from "../manifest/index.js";
-import type { CapabilityReport, DiagnosticReport } from "../report/index.js";
-import type { ContainerRuntimeInstanceReport } from "../report/index.js";
-import type { DeploymentRecord, DockerUnitInspection } from "../deployment/index.js";
+import type { CapabilityReport, DiagnosticReport, ContainerRuntimeInstanceReport } from "../report/index.js";
+import type { DeploymentRecord } from "../deployment/record.js";
+import type { DockerUnitInspection } from "../deployment/dockerInspect.js";
 import type { ModelAuthMethod } from "../shared/index.js";
 import type { RuntimeInstallCapability } from "./containerRecipe.js";
 import type { RuntimeTrainingCapability } from "./trainingTypes.js";

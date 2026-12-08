@@ -10,7 +10,7 @@ import {
   materializeInlineAgentManifest,
   renderSpawnfile
 } from "../manifest/index.js";
-import { assertRuntimeCanCompile } from "../runtime/index.js";
+import { assertRuntimeCanCompile } from "../runtime/registry.js";
 import { SpawnfileError } from "../shared/index.js";
 
 import { assertRuntimeSupportsExecutionModelAuth } from "./modelAuth.js";

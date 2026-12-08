@@ -8,7 +8,7 @@ import {
   type LoadedManifest
 } from "../manifest/index.js";
 import { assertRootOnlyAdapters } from "./projectManifestGraph.js";
-import { assertRuntimeSupportsAgentWiring } from "../runtime/index.js";
+import { assertRuntimeSupportsAgentWiring } from "../runtime/wiringSelection.js";
 import { assignStableNodeIds } from "./helpers.js";
 import { resolvePlanMcpPlaceholders } from "./mcpPlaceholders.js";
 import { CompilePlan, CompilePlanEdge, CompilePlanNode, ResolvedTeamMembershipContext } from "./types.js";
@@ -22,7 +22,11 @@ import {
   createCompilePlanTraversal,
   type InternalNode
 } from "./buildCompilePlanTraversal.js";
-import { resolveMoltnetExternalParticipantIntents, resolveOrganizationIdentity, validateB31MoltnetAuth } from "./organizationIdentity.js";
+import {
+  resolveMoltnetExternalParticipantIntents,
+  resolveOrganizationIdentity,
+  validateB31MoltnetAuth
+} from "./organizationIdentity.js";
 
 export interface BuildCompilePlanOptions {
   /**

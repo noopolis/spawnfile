@@ -1,11 +1,5 @@
-import {
-  ensureAuthProfile,
-  importClaudeCodeAuth,
-  importCodexAuth,
-  parseEnvFile,
-  requireAuthProfile,
-  setAuthProfileEnv
-} from "../auth/index.js";
+import { ensureAuthProfile, requireAuthProfile, setAuthProfileEnv } from "../auth/profileStore.js";
+import { importClaudeCodeAuth, importCodexAuth, parseEnvFile } from "../auth/importers.js";
 import { adapterManagedAuthMethods } from "../runtime/hostSelection.js";
 import { readUtf8File } from "../filesystem/index.js";
 import { type ModelAuthMethod, SpawnfileError } from "../shared/index.js";

@@ -4,7 +4,7 @@ import type {
   OrganizationView,
   OrganizationViewTreeEdge,
   OrganizationViewTreeNode
-} from "../compiler/index.js";
+} from "../compiler/view/types.js";
 
 import type { DistributionReport } from "./types.js";
 

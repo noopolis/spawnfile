@@ -3,7 +3,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
-import { resolveSpawnfileHome } from "../../../auth/index.js";
+import { resolveSpawnfileHome } from "../../../auth/paths.js";
 import { slugify } from "../../helpers.js";
 import { SpawnfileError } from "../../../shared/index.js";
 import { createTrialDocker, type TrialDocker } from "./docker.js";

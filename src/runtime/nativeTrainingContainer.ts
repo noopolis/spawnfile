@@ -3,12 +3,19 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import type { ResolvedAuthProfile } from "../auth/index.js";
-import { buildCompiledProject, compileProject, createDockerRunInvocation, executeDockerRunWithSupportCleanup,
-  resolveDeploymentLineage, runDockerContainer, runtimeInstanceEnvironment } from "../compiler/index.js";
-import { trainingMomentSchema, type TrainingContext } from "../compiler/training/index.js";
+import type { ResolvedAuthProfile } from "../auth/types.js";
+import { buildCompiledProject } from "../compiler/buildProject.js";
+import { compileProject } from "../compiler/compileProject.js";
+import { createDockerRunInvocation, runDockerContainer } from "../compiler/runProject.js";
+import { executeDockerRunWithSupportCleanup } from "../compiler/runProjectLifecycle.js";
+import { resolveDeploymentLineage } from "../compiler/deploymentLineage.js";
+import { runtimeInstanceEnvironment } from "../compiler/containerEntrypointShell.js";
+import { trainingMomentSchema } from "../compiler/training/moments.js";
+import { type TrainingContext } from "../compiler/training/contract.js";
 import { renderDockerEnvFile } from "../compiler/runProjectAuth.js";
-import { createTrialDocker, fillMomentVolumes, isolateTrainingVolumes, momentVolumesFor, waitFor, writeTrialProject, type TrialDocker } from "../compiler/training/trial/index.js";
+import { createTrialDocker, waitFor, type TrialDocker } from "../compiler/training/trial/docker.js";
+import { fillMomentVolumes, isolateTrainingVolumes, momentVolumesFor } from "../compiler/training/trial/volumes.js";
+import { writeTrialProject } from "../compiler/training/trial/project.js";
 import type { SubjectStart } from "./trainingTypes.js";
 import { ensureNoopolisRunId } from "./common.js";
 import { createRuntimeContainerEnv } from "./container.js";

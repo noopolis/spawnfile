@@ -1,8 +1,9 @@
 import type { Secret } from "../manifest/index.js";
-import { createRuntimeInstallRecipe, getRuntimeAdapter } from "../runtime/index.js";
-import { resolveNoopolisRunId } from "../runtime/index.js";
+import { createRuntimeInstallRecipe } from "../runtime/container.js";
+import { getRuntimeAdapter } from "../runtime/registry.js";
+import { resolveNoopolisRunId } from "../runtime/common.js";
 import { adapterManagedAuthMethods, runtimeHost } from "../runtime/hostSelection.js";
-import type { ContainerTargetInput } from "../runtime/index.js";
+import type { ContainerTargetInput } from "../runtime/types.js";
 
 import { listAgentSurfaceSecretNames } from "./agentSurfaces.js";
 import type {

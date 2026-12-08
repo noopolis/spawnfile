@@ -1,5 +1,5 @@
 import type { McpServer } from "../manifest/index.js";
-import { getRuntimeAdapter } from "../runtime/index.js";
+import { getRuntimeAdapter } from "../runtime/registry.js";
 import { SpawnfileError } from "../shared/index.js";
 
 import { expandSourceWorkspacePathTemplate } from "./containerTargetResources.js";

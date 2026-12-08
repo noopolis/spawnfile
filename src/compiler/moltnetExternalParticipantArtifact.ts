@@ -2,7 +2,7 @@ import { types as nodeTypes } from "node:util";
 
 import { SpawnfileError } from "../shared/index.js";
 import type { ResolvedExternalParticipant } from "./organizationIdentity.js";
-import type { EmittedFile } from "../runtime/index.js";
+import type { EmittedFile } from "../runtime/types.js";
 import type { MoltnetExternalParticipantIntent } from "./types.js";
 import { createMoltnetExternalParticipantArtifactPath } from "./moltnetArtifactPaths.js";
 

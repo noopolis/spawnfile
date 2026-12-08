@@ -4,7 +4,7 @@ import {
   type SharedSurface,
   normalizeRuntimeBinding
 } from "../manifest/index.js";
-import { assertRuntimeCanCompile } from "../runtime/index.js";
+import { assertRuntimeCanCompile } from "../runtime/registry.js";
 import { SpawnfileError } from "../shared/index.js";
 
 import type { CompilePlanNode, ResolvedDocument, ResolvedRuntime } from "./types.js";

@@ -1,5 +1,5 @@
 import type { ExecutionBlock } from "../manifest/index.js";
-import { getRuntimeAdapter } from "../runtime/index.js";
+import { getRuntimeAdapter } from "../runtime/registry.js";
 
 import { listEffectiveExecutionModelTargets } from "./modelEnv.js";
 

@@ -3,8 +3,8 @@ import path from "node:path";
 import { promisify } from "node:util";
 
 import { ensureDirectory } from "../filesystem/index.js";
-import { VENDOR_BUILD_CONTEXT_DIR } from "../runtime/index.js";
-import type { RuntimeContainerPackageOverrides } from "../runtime/index.js";
+import { VENDOR_BUILD_CONTEXT_DIR } from "../runtime/containerPackageOverrides.js";
+import type { RuntimeContainerPackageOverrides } from "../runtime/containerPackageOverrides.js";
 import { SpawnfileError } from "../shared/index.js";
 
 const execFile = promisify(execFileCallback);

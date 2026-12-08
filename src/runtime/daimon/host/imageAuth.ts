@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import type { ResolvedAuthProfile } from "../../../auth/index.js";
+import type { ResolvedAuthProfile } from "../../../auth/types.js";
 import type { DistributionRuntimeInstance } from "../../../distribution/types.js";
 import { SpawnfileError } from "../../../shared/errors.js";
 import type { RuntimeImageAuthPreparer } from "../../hostTypes.js";

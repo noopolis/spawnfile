@@ -2,19 +2,22 @@ import { createHash, randomBytes } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { ResolvedAuthProfile } from "../../../../auth/index.js";
-import {
-  buildCompiledProject, compileProject, createDockerRunInvocation, executeDockerRunWithSupportCleanup,
-  resolveDeploymentLineage, runDockerContainer, slugify
-} from "../../../../compiler/index.js";
-import { trainingMomentSchema } from "../../../../compiler/training/index.js";
-import {
-  captureTrialEvidence, createTrialDocker, isolateTrainingVolumes, TRIAL_VOLUME_PREFIX, waitFor, writeTrialProject,
-  type BootedTrial, type TrialDocker, type TrialEvidenceCaptureCall
-} from "../../../../compiler/training/trial/index.js";
-import { compiledAgentDigest } from "../../../../compiler/training/trial/cache/index.js";
+import type { ResolvedAuthProfile } from "../../../../auth/types.js";
+import { buildCompiledProject } from "../../../../compiler/buildProject.js";
+import { compileProject } from "../../../../compiler/compileProject.js";
+import { createDockerRunInvocation, runDockerContainer } from "../../../../compiler/runProject.js";
+import { executeDockerRunWithSupportCleanup } from "../../../../compiler/runProjectLifecycle.js";
+import { resolveDeploymentLineage } from "../../../../compiler/deploymentLineage.js";
+import { slugify } from "../../../../compiler/helpers.js";
+import { trainingMomentSchema } from "../../../../compiler/training/moments.js";
+import { captureTrialEvidence, type TrialEvidenceCaptureCall } from "../../../../compiler/training/trial/evidence.js";
+import { createTrialDocker, waitFor, type TrialDocker } from "../../../../compiler/training/trial/docker.js";
+import { isolateTrainingVolumes, TRIAL_VOLUME_PREFIX } from "../../../../compiler/training/trial/volumes.js";
+import { writeTrialProject } from "../../../../compiler/training/trial/project.js";
+import { type BootedTrial } from "../../../../compiler/training/trial/types.js";
+import { compiledAgentDigest } from "../../../../compiler/training/trial/cache/digest.js";
 import { maskSecrets, SpawnfileError } from "../../../../shared/index.js";
-import { RUNTIME_INSTALL_ROOT } from "../../../index.js";
+import { RUNTIME_INSTALL_ROOT } from "../../../container.js";
 import {
   DAIMON_GATEWAY_KEY_ENV, DAIMON_GATEWAY_URL_ENV, daimonHelperControlCall, daimonProfileRealmVolume,
   getDaimonEngineDescriptor, isDaimonGatewayRealmMountId, type DaimonControlCall, type DaimonControlTarget
@@ -26,7 +29,7 @@ import { HOME_LOGIN_FILES, saveHomeLogin, seedHomeLogin, type HomeLogin } from "
 import { fillMomentVolumes, momentVolumesFor } from "./momentVolumes.js";
 import { agentExecutionError } from "./trialReads.js";
 
-export type { BootedTrial, TrialWake } from "../../../../compiler/training/trial/index.js";
+export type { BootedTrial, TrialWake } from "../../../../compiler/training/trial/types.js";
 
 /**
  * Lineage namespace for training trials: every trial derives its own durable

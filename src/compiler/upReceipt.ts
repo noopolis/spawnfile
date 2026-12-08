@@ -1,10 +1,10 @@
+import { readDeploymentRecord } from "../deployment/record.js";
 import {
-  readDeploymentRecord,
   UP_RECEIPT_VERSION,
   type CompiledEngineEntry,
   type CompiledScheduleEntry,
   type UpReceipt
-} from "../deployment/index.js";
+} from "../deployment/upReceiptTypes.js";
 import { parseMoltnetBridgeCapabilities, SpawnfileError } from "../shared/index.js";
 
 import { buildCompilePlan } from "./buildCompilePlan.js";

@@ -1,8 +1,14 @@
 import { chmod } from "node:fs/promises";
 import path from "node:path";
 
-import { assertOutputRelativePath, ensureDirectory, resolveOutputFilePaths, writeUtf8File } from "../filesystem/index.js";
-import { getRuntimeAdapter, type EmittedFile } from "../runtime/index.js";
+import {
+  assertOutputRelativePath,
+  ensureDirectory,
+  resolveOutputFilePaths,
+  writeUtf8File
+} from "../filesystem/index.js";
+import { getRuntimeAdapter } from "../runtime/registry.js";
+import { type EmittedFile } from "../runtime/types.js";
 import { SpawnfileError } from "../shared/index.js";
 
 import type { MoltnetArtifacts } from "./moltnetArtifacts.js";

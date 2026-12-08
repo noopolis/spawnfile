@@ -1,9 +1,9 @@
 import path from "node:path";
 
-import type { TrialDocker } from "../../../../compiler/training/trial/index.js";
-import {
-  parseUsageLedger, parseUsageRequestLedger, USAGE_TURN_RECORD_VERSION, type UsageRecord, type UsageRequestRecord
-} from "../../../index.js";
+import type { TrialDocker } from "../../../../compiler/training/trial/docker.js";
+import { parseUsageLedger, USAGE_TURN_RECORD_VERSION } from "../../usageLedger.js";
+import { parseUsageRequestLedger, type UsageRequestRecord } from "../../usageRequestLedger.js";
+import { type UsageRecord } from "../../../usageTypes.js";
 import { DAIMON_GROK_TURN_USAGE_LEDGER, type DaimonControlCall, type DaimonControlTarget } from "../../index.js";
 
 const MAX_TRANSCRIPT_BYTES = 1024 * 1024;

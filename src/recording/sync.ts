@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { deployResourcesAt, type DeployResources } from "../deployment/index.js";
+import { deployResourcesAt, type DeployResources } from "../deployment/resourceLog.js";
 import type { RecordingAgentReport } from "../report/index.js";
 import { listRuntimeOperations } from "../runtime/registry.js";
 import type { RuntimeRecordingReader } from "../runtime/operations.js";

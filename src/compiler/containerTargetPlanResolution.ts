@@ -2,12 +2,7 @@ import path from "node:path";
 
 import type { ModelAuthMethod } from "../shared/index.js";
 import { SpawnfileError } from "../shared/index.js";
-import type {
-  ContainerTarget,
-  ContainerTargetInput,
-  EmittedFile,
-  RuntimeContainerMeta
-} from "../runtime/index.js";
+import type { ContainerTarget, ContainerTargetInput, EmittedFile, RuntimeContainerMeta } from "../runtime/types.js";
 
 import {
   listExecutionModelSecretNames,

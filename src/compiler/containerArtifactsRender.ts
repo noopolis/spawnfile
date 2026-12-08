@@ -3,15 +3,10 @@ import path from "node:path";
 
 import { assertOutputRelativePath } from "../filesystem/index.js";
 
-import {
-  DISTRIBUTION_REPORT_IMAGE_PATH,
-  WORLD_BINDINGS_IMAGE_PATH
-} from "../distribution/index.js";
-import { createRuntimeInstallRecipe } from "../runtime/index.js";
-import type {
-  EmittedFile,
-  RuntimeContainerPackageOverrides
-} from "../runtime/index.js";
+import { DISTRIBUTION_REPORT_IMAGE_PATH, WORLD_BINDINGS_IMAGE_PATH } from "../distribution/types.js";
+import { createRuntimeInstallRecipe } from "../runtime/container.js";
+import type { EmittedFile } from "../runtime/types.js";
+import type { RuntimeContainerPackageOverrides } from "../runtime/containerPackageOverrides.js";
 import { SpawnfileError } from "../shared/index.js";
 
 import type {

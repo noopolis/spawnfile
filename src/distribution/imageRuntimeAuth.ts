@@ -1,5 +1,5 @@
-import type { ResolvedAuthProfile } from "../auth/index.js";
-import { getRuntimeAdapter, resolveImageCredentialUid, type ImageCredentialUidOptions } from "../runtime/index.js";
+import type { ResolvedAuthProfile } from "../auth/types.js";
+import { getRuntimeAdapter, resolveImageCredentialUid, type ImageCredentialUidOptions } from "../runtime/registry.js";
 import { prepareRuntimeHomeImports } from "../runtime/runtimeHomeImports.js";
 import { createLoginVolumeReservation } from "../runtime/nativeLogin.js";
 import { adapterManagedAuthMethods, runtimeHost } from "../runtime/hostSelection.js";

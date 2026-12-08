@@ -1,4 +1,4 @@
-import type { ResolvedAuthProfile } from "../auth/index.js";
+import type { ResolvedAuthProfile } from "../auth/types.js";
 import type { BackedMountRequirement } from "../compiler/containerBackedMountRender.js";
 import type { RuntimeTargetPlan } from "../compiler/containerArtifactsTypes.js";
 import type { EntrypointOptions } from "../compiler/containerEntrypointRender.js";

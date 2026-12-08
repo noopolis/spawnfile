@@ -1,11 +1,12 @@
-import { readHomeDeploymentRecord, resolveDockerDeploymentTarget, verifyDockerDeploymentTarget, type DockerDeploymentTarget } from "../deployment/index.js";
+import { readHomeDeploymentRecord } from "../deployment/homeStore.js";
+import { resolveDockerDeploymentTarget, verifyDockerDeploymentTarget } from "../target/dockerTarget.js";
+import { type DockerDeploymentTarget } from "../target/dockerTargetTypes.js";
 import type { ConsumeImageUpOptions } from "./consumeImage.js";
 import { randomBytes } from "node:crypto";
 
 import { normalizeProjectLabelSlug } from "./projectName.js";
 import type { ParsedImageReference } from "./imageRef.js";
-import type { DistributionReport } from "./types.js";
-import type { DistributionPersistentMount } from "./types.js";
+import type { DistributionReport, DistributionPersistentMount } from "./types.js";
 import { createExclusiveReattachVolumeName } from "../shared/index.js";
 
 import { selectRuntimeGeneratedSecrets } from "../runtime/hostSelection.js";

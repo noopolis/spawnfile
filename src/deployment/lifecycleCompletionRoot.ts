@@ -2,7 +2,7 @@ import { constants } from "node:fs";
 import { lstat, mkdir, open, realpath } from "node:fs/promises";
 import path from "node:path";
 
-import { resolveSpawnfileHome } from "../auth/index.js";
+import { resolveSpawnfileHome } from "../auth/paths.js";
 import { failLifecycleStore } from "./lifecycleCompletionPaths.js";
 
 const OWNER = process.getuid?.() ?? -1;

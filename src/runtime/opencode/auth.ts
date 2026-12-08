@@ -1,6 +1,6 @@
 import { posix } from "node:path";
 
-import type { ResolvedAuthProfile } from "../../auth/index.js";
+import type { ResolvedAuthProfile } from "../../auth/types.js";
 import type { EffectiveModelTarget } from "../../compiler/types.js";
 import { SpawnfileError } from "../../shared/index.js";
 import type { RuntimeHostIntegration } from "../hostTypes.js";

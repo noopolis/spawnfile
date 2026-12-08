@@ -1,15 +1,15 @@
 import { appendFile, mkdir, mkdtemp } from "node:fs/promises";
 import path from "node:path";
 
-import type { ResolvedAuthProfile } from "../../../../auth/index.js";
-import {
-  createJudgePool, createRealmTurns, createTrialDocker, type RealmTurns, type TrialDocker
-} from "../../../../compiler/training/trial/index.js";
-import {
-  cachedTrial, trialBaseKey, type TrialCacheMode, type TrialCacheStore
-} from "../../../../compiler/training/trial/cache/index.js";
+import type { ResolvedAuthProfile } from "../../../../auth/types.js";
+import { createJudgePool } from "../../../../compiler/training/trial/judgePool.js";
+import { createRealmTurns, type RealmTurns } from "../../../../compiler/training/trial/realmTurns.js";
+import { createTrialDocker, type TrialDocker } from "../../../../compiler/training/trial/docker.js";
+import { cachedTrial } from "../../../../compiler/training/trial/cache/session.js";
+import { trialBaseKey } from "../../../../compiler/training/trial/cache/digest.js";
+import { type TrialCacheMode, type TrialCacheStore } from "../../../../compiler/training/trial/cache/store.js";
 import { SpawnfileError } from "../../../../shared/index.js";
-import { ensureNoopolisRunId } from "../../../index.js";
+import { ensureNoopolisRunId } from "../../../common.js";
 import { daimonGatewayedEngines, getDaimonEngineDescriptor } from "../../index.js";
 
 import {

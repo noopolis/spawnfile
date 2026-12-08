@@ -4,19 +4,18 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 
 import {
   acquireHomeDeploymentLock,
-  activationBeforeStart,
-  captureCandidateDiagnostics,
-  createDockerDeploymentLabels,
   listHomeDeploymentRecords,
-  HomeDeploymentRecordingError,
-  normalizeDeploymentName,
-  sanitizeCandidateDiagnostic,
-  recordDeploymentRollback,
   resolveHomeRecordPath,
-  writeHomeDeployment,
-  type DeploymentActivation,
-  type DeploymentRecord
-} from "../deployment/index.js";
+  writeHomeDeployment
+} from "../deployment/homeStore.js";
+import { activationBeforeStart } from "../deployment/activation.js";
+import { captureCandidateDiagnostics, sanitizeCandidateDiagnostic } from "../deployment/candidateDiagnostics.js";
+import { createDockerDeploymentLabels } from "../deployment/dockerLabels.js";
+import { HomeDeploymentRecordingError } from "../deployment/recordPublication.js";
+import { normalizeDeploymentName } from "../deployment/names.js";
+import { recordDeploymentRollback } from "../deployment/candidateRecording.js";
+import { type DeploymentActivation } from "../deployment/resourceLog.js";
+import { type DeploymentRecord } from "../deployment/record.js";
 import { SpawnfileError } from "../shared/index.js";
 
 import {
@@ -44,7 +43,7 @@ import { prepareImageRuntimeAuthMounts } from "./imageRuntimeAuth.js";
 import { runImagePreflight } from "./preflight.js";
 import { normalizeProjectLabelSlug } from "./projectName.js";
 import type { DistributionReport } from "./types.js";
-import type { ResolvedAuthProfile } from "../auth/index.js";
+import type { ResolvedAuthProfile } from "../auth/types.js";
 
 import type { ImageCredentialUidOptions } from "../runtime/registry.js";
 
