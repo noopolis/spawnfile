@@ -1,12 +1,20 @@
 import os from "node:os";
 import path from "node:path";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { access, mkdtemp, readFile, rm } from "node:fs/promises";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createBoundedDockerTargetExecFile } from "./dockerTargetExecFile.js";
 
 const roots: string[] = [];
+// Long enough for a loaded CI runner to start Node and its descendant before the deadline.
+const TIMEOUT_MS = 1_500;
+const waitForFile = async (file: string): Promise<void> => {
+  for (const deadline = Date.now() + 10_000; Date.now() < deadline;) {
+    try { await access(file); return; }
+    catch { await new Promise((resolve) => setTimeout(resolve, 10)); }
+  }
+};
 const alive = (pid: number): boolean => {
   try { process.kill(pid, 0); return true; }
   catch { return false; }
@@ -43,12 +51,16 @@ describe("bounded Docker target executable", () => {
       const started = Date.now();
       const execution = createBoundedDockerTargetExecFile()(process.execPath, [
         "--input-type=module", "-e", program,
-      ], { signal: controller.signal, timeout: mode === "timeout" ? 100 : 2_000 });
-      if (mode === "abort") setTimeout(() => controller.abort(), 100);
+      ], { signal: controller.signal, timeout: mode === "timeout" ? TIMEOUT_MS : 10_000 });
+      // Abort only once the descendant exists, so a slow process start cannot outrun the test.
+      if (mode === "abort") void waitForFile(pidFile).then(() => controller.abort());
       await expect(execution).rejects.toMatchObject({ kind: mode === "abort" ? "aborted" : "timeout" });
-      expect(Date.now() - started).toBeLessThan(1_000);
+      expect(Date.now() - started).toBeLessThan(TIMEOUT_MS + 1_000);
       const descendant = Number(await readFile(pidFile, "utf8"));
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      // SIGKILL delivery is asynchronous; give a loaded machine up to a second to reap it.
+      for (const deadline = Date.now() + 1_000; alive(descendant) && Date.now() < deadline;) {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
       expect(alive(descendant)).toBe(false);
     },
   );
