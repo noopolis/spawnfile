@@ -113,11 +113,17 @@ const matching = (record: PreparedEvidenceHelperPendingRecord, baseImage: string
   record.base_image === baseImage && record.base_config_digest === facts.baseConfig && record.daemon_digest === facts.daemonDigest
   && record.endpoint_digest === facts.endpointDigest && same(record.platform, facts.platform)
   && record.recipe_digest === recipe.recipeDigest;
+const helperBaseReference = (config: `sha256:${string}`): string =>
+  `spawnfile.local/evidence-helper-base:${config.slice("sha256:".length)}`;
 const build = async (input: PrepareEvidenceHelperInput, run: ReturnType<typeof execution>["run"],
   facts: Facts, recipe: LocalEvidenceHelperRecipe): Promise<`sha256:${string}`> => {
   await hook(input.testHooks?.beforeBuild);
+  // BuildKit cannot resolve a bare config id (`FROM sha256:<id>`). A local
+  // name tagged from that id is the same bytes and is a reference it can use.
+  const baseRef = helperBaseReference(facts.baseConfig);
+  await run(["tag", facts.baseConfig, baseRef]);
   const output = await run(["build", "--quiet", "--pull=false", "--network=none", "--platform",
-    `${facts.platform.os}/${facts.platform.architecture}`, "--build-arg", `SPAWNFILE_HELPER_BASE=${facts.baseConfig}`,
+    `${facts.platform.os}/${facts.platform.architecture}`, "--build-arg", `SPAWNFILE_HELPER_BASE=${baseRef}`,
     "-"], recipe.context);
   const produced = BUILD_ID.exec(output)?.[1];
   if (!produced) return fail();

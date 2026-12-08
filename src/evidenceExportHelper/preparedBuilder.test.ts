@@ -66,6 +66,13 @@ const docker = (state: State): DockerArtifactExecutor => async (_file, args, opt
     }
     return { stderr: "", stdout: JSON.stringify([{ Architecture: "arm64", Id: image.config, Os: "linux" }]) };
   }
+  if (command[0] === "tag") {
+    const image = state.images.get(command[1]!)
+      ?? [...state.images.values()].find((item) => item.config === command[1]);
+    if (!image) throw new Error(`unexpected tag source ${command[1]}`);
+    state.images.set(command[2]!, image);
+    return { stderr: "", stdout: "" };
+  }
   if (command[0] === "build") {
     const produced = state.buildConfig ?? helper;
     state.images.set(produced, { config: produced, helper: true });
@@ -94,6 +101,16 @@ const legacyReservationTag = async (privateRoot: string): Promise<string> => {
 afterEach(async () => { await Promise.all(roots.splice(0).map((root) => rm(root, { force: true, recursive: true }))); });
 
 describe("Spawnfile-owned prepared evidence helper", () => {
+  it("builds the helper from a local name tagged off the base config id", async () => {
+    const value = await fixture();
+    await prepareEvidenceExportHelper(value.input);
+    const reference = `spawnfile.local/evidence-helper-base:${"a".repeat(64)}`;
+    expect(value.state.calls.find((args) => args[2] === "tag")?.slice(2)).toEqual(["tag", base, reference]);
+    const build = value.state.calls.find((args) => args.includes("build"));
+    expect(build).toContain(`SPAWNFILE_HELPER_BASE=${reference}`);
+    expect(build?.join(" ")).not.toContain("SPAWNFILE_HELPER_BASE=sha256:");
+  });
+
   it("binds the receipt to an immutable fsynced accepted config completion", async () => {
     const value = await fixture(); const receipt = await prepareEvidenceExportHelper(value.input);
     expect(receipt).toEqual({ digest: expect.stringMatching(/^sha256:/u), handle: expect.stringMatching(/^opaque_/u),
