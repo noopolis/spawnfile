@@ -1,15 +1,16 @@
 import path from "node:path";
 
-import { normalizeProjectLabelSlug } from "../distribution/projectName.js";
-import { resolveNoopolisRunId } from "../runtime/common.js";
+import { normalizeProjectLabelSlug } from "../distribution/index.js";
+import { resolveNoopolisRunId } from "../runtime/index.js";
 import type { DeploymentRecordSource } from "./record.js";
-import { SpawnfileError, REPORT_FILENAME } from "../shared/index.js";
+import { SpawnfileError } from "../shared/index.js";
 import type { OrganizationReadinessEvidence } from "../compiler/organizationReadyEvidence.js";
 
 import { inspectDockerDeployment } from "./dockerInspect.js";
 import { bindDeploymentRecording } from "./recordPublication.js";
 import type { DeploymentActivation, DeployResourceReport } from "./resourceLog.js";
 import { readUtf8File } from "../filesystem/index.js";
+import { REPORT_FILENAME } from "../shared/index.js";
 import { normalizeDeploymentName, resolveDeploymentRecordPath } from "./names.js";
 import { createDockerProbeGateway, type DockerProbeExecFile } from "./dockerProbeGateway.js";
 import {

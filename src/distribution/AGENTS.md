@@ -20,6 +20,7 @@ src/distribution/
 ├── imageRuntimeAuth.ts          # Shared import checks and image credential mounts
 ├── consumeImage.ts              # up <image-ref> orchestration
 ├── consumeImageSupport.ts       # Name/volume derivation and env resolution
+├── consumeImageTypes.ts         # ConsumeImageUpOptions, shared with lower layers without loading the orchestration
 ├── projectImageView.ts          # DistributionReport to OrganizationView projection
 ├── renderImageInterface.ts      # Static status <image-ref> interface renderer
 ├── projectName.ts               # Manifest-name to label-slug normalization

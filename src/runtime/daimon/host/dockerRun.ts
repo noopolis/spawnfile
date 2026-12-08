@@ -5,7 +5,7 @@ import type { ContainerRuntimeInstanceReport } from "../../../report/index.js";
 import { daimonEngineDockerSecurityArgsForConfigs, materializeDaimonGrokSeccompProfile } from "./codexDocker.js";
 import { SpawnfileError } from "../../../shared/errors.js";
 
-import type { CompileProjectResult } from "../../../compiler/compileProject.js";
+import type { CompileProjectResult } from "../../../compiler/compileProjectTypes.js";
 
 export { DAIMON_CODEX_NATIVE_SANDBOX_DOCKER_SECURITY_OPTS } from "./codexDocker.js";
 

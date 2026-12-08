@@ -8,7 +8,7 @@ import type { DockerCommandRunner } from "../distribution/dockerRunner.js";
 import type { DistributionRuntimeInstance } from "../distribution/types.js";
 import type { ModelAuthMethod } from "../shared/types.js";
 import type { ContainerLocalRuntimeIdentity } from "../report/types.js";
-import type { EmittedFile } from "./types.js";
+import type { EmittedFile } from "./containerMetaTypes.js";
 
 export interface RuntimeHostBuildInput {
   runtimePlans: RuntimeTargetPlan[];

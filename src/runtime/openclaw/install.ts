@@ -1,6 +1,6 @@
 import { SpawnfileError } from "../../shared/index.js";
 
-import type { RuntimeInstallRecipe } from "../container.js";
+import type { RuntimeInstallRecipe } from "../containerTypes.js";
 import type { NativeInstallRecipeInput, NativeInstallHintProfile } from "../containerRecipe.js";
 import { createRuntimeImageCopyCommand, globalNpmInstallCommand, resolveRuntimeImageRef } from "../containerRecipe.js";
 

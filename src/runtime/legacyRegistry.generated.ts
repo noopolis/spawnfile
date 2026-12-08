@@ -7,4 +7,4 @@ export type { UsageRequestRecord, UsageRequestSource } from "./daimon/usageReque
 export { CONTROL_CALL_TIMEOUT_MS, controlHelperArgs, helperControlCall, parseAvailability, parseHelperOutput, requestDrain, requestResume, waitForDrained } from "./daimon/drain.js";
 export type { ControlCall, ControlResponse } from "./daimon/drain.js";
 export { controlTargetFor, resolveControlToken } from "./daimon/drain.js";
-export { DAIMON_CONTROL_TOKEN_ENV } from "./daimon/drain.js";
+export { DAIMON_CONTROL_TOKEN_ENV } from "./daimon/controlConstants.js";

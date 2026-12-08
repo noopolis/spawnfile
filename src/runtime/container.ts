@@ -4,11 +4,11 @@ import { NOOPOLIS_RUN_ID_ENV, resolveNoopolisRunId } from "./common.js";
 import type { RuntimeContainerPackageOverrides } from "./containerPackageOverrides.js";
 import { resolveRuntimeInstallSelection } from "./install.js";
 import { getRuntimeAdapter } from "./registry.js";
-import type { RuntimeInstallRecipe } from "./containerTypes.js";
+import { RUNTIME_INSTALL_ROOT, type RuntimeInstallRecipe } from "./containerTypes.js";
 
 export type { RuntimeInstallRecipe } from "./containerTypes.js";
+export { RUNTIME_INSTALL_ROOT } from "./containerTypes.js";
 
-export const RUNTIME_INSTALL_ROOT = "/opt/spawnfile/runtime-installs";
 
 /**
  * Builds the shared container env assembly injected into every generated

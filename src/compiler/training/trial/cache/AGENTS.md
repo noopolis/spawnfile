@@ -15,6 +15,8 @@ The cache lives outside any run (`<spawnfile home>/training-cache` by default) a
   Each run has a claims ledger in its output (`booted-trials/trial-cache-claims.jsonl`): an entry
   counts once per run, so repeats (validation or test repeats) are distinct trials, and a resumed
   run never counts an entry twice. A fresh trial is claimed for its own run when recorded.
+- `mode.ts` holds `TrialCacheMode`, so runtime training options can name it without loading
+  the cache.
 - `session.ts` wraps one trial. Mode `reuse` (default): a never-recorded agent and moment boot at
   once, exactly as without a cache; otherwise the first wake picks an unclaimed identical entry and
   replays it (nothing builds or boots, the prepared trial is discarded), or boots then. Mode `fresh`

@@ -1,5 +1,7 @@
 import type { RuntimeCapabilityReceipts } from "./registryTypes.js";
 
+export const RUNTIME_INSTALL_ROOT = "/opt/spawnfile/runtime-installs";
+
 export interface RuntimeInstallRecipe {
   /** Preferred image when composing a compatible container. */
   baseImage?: string;

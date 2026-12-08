@@ -12,6 +12,7 @@ src/runtime/
 ├── adapterPublic.ts      # Versioned SDK for external adapter modules
 ├── adapterBase.ts        # Base class with standard pinned install recipes
 ├── types.ts               # Shared adapter contract types
+├── containerMetaTypes.ts  # Emitted file, container meta and config-binding shapes shared with compiler plans
 ├── wiringTypes.ts          # Optional Moltnet, memory, and readiness capabilities
 ├── wiringSelection.ts      # Adapter capability lookup for shared consumers
 ├── portableMoltnetWiring.ts # ACP stdio and workspace layout helpers
@@ -28,10 +29,12 @@ src/runtime/
 ├── common.ts              # Shared lowering helpers used by adapters
 ├── mnemeMcp.ts            # Shared Mneme MCP lowering plus the durable memory mount authority
 ├── container.ts           # Compatibility entrypoint for adapter-owned container install recipes
+├── containerTypes.ts      # Install recipe and selection shapes plus the install root, safe for adapters to import
 ├── containerRecipe.ts     # Shared recipe input and image copy helpers
 ├── install.ts             # Registry install selection normalization
 ├── containerPackageOverrides.ts # Runtime install npm package override contract consumed by container.ts
 ├── registry.ts            # Bundled adapter registration, invocation-scoped plugins and lookup
+├── registryTypes.ts       # Registry entry and install shapes, importable without loading any adapter
 ├── loadAdapterPlugins.ts  # Resolve-then-import of explicit or declared adapter ESM modules
 ├── usageTypes.ts          # Normalized usage row types
 ├── usageLedger.ts         # Usage aggregation and historical parser exports

@@ -122,7 +122,9 @@ namespace, with the bearer token and any JSON body on stdin, never argv: the
 first line is the bearer header (curl reads it from a private temp file), the
 rest is the body, streamed. A curl config line cannot carry the body: bookworm's
 curl refuses lines of 100 KiB or more, which a judge's reflection wake exceeds. `spawnfile release` and production-booted training trials
-both use it.
+both use it. `controlConstants.ts` holds the control port and the control token
+env name, so `control.ts`, `drain.ts` and `wiring.ts` share one definition
+without importing `config.ts`.
 
 `gateway.ts` is the in-container auth gateway contract: env names, fixed
 loopback port, config/key-table paths and versions, and the gatewayed-engine

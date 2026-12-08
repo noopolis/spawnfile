@@ -1,19 +1,9 @@
 import { resolveDockerBaseArgs } from "../distribution/extractImage.js";
 import type { RuntimeAvailability, RuntimeDrainTarget } from "../runtime/operations.js";
-
-import type { ReleaseRequest } from "./releaseTypes.js";
+import type { DrainWait, ReleaseRequest, WaitForDrainedOptions } from "./releaseTypes.js";
 import { ReleaseError } from "./types.js";
 
-export interface WaitForDrainedOptions {
-  now?: () => number;
-  pollMs: number;
-  signal?: AbortSignal;
-  sleep?: (ms: number) => Promise<void>;
-  timeoutMs: number;
-}
-
-export type DrainWait = { drained: true; waitedMs: number } |
-  { drained: false; reason: "interrupted" | "timeout"; waitedMs: number };
+export type { DrainWait, WaitForDrainedOptions } from "./releaseTypes.js";
 
 /** Same precedence up applies: a process value overrides the env file. */
 export const resolveRuntimeControlToken = (request: ReleaseRequest, envName: string): string | null => {

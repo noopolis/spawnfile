@@ -1,5 +1,5 @@
 import type { RuntimeLifecycleStatus } from "../shared/index.js";
-import type { RuntimeAdapter } from "./types.js";
+import type { RuntimeTrainingCapability } from "./trainingTypes.js";
 
 export type RuntimeRegistryInstall =
   | {
@@ -31,7 +31,7 @@ export type RuntimeRegistryInstall =
 export type RuntimeCapabilityReceipts = Partial<Record<"amd64" | "arm64", string>>;
 
 export interface RuntimeRegistryEntry {
-  training?: RuntimeAdapter["training"];
+  training?: RuntimeTrainingCapability;
   defaultBranch: string;
   install?: RuntimeRegistryInstall;
   name: string;

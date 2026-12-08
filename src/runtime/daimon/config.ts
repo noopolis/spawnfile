@@ -44,7 +44,7 @@ export {
 };
 
 export const DAIMON_CONFIG_FILE = "daimon-organization-runtime.json";
-export const DAIMON_CONTROL_PORT = 19700;
+export { DAIMON_CONTROL_PORT };
 export const DAIMON_MAX_AGENTS = 32;
 export const DAIMON_USAGE_MOUNT_ID = "daimon-grok-usage-ledger";
 export const DAIMON_ORGANIZATION_TARGET_ID = "daimon-organization";
@@ -60,6 +60,7 @@ const DAIMON_MAX_CONFIG_BYTES = 1_048_576;
 const DAIMON_MAX_INSTRUCTION_BYTES = 16_384;
 const DAIMON_MAX_INSTRUCTION_CODEPOINTS = 16_384;
 import { DAIMON_ENGINES, DAIMON_DEFAULT_ENGINE, DAIMON_SECRET_SERVICE_ENGINE_ID, getDaimonEngineDescriptor, daimonEngineHasBroker } from "./engines.js";
+import { DAIMON_CONTROL_PORT } from "./controlConstants.js";
 export { DAIMON_ENGINES } from "./engines.js";
 type DaimonEngine = typeof DAIMON_ENGINES[number];
 

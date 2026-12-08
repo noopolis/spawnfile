@@ -1,4 +1,4 @@
-import type { EmittedFile } from "../runtime/types.js";
+import type { EmittedFile } from "../runtime/containerMetaTypes.js";
 import type { TeamNetworkServer } from "../manifest/index.js";
 import type { MoltnetExternalParticipantArtifactV1 } from "./moltnetExternalParticipantArtifact.js";
 

@@ -14,9 +14,10 @@ import {
 } from "../../release/drainSupport.js";
 import type { ReleaseRequest } from "../../release/releaseTypes.js";
 import { ReleaseError } from "../../release/types.js";
+import { DAIMON_CONTROL_TOKEN_ENV } from "./controlConstants.js";
 import type { RuntimeDrainOperations } from "../operations.js";
 
-export const DAIMON_CONTROL_TOKEN_ENV = "SPAWNFILE_DAIMON_CONTROL_TOKEN";
+export { DAIMON_CONTROL_TOKEN_ENV };
 
 export const resolveControlToken = (request: ReleaseRequest): string | null =>
   resolveRuntimeControlToken(request, DAIMON_CONTROL_TOKEN_ENV);

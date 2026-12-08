@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 
-import { DAIMON_CONTROL_PORT } from "./config.js";
+import { DAIMON_CONTROL_PORT } from "./controlConstants.js";
 
 /**
  * Client for a running Daimon organization's control API (port 19700), reached

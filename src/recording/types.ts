@@ -2,7 +2,7 @@ import type { DeployResources } from "../deployment/resourceLog.js";
 import type { FeedLanding } from "../volume/feedLanding.js";
 
 export const WAKE_MOMENT_VERSION = "noopolis.daimon.wake-moment.v1";
-export const MOMENT_RECORD_VERSION = "spawnfile.moment-record.v1";
+export { MOMENT_RECORD_VERSION } from "./moment.js";
 
 /** Common recording facts. The version stays in the hashed row identity. */
 export interface RecordedWakeMoment {

@@ -2,7 +2,7 @@ import path from "node:path";
 
 import type { DaimonControlCall, DaimonControlTarget } from "../../index.js";
 import { maskSecrets, SpawnfileError } from "../../../../shared/index.js";
-import type { BootedTrial, TrialWake } from "./boot.js";
+import type { BootedTrial, TrialWake } from "../../../../compiler/training/trial/types.js";
 import type { TrialDocker } from "../../../../compiler/training/trial/docker.js";
 import {
   agentExecutionError,
