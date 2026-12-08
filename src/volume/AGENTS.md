@@ -19,6 +19,7 @@ src/volume/
 ├── feedLayout.ts      # Every rule about what may touch the volume: lstat guards, freeze, land, link swap
 ├── feedManifest.ts    # Land-time manifest outside the volume; every file hashed on every check
 ├── feedRecord.ts      # Host record (outside) and identity record (inside the volume)
+├── feedLanding.ts     # Landing record shape, validator and revision/tree-name grammar
 ├── feedLandings.ts    # Recording-only landing history, retention and at-instant lookup
 ├── feedLand.ts        # Stage -> validation hook -> freeze -> one rename in -> current swap -> record -> GC
 ├── feedRefresh.ts     # Refresh/verify orchestration, healing, heal limit, under the lock

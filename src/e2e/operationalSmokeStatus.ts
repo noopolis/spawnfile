@@ -1,6 +1,9 @@
 import { runCli } from "../cli/runCli.js";
 import { SpawnfileError } from "../shared/index.js";
-import type { OperationalSmokeLogger } from "./operationalSmoke.js";
+
+export interface OperationalSmokeLogger {
+  info(message: string): void;
+}
 
 interface StatusJsonObservation {
   key: string;

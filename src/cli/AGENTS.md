@@ -39,6 +39,7 @@ src/cli/
 ├── surfaceCommands.ts # `spawnfile surface ...` command registration
 ├── artifactsCommands.ts # `spawnfile artifacts export` command registration
 ├── targetCommands.ts # `spawnfile target ...` command registration
+├── targetCommandTypes.ts # Session, handler and stream shapes shared by target command modules
 ├── targetEvidenceHelperResolution.ts # Target-local evidence helper request derivation
 ├── targetConfigPreparedPlan.ts # Strict private prepared-plan file transport
 ├── targetComposedPreparationCommand.ts # One aggregate composed-run preparation command

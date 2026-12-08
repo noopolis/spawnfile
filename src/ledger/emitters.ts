@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { ConformanceFixtureSource, ConformanceIssue } from "./conformance.js";
+import type { ConformanceFixtureSource, ConformanceIssue } from "./conformanceTypes.js";
 import { parseCausalJsonl } from "@noopolis/stele";
 
 /**

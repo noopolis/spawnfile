@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { SpawnfileError } from "../shared/index.js";
 import { SELECTED_TARGET_VERSION, parseOpaqueTargetHandle, parseSelectedTargetReceipt, type SelectedTargetReceipt } from "./contracts.js";
 import { createEndpointFingerprint } from "./dockerEndpointFingerprint.js";
-import type { DockerTargetExecFile, ResolveDockerDeploymentTargetOptions, SelectTargetOptions } from "./dockerTarget.js";
+import type { DockerTargetExecFile, ResolveDockerDeploymentTargetOptions, SelectTargetOptions } from "./dockerTargetTypes.js";
 import { defaultDockerTargetExecFile } from "./dockerTargetExecFile.js";
 
 export { defaultDockerTargetExecFile } from "./dockerTargetExecFile.js";

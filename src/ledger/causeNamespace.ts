@@ -1,6 +1,6 @@
 import { parseCausalCauseId, type CausalEvent } from "@noopolis/stele";
 
-import type { ConformanceIssue } from "./conformance.js";
+import type { ConformanceIssue } from "./conformanceTypes.js";
 
 /**
  * Reports B169 D4 cause-namespace violations without throwing, filtering, or

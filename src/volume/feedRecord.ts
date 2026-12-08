@@ -8,18 +8,17 @@
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync, chmodSync, lchownSync } from "node:fs";
 import path from "node:path";
 import { writeDurableFileSync } from "../filesystem/index.js";
-import { isFeedLanding, type FeedLanding } from "./feedLandings.js";
+import { isFeedLanding, isFeedRevision, isFeedTreeName, type FeedLanding } from "./feedLanding.js";
 
 import { FEED_IDENTITY_FILE, feedError, feedTreeLink } from "./feedLayout.js";
 import { sha256Hex } from "./feedManifest.js";
 import type { FeedProvenance } from "./feedSource.js";
 
+export { isFeedRevision, isFeedTreeName } from "./feedLanding.js";
+
 export const FEED_LANDED_VERSION = "spawnfile.volume-feed-landed.v1";
 export const FEED_IDENTITY_VERSION = "spawnfile.volume-feed.v1";
 
-const REVISION = /^[0-9a-f]{64}$/u;
-/** A physical tree name: the revision, or the revision plus a generation for a re-land beside a drifted copy. */
-const TREE_NAME = /^[0-9a-f]{64}(?:\.[1-9][0-9]*)?$/u;
 
 export interface FeedIdentity {
   files: number;
@@ -49,8 +48,6 @@ export interface FeedLandedRecord {
   version: typeof FEED_LANDED_VERSION;
 }
 
-export const isFeedRevision = (value: unknown): value is string => typeof value === "string" && REVISION.test(value);
-export const isFeedTreeName = (value: unknown): value is string => typeof value === "string" && TREE_NAME.test(value);
 
 export const feedIdentityFindings = (record: unknown): string[] => {
   if (!record || typeof record !== "object" || Array.isArray(record)) return ["must be a JSON object"];

@@ -1,5 +1,5 @@
 import { requireLiveTraining } from "../runtime/trainingSelection.js";
-import type { RunTrainingOptions } from "./trainingExecution.js";
+import type { RuntimeTrainingRunOptions as RunTrainingOptions } from "../runtime/trainingTypes.js";
 
 /** Cancels a live run through the selected runtime and waits for cleanup. */
 export const runBootedTraining = async (options: RunTrainingOptions): Promise<number> => {

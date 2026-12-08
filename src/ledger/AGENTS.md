@@ -26,6 +26,7 @@ src/ledger/
 ├── causeNamespace.ts         # B169 D4 report-only cause namespace check
 ├── causeNamespace.test.ts
 ├── principal.ts              # B62 principal grammar parser/validator + per-event conformance checks
+├── conformanceTypes.ts         # Report/issue/fixture-source shapes shared by checkers and emitters
 ├── conformance.ts              # Schema + seq + payload-minimum validation, real-mode chain stitch/proof
 ├── emitters.ts                  # Real sibling emitter invocation contract (by path, never npm run)
 ├── causalConformanceCli.ts       # `npm run test:causal-conformance` entry point (excluded from coverage)

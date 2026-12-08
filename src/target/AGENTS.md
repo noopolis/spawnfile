@@ -50,7 +50,9 @@
   this provider-neutral boundary and must not expose provider identifiers.
 - `dockerArtifacts*.ts` is a private immutable-OCI resolution and Docker
   lowering seam; it is not exported by this provider-neutral boundary. Its
-  private identity contracts live in `dockerArtifactIdentityTypes.ts`. Its
+  private identity contracts live in `dockerArtifactIdentityTypes.ts`; the
+  image-reference grammar and artifact spec shapes live in
+  `dockerArtifactReference.ts`. Its
   exact identity store is a mode-0700 root owned by the running uid with
   mode-0600 records and one deterministic pending name. It rejects malformed,
   linked, wrong-owner, wrong-mode, or symlinked state at operation boundaries;

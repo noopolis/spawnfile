@@ -57,11 +57,7 @@ src/cli/statusCommand.ts -> src/cli/statusCommandOptions.ts
 src/cli/statusCommandLive.ts -> src/cli/statusCommandOptions.ts
 src/cli/statusCommandOptions.ts -> src/cli/runCli.ts
 src/cli/surfaceCommands.ts -> src/cli/runCli.ts
-src/cli/targetCommands.ts -> src/cli/targetComposedPreparationCommand.ts
-src/cli/targetComposedPreparationCommand.ts -> src/cli/targetCommands.ts
 src/cli/trainCommand.ts -> src/cli/runCli.ts
-src/cli/trainingBooted.ts -> src/cli/trainingExecution.ts
-src/cli/trainingExecution.ts -> src/cli/trainingBooted.ts
 src/cli/trainingRegrade.ts -> src/cli/runCli.ts
 src/cli/upCommand.ts -> src/cli/runCli.ts
 src/cli/upCommand.ts -> src/cli/upImageCommand.ts
@@ -351,8 +347,6 @@ src/compiler/runProjectAuth.ts -> src/runtime/index.ts
 src/compiler/runProjectAuth.ts -> src/runtime/nativeLogin.ts
 src/compiler/runProjectAuth.ts -> src/runtime/runtimeHomeImports.ts
 src/compiler/runProjectAuth.ts -> src/runtime/types.ts
-src/compiler/runProjectDocker.ts -> src/compiler/runProjectDockerReservation.ts
-src/compiler/runProjectDockerReservation.ts -> src/compiler/runProjectDocker.ts
 src/compiler/surfaceDefinitions.ts -> src/compiler/agentSurfaces.ts
 src/compiler/surfaceDefinitions.ts -> src/compiler/surfaceSupport.ts
 src/compiler/surfaceSupport.ts -> src/compiler/types.ts
@@ -739,12 +733,6 @@ src/distribution/index.ts -> src/distribution/projectImageView.ts
 src/distribution/preflight.ts -> src/runtime/hostSelection.ts
 src/distribution/preflight.ts -> src/runtime/runtimeHomeImports.ts
 src/distribution/projectImageView.ts -> src/compiler/index.ts
-src/e2e/operationalSmoke.ts -> src/e2e/operationalSmokeStatus.ts
-src/e2e/operationalSmokeStatus.ts -> src/e2e/operationalSmoke.ts
-src/ledger/causeNamespace.ts -> src/ledger/conformance.ts
-src/ledger/conformance.ts -> src/ledger/causeNamespace.ts
-src/ledger/conformance.ts -> src/ledger/emitters.ts
-src/ledger/emitters.ts -> src/ledger/conformance.ts
 src/recording/compose.ts -> src/recording/history.ts
 src/recording/compose.ts -> src/recording/types.ts
 src/recording/compose.ts -> src/volume/index.ts
@@ -1310,12 +1298,6 @@ src/runtime/wiringSelection.ts -> src/runtime/registry.ts
 src/runtime/wiringSelection.ts -> src/runtime/wiringTypes.ts
 src/runtime/wiringTypes.ts -> src/compiler/types.ts
 src/runtime/workspaceScaffold.ts -> src/runtime/types.ts
-src/target/dockerArtifactInspection.ts -> src/target/dockerArtifactsProvider.ts
-src/target/dockerArtifactsProvider.ts -> src/target/dockerArtifactInspection.ts
-src/target/dockerTarget.ts -> src/target/dockerTargetBinding.ts
-src/target/dockerTargetBinding.ts -> src/target/dockerTarget.ts
-src/target/dockerTargetBinding.ts -> src/target/dockerTargetExecFile.ts
-src/target/dockerTargetExecFile.ts -> src/target/dockerTarget.ts
 src/training/cases/builtin-evaluators.ts -> src/training/cases/grader.ts
 src/training/cases/grader.ts -> src/training/cases/plans.ts
 src/training/cases/index.ts -> src/training/cases/parser.ts
@@ -1675,8 +1657,6 @@ src/training/questionnaire/markdown.ts -> src/training/questionnaire/report.ts
 src/training/questionnaire/report.ts -> src/training/questionnaire/run.ts
 src/training/questionnaire/run.ts -> src/training/contracts/evaluation.ts
 src/training/questionnaire/testSupport.ts -> src/training/questionnaire/run.ts
-src/volume/feedLandings.ts -> src/volume/feedRecord.ts
 src/volume/feedProject.ts -> src/compiler/index.ts
 src/volume/feedProject.ts -> src/compiler/workspaceBundleResolve.ts
-src/volume/feedRecord.ts -> src/volume/feedLandings.ts
 src/volume/index.ts -> src/volume/feedProject.ts

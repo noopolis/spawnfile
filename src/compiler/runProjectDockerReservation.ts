@@ -3,7 +3,7 @@ import { execFile as execFileCallback } from "node:child_process";
 import { promisify } from "node:util";
 
 import { SpawnfileError } from "../shared/index.js";
-import type { DockerRunInvocation, DockerRunResult } from "./runProjectDocker.js";
+import type { DockerRunInvocation, DockerRunResult } from "./runProjectDockerTypes.js";
 
 const execFile = promisify(execFileCallback);
 const dockerId = /^[a-f0-9]{64}$/u;
