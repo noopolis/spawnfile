@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import type { OrganizationReadinessEvidence } from "../compiler/organizationReadyEvidence.js";
+import type { OrganizationReadinessEvidence } from "../compiler/organizationReadyEvidenceTypes.js";
 import { getRuntimeOperations } from "../runtime/registry.js";
 import type { DockerUnitInspection } from "./dockerInspect.js";
 import {

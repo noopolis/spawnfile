@@ -1,11 +1,9 @@
 import { resolveMoltnetActorTokenScopes } from "../runtime/wiringSelection.js";
 import type { TeamNetworkServer } from "../manifest/index.js";
 import { SpawnfileError } from "../shared/index.js";
+import type { MoltnetSecretPatch } from "./moltnetArtifactTypes.js";
 
-export interface MoltnetSecretPatch {
-  envName: string;
-  jsonPath: string;
-}
+export type { MoltnetSecretPatch } from "./moltnetArtifactTypes.js";
 
 export interface MoltnetClientAuthPlan {
   credentialAgentId?: string;

@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { selectRuntimeEntrypoint } from "../runtime/hostSelection.js";
 import type { RuntimeTargetPlan } from "./containerArtifactsTypes.js";
-import type { EntrypointOptions } from "./containerEntrypointRender.js";
+import type { EntrypointOptions } from "./containerEntrypointTypes.js";
 import { MOLTNET_READINESS_DIRECTORY } from "./containerReadinessPaths.js";
 import { VOLUME_BOOTSTRAP_MARKER,VOLUME_BOOTSTRAP_MARKER_CONTENT } from "./containerVolumeBootstrap.js";
 export { VOLUME_BOOTSTRAP_MARKER,VOLUME_BOOTSTRAP_MARKER_CONTENT } from "./containerVolumeBootstrap.js";

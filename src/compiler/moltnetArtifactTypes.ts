@@ -1,6 +1,5 @@
 import type { EmittedFile } from "../runtime/types.js";
 import type { TeamNetworkServer } from "../manifest/index.js";
-import type { MoltnetSecretPatch } from "./moltnetConfigLowering.js";
 import type { MoltnetExternalParticipantArtifactV1 } from "./moltnetExternalParticipantArtifact.js";
 
 export interface MoltnetServerPlan {
@@ -60,4 +59,9 @@ export interface MoltnetArtifacts {
   ports: number[];
   publishedPorts: number[];
   serverPlans: MoltnetServerPlan[];
+}
+
+export interface MoltnetSecretPatch {
+  envName: string;
+  jsonPath: string;
 }

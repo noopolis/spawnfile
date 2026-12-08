@@ -1,7 +1,7 @@
 import type { ResolvedAuthProfile } from "../auth/types.js";
 import type { BackedMountRequirement } from "../compiler/containerBackedMountRender.js";
 import type { RuntimeTargetPlan } from "../compiler/containerArtifactsTypes.js";
-import type { EntrypointOptions } from "../compiler/containerEntrypointRender.js";
+import type { EntrypointOptions } from "../compiler/containerEntrypointTypes.js";
 import type { CompileProjectResult } from "../compiler/compileProjectTypes.js";
 import type { DockerRunInvocation } from "../compiler/runProjectDocker.js";
 import type { DockerCommandRunner } from "../distribution/dockerRunner.js";

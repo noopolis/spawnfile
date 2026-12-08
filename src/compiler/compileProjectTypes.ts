@@ -1,5 +1,5 @@
 import type { CompileReport } from "../report/index.js";
-import type { OrganizationReadinessEvidence } from "./organizationReadyEvidence.js";
+import type { OrganizationReadinessEvidence } from "./organizationReadyEvidenceTypes.js";
 
 export interface CompileProjectResult {
   organizationReadinessEvidence: OrganizationReadinessEvidence;

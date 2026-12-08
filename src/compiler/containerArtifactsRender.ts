@@ -13,9 +13,9 @@ import type {
   ContainerEnvVariable,
   RuntimeTargetPlan
 } from "./containerArtifactsTypes.js";
-import type { EntrypointOptions } from "./containerEntrypointRender.js";
+import type { EntrypointOptions } from "./containerEntrypointTypes.js";
 export { renderEntrypoint } from "./containerEntrypointRender.js";
-export type { EntrypointOptions } from "./containerEntrypointRender.js";
+export type { EntrypointOptions } from "./containerEntrypointTypes.js";
 import { selectContainerBaseImage } from "./containerBaseImage.js";
 import { createStateOwnershipCommand } from "./containerStateOwnershipRender.js";
 import type { BackedMountRequirement } from "./containerBackedMountRender.js";

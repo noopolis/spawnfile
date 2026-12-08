@@ -3,7 +3,7 @@ import { DAIMON_SECRET_SERVICE_ENGINE_ID, getDaimonEngineDescriptor } from "../i
 import path from "node:path";
 
 import type { RuntimeTargetPlan } from "../../../compiler/containerArtifactsTypes.js";
-import type { EntrypointOptions } from "../../../compiler/containerEntrypointRender.js";
+import type { EntrypointOptions } from "../../../compiler/containerEntrypointTypes.js";
 import {
   DAIMON_RUNTIME_ACCEPTANCE_STORE_MOUNT_ID,
   DAIMON_WAKE_FUSE_DIRECTORY
