@@ -53,3 +53,6 @@ Resolve training.validation relative to its dataset and reject simultaneous vali
 
 Calibration before the first trial lives in `../calibration`. `metricCallBudget` (optimizer.ts) reserves
 repeated validation trials out of the optimizer's callback budget.
+
+Authored arguments, judge versions and template validation live in `../configuration.ts`,
+so `../spawnfile/selection.ts` reads them without loading this folder.

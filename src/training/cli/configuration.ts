@@ -1,11 +1,11 @@
-import { validateJudgeTemplate } from '../../evaluation/index.js';
+import { validateJudgeTemplate } from '../evaluation/index.js';
 import { dirname, resolve } from 'node:path';
-import { parseDatasetYaml, trainingJudgeVersions } from '../../cases/index.js';
-import type { TrainingConfiguration } from '../../contracts/training-config.js';
-import { one, pairs, type CliArguments } from '../arguments.js';
-import { readCliText } from '../datasets.js';
-import type { InferenceProviderRegistry } from '../../contracts/inference-registry.js';
-import type { CliIO } from '../types.js';
+import { parseDatasetYaml, trainingJudgeVersions } from '../cases/index.js';
+import type { TrainingConfiguration } from '../contracts/training-config.js';
+import { one, pairs, type CliArguments } from './arguments.js';
+import { readCliText } from './datasets.js';
+import type { InferenceProviderRegistry } from '../contracts/inference-registry.js';
+import type { CliIO } from './types.js';
 
 /** Resolve authored controls before the command-wide timer or any native factory. */
 export function authoredArguments(args: CliArguments, io: CliIO, inferenceProviders?: InferenceProviderRegistry): CliArguments {

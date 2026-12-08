@@ -2,13 +2,13 @@ import { randomUUID } from 'node:crypto';
 import { assertOriginalPolicy } from '../../candidates/index.js';
 import { validateDatasetSplit } from '../../cases/index.js';
 import type { ResolvedDataset } from '../../contracts/dataset.js';
-import { TrainingCheckpoint } from '../training/checkpoint.js';
-import { resolveTrainingPartitions } from '../training/partition.js';
-import { freezeCriteria } from '../training/criteria.js';
-import { trialScore } from '../training/scoring.js';
-import { recoverMeasurement, recoverStoredReport } from '../training/recovery.js';
-import { runStoredTrial } from '../trials/stored.js';
-import { type TrialReport } from '../trials/types.js';
+import { TrainingCheckpoint } from '../training/index.js';
+import { resolveTrainingPartitions } from '../partition.js';
+import { freezeCriteria } from '../criteria.js';
+import { trialScore } from '../training/index.js';
+import { recoverMeasurement, recoverStoredReport } from '../recovery.js';
+import { runStoredTrial } from '../stored.js';
+import { type TrialReport } from '../trials/index.js';
 import type { ComparisonOptions, ComparisonReport } from './types.js';
 
 /** Paired, frozen arms. No optimizer is constructed or invoked. */

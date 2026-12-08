@@ -1,7 +1,7 @@
 import type { ResolvedDataset, Stage } from '../../contracts/dataset.js';
 import type { EvaluationContext, EvaluationRegistry, PlanEvaluation, Verdict } from '../../contracts/evaluation.js';
 import type { ExperimentStore, ReadAccess } from '../../storage/index.js';
-import type { TrialReport } from '../trials/types.js';
+import type { TrialReport } from '../trials/index.js';
 
 export interface RescoreOptions {
   store: ExperimentStore;

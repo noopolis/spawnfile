@@ -1,8 +1,8 @@
 import { isDeepStrictEqual } from 'node:util';
 import type { EvaluationResult, PlanEvaluation } from '../../contracts/evaluation.js';
 import type { DecisionRequestReceipt } from '../../contracts/grading.js';
-import type { TrialReport } from '../trials/types.js';
-import type { RescoreReport } from '../replay/types.js';
+import type { TrialReport } from '../trials/index.js';
+import type { RescoreReport } from '../replay/index.js';
 import type { CostEntry } from './types.js';
 
 /** Originating request identity survives check aliases and selective measurement repair. */

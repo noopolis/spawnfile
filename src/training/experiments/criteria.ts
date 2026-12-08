@@ -1,5 +1,5 @@
-import type { ResolvedDataset } from '../../contracts/dataset.js';
-import type { EvaluationContext, EvaluationRegistry } from '../../contracts/evaluation.js';
+import type { ResolvedDataset } from '../contracts/dataset.js';
+import type { EvaluationContext, EvaluationRegistry } from '../contracts/evaluation.js';
 import { createHash } from 'node:crypto';
 
 export async function freezeCriteria(dataset: ResolvedDataset, evaluation: Pick<EvaluationContext, 'judges' | 'graders' | 'embeddings' | 'readText' | 'observeJudgeAttempt'>,

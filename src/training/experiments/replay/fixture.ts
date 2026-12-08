@@ -6,7 +6,7 @@ import { afterEach } from 'vitest';
 import { parseDatasetYaml, resolveDataset } from '../../cases/index.js';
 import { createEvaluationRegistry, result } from '../../evaluation/index.js';
 import { openExperimentStore } from '../../storage/index.js';
-import type { TrialReport } from '../trials/types.js';
+import type { TrialReport } from '../trials/index.js';
 import type { RescoreOptions } from './types.js';
 
 const roots: string[] = [];

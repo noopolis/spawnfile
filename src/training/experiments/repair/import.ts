@@ -6,9 +6,9 @@ import type { CandidateManifest } from '../../candidates/index.js';
 import { candidateComponents, deriveCandidate } from '../../candidates/index.js';
 import type { ResolvedDataset } from '../../contracts/dataset.js';
 import { hydrateEvaluationJson, openExperimentStore, type ExperimentStore } from '../../storage/index.js';
-import { capturedTrial } from '../replay/source.js';
-import { trainingDigest } from '../training/checkpoint.js';
-import type { TrialReport } from '../trials/types.js';
+import { capturedTrial } from '../replay/index.js';
+import { trainingDigest } from '../digest.js';
+import type { TrialReport } from '../trials/index.js';
 import type { MeasurementRepairReceipt } from './receipt.js';
 import { repairDigest } from './receipt.js';
 

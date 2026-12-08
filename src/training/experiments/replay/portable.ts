@@ -3,7 +3,7 @@ import type { Observation } from '../../contracts/execution.js';
 import { createEvaluationRegistry } from '../../evaluation/index.js';
 import { contentDigest, hasTrialEvalFile, readStored, storedJsonDigest, writeTrialEvalFile,
   externalizeEvaluationJson, hydrateEvaluationJson, type Replay } from '../../storage/index.js';
-import type { StoredTrialOptions } from '../trials/types.js';
+import type { StoredTrialOptions } from '../trials/index.js';
 import { portableReportSchema } from './schema.js';
 import { capturedTrial, verifySnapshot } from './source.js';
 import { rescoreFinalStages } from './rescore.js';

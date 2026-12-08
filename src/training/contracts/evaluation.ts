@@ -4,7 +4,7 @@ import type { GradingRuntime, GradeResult } from '../graders/index.js';
 import type { QuestionnaireResult } from '../questionnaire/index.js';
 import type { CheckNode, EvaluatorDefinition, DataMap } from './dataset.js';
 import type { JudgeCall, JudgeRoute, JudgeFailure, JudgeAttemptObservation } from './judging.js';
-import type { Observation, ObservationCoverage, InferenceProvider, Usage, InferenceFailureKind, InferenceDiagnostic } from './execution.js';
+import type { Observation, ObservationCoverage, Usage } from './execution.js';
 
 export type { JudgeCall, CachedJudgment, JudgeCache, JudgeRoute, JudgeFailureCause, JudgeFailure, JudgeProtocolViolation, JudgeAttemptObservation } from './judging.js';
 export { judgeFailureCauses } from './judging.js';

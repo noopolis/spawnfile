@@ -69,6 +69,8 @@ regrade.ts binds a captured case to its supplied dataset's final stages. Use the
 normal grader and judge factories. Never construct a subject or optimizer here.
 
 `types.ts` is a leaf: it imports only leaf modules (`grader/backend.ts`,
-`spawnfile/context-schema.ts`, contract files), never a command barrel. Command
+contract files) and owns the Spawnfile training-context schema, never a command
+barrel. `configuration.ts` (authored arguments, judge versions) sits here so
+`spawnfile/` and `training/` both import it downward. Command
 modules import sibling `training/*.ts` files directly rather than
 `training/index.ts`, which re-exports modules that depend on them.

@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
-import type { TrialReport } from '../trials/types.js';
-import { subjectUsageSnapshot } from '../trials/subject-usage.js';
+import type { TrialReport } from '../trials/index.js';
+import { subjectUsageSnapshot } from '../trials/index.js';
 
 /** Verify captured totals without reconstructing usage from observations or invoking a subject. */
 export function subjectUsageMatchesNative(report: Pick<TrialReport, 'snapshot' | 'turns' | 'stop' | 'expectedTurns'>): boolean {

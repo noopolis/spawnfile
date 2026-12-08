@@ -18,6 +18,10 @@ Judge calls, routes and the judge failure vocabulary live in `judging.ts`, below
 the other leaf contract files directly, never `index.ts` or `evaluation.ts`:
 `evaluation.ts` aggregates grader result types and sits above them.
 
+`validation.ts` holds the dataset parse primitives (`DatasetError`, `fail`,
+`fields`, `string`, ...). Cases re-export it through `cases/validation.ts`;
+providers import it here so they stay below cases.
+
 Evaluation contexts may carry injected neutral grader runtimes. Nested gate
 execution and the graded artifact are engine-owned capabilities; grader results
 retain calibration identity and coverage. Judge calls distinguish local billing

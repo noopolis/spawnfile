@@ -24,7 +24,7 @@ callback is a test facade; this does not establish real-model writing improvemen
 Durable resume uses evaluator-owned checkpoint files with a caller-held exclusive
 lock. The core binds candidate, datasets, routes/environment identity, model, seed,
 budgets and bridge versions. `checkpoint.ts` preserves exact native reports and
-freezes optimizer selection before any sealed test. `recovery.ts` verifies original
+freezes optimizer selection before any sealed test. `../recovery.ts` holds `TrainingOptions` and verifies original
 stored evidence and confirmed cleanup; an unacknowledged native attempt blocks.
 Only classified transient final judge errors may reserve a bounded rescore. Rescores
 remain separate immutable measurements; no successful native capture is repeated.

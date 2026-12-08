@@ -1,18 +1,20 @@
 import { COMPARISON_CHECKPOINT_DOMAIN, CANDIDATE_DIGEST_SCHEMA, DATASET_DIGEST_SCHEMA } from '../../contracts/index.js';
 import { MutationQueue } from '../../platform/mutations/index.js';
 import type { TrialRetry } from './retry.js';
-import { recoverStoredReport } from './recovery.js';
-import { declaredScoring } from '../verifiers/ladder.js';
+import { recoverStoredReport, type TrainingOptions } from '../recovery.js';
+import { trainingDigest } from '../digest.js';
+import { declaredScoring } from '../verifiers/index.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, open, readFile, readdir, rename, link, unlink } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { ResolvedDataset } from '../../contracts/dataset.js';
 import type { DspyResult } from '../../optimization/index.js';
-import type { RescoreReport } from '../replay/types.js';
-import type { TrialReport } from '../trials/types.js';
+import type { RescoreReport } from '../replay/index.js';
+import type { TrialReport } from '../trials/index.js';
 import type { CandidateManifest } from '../../candidates/index.js';
-import type { TrainingOptions } from './types.js';
 import { externalizeEvaluationJson, hydrateEvaluationJson, type ExperimentStore } from '../../storage/index.js';
+
+export { trainingDigest } from '../digest.js';
 
 interface Entry { id: string; retry?: Omit<TrialRetry, 'replacementTrialId'>; report?: TrialReport; rescores?: RescoreReport[]; pendingRescoreId?: string }
 interface State {
@@ -22,7 +24,6 @@ interface State {
   recoveries: number;
   lineage?: { parentIdentity: string; parentDigest: string; parentId: string; childId: string; inheritedTrialIds: string[] };
 }
-export const trainingDigest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
 /** Experiment identity and exact stored native trials; never an evaluation-result cache. */
 export class TrainingCheckpoint {

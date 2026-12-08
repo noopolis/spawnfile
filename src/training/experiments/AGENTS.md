@@ -19,7 +19,11 @@ Owns isolated trial lifecycle, budgets, cancellation and phase access.
   well as successful isolated trials. Never use mutable production fixtures.
 
 Layering is trials, then replay, then training, with costs and repair beside
-training. Folders import each other's defining files, not sibling `index.ts`
-barrels, and shared shapes (`trials/types.ts`, `training/types.ts`,
-`costs/types.ts`) sit below the code that uses them. `npm run check:deps`
+training. Folders import each other through their `index.ts`. What several
+folders share sits at this root, below every folder that uses it: `criteria.ts`
+(frozen criteria), `partition.ts` (train/validation partitions), `digest.ts`
+(training digest), `recovery.ts` (`TrainingOptions` and stored-report recovery)
+and `stored.ts` (a stored trial, which publishes through `replay/`). Root files
+import folder indexes; folders import root files directly. `training/index.ts`
+re-exports the root leaves that never import `training/`. `npm run check:deps`
 rejects any import cycle.

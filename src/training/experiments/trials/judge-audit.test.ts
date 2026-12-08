@@ -4,7 +4,7 @@ import { expect, it, vi } from 'vitest';
 import { snapshotCandidate } from '../../candidates/index.js';
 import { openExperimentStore } from '../../storage/index.js';
 import type { InferenceProvider } from '../../contracts/execution.js';
-import { runStoredTrial } from './stored.js';
+import { runStoredTrial } from '../stored.js';
 import { setup } from './fixture.js';
 
 const invalid = JSON.stringify({ score: 0.5, verdict: 'fail', reasons: ['Improve prose'],

@@ -1,8 +1,7 @@
 import type { EvaluationResult, JudgeCall } from '../../contracts/evaluation.js';
-import type { DecisionRequestReceipt } from '../../contracts/grading.js';
 import type { InferenceAttempt, InferenceModelBasis, ObservationCoverage, Usage } from '../../contracts/execution.js';
-import type { TrialReport } from '../trials/types.js';
-import type { RescoreReport } from '../replay/types.js';
+import type { TrialReport } from '../trials/index.js';
+import type { RescoreReport } from '../replay/index.js';
 import type { CostValuation, ModelPrice, Range } from './types.js';
 import { valueUsage } from './valuation.js';
 import { decisionCostEntries } from './decisions.js';

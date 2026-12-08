@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
-import { parseDatasetYaml, resolveDataset } from '../../cases/index.js';
-import { createEvaluationRegistry } from '../../evaluation/index.js';
+import { parseDatasetYaml, resolveDataset } from '../cases/index.js';
+import { createEvaluationRegistry } from '../evaluation/index.js';
 import { freezeCriteria } from './criteria.js';
-import type { JudgeRoute } from '../../contracts/evaluation.js';
+import type { JudgeRoute } from '../contracts/evaluation.js';
 
 it('authenticates and freezes sidecars and evaluator versions before inference', async () => {
   const source = `schema: spawnfile.training.dataset.v1
@@ -21,8 +21,8 @@ records: [{id: one, group: a, input: {prompt: do it}}]
 });
 
 it.each([0, 1] as const)('freezes judge model and repair policy (%i) before sidecar awaits', async citationRepairs => {
-  const { evaluateNode } = await import('../../evaluation/index.js');
-  const { evaluationContext } = await import('../../testing/index.js');
+  const { evaluateNode } = await import('../evaluation/index.js');
+  const { evaluationContext } = await import('../testing/index.js');
   const replies = [JSON.stringify({ score: 0.2, verdict: 'fail', reasons: ['Keep this verdict'],
     citations: [{ source: 'input', quote: 'absent' }] }), JSON.stringify({ citations: [{ source: 'input', quote: '4' }] })];
   const models: string[] = [];
@@ -49,8 +49,8 @@ records: [{id: one, input: {prompt: do it}}]
 
 
 it('freezes evidence-ID protocol before sidecar awaits and preserves it through engine execution', async () => {
-  const { evaluateNode } = await import('../../evaluation/index.js');
-  const { evaluationContext } = await import('../../testing/index.js');
+  const { evaluateNode } = await import('../evaluation/index.js');
+  const { evaluationContext } = await import('../testing/index.js');
   const route: JudgeRoute = { model: 'fixed', protocol: 'evidence-ids', provider: { id: 'fixture',
     capabilities: { tools: 'disabled', billing: 'local', temperature: false, seed: false },
     async generate(request) {

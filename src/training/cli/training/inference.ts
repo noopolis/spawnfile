@@ -10,7 +10,7 @@ import type { InferenceProvider } from '../../contracts/index.js';
 import type { TrainingModel, TrainingRoute } from '../../contracts/training-config.js';
 import { assertModelRequestAdmission, budgetEvaluatorInference, createRoutedInference } from '../../inference/index.js';
 import { createJudgeCache } from '../../evaluation/index.js';
-import { judgeVersions } from './configuration.js';
+import { judgeVersions } from '../configuration.js';
 import type { CliArguments } from '../arguments.js';
 import type { CliDependencies } from '../types.js';
 

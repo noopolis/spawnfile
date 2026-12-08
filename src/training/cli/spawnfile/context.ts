@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto';
 import { realpathSync } from 'node:fs';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { readCliBytes, readCliText } from '../datasets.js';
-import { spawnfileTrainingContextSchema, type SpawnfileTrainingContext } from './context-schema.js';
+import { spawnfileTrainingContextSchema, type SpawnfileTrainingContext } from '../types.js';
 
-export type { SpawnfileTrainingContext } from './context-schema.js';
+export type { SpawnfileTrainingContext } from '../types.js';
 
 /** Container receipt reader; host composition passes the same context directly. */
 export function readSpawnfileContext(path: string): SpawnfileTrainingContext {

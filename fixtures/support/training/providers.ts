@@ -3,7 +3,7 @@ import { assembleTrainingInference } from '../../../src/runtime/trainingProvider
 import { daimonTrainingInferenceProviders } from '../../../src/runtime/daimon/training/inferenceProviders.js';
 import * as cases from '../../../src/training/cases/index.js';
 import * as inference from '../../../src/training/cli/training/inference.js';
-import * as configuration from '../../../src/training/cli/training/configuration.js';
+import * as configuration from '../../../src/training/cli/configuration.js';
 import * as optimizer from '../../../src/training/cli/training/optimizer.js';
 import * as policies from '../../../src/training/providers/index.js';
 import type { InferenceProviderRegistry } from '../../../src/training/contracts/index.js';
