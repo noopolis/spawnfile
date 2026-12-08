@@ -43,9 +43,11 @@ const run = (
   home: string,
   input?: Uint8Array
 ): Promise<ProcessResult> => new Promise((resolve, reject) => {
+  const env: NodeJS.ProcessEnv = { ...process.env, SPAWNFILE_HOME: home };
+  if (env.NO_COLOR !== undefined && env.FORCE_COLOR !== undefined) delete env.FORCE_COLOR;
   const child = spawn(process.execPath, args, {
     cwd,
-    env: { ...process.env, SPAWNFILE_HOME: home },
+    env,
     stdio: ["pipe", "pipe", "pipe"]
   });
   const stdout: Buffer[] = [];

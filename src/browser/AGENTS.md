@@ -13,7 +13,7 @@ src/browser/
 ├── resolveOrganization.ts       # Manifest graph walk, canonical agent identities, representatives
 ├── rooms.ts                     # Declared Moltnet rooms into members, bindings, readers and writers
 ├── grants.ts                    # Effective runtime, execution and MCP tool grants with credential masking
-├── policy.ts                    # `browser-agents.json` schema and scripted or weighted choice
+├── policy.ts                    # `browser-agents.json`: scripted, weighted, or mind decisions
 ├── random.ts                    # Seeded, per-decision deterministic draws
 ├── transport.ts                 # Isolated in-memory room transport with write guards and dedup
 ├── createBrowserOrganization.ts # Public factory that wires the pieces together
@@ -26,7 +26,7 @@ src/browser/
 
 - Nothing here may import a Node built-in, directly or through a barrel. Import native modules by file (`../manifest/schemas.js`, `../manifest/parseManifest.js`, `../shared/errors.js`), never `../manifest/index.js` or `../shared/index.js`. `bundle.test.ts` enforces this.
 - Reuse native validation instead of restating it: manifests go through `parseManifest`, MCP inheritance through `resolveInheritedMcpServers`.
-- No network, no MCP transport, no model or hosted call. The transport is a closure over arrays.
+- No network, no MCP transport, no model or hosted call. A `mind` decision returns a wake; the host answers it with `resolve`. The transport is a closure over arrays.
 - Everything is deterministic for a given file map and seed. Sort with `compareText`, never with locale comparison, and never read the clock or `Math.random`.
 - World acts are returned as Simfile `world.act` contracts. This folder never applies them and never parses a Simfile.
 - Inspection output must not carry credentials. Expose grants (names, transports, tool allowlists), not commands, URLs, env values or auth blocks.

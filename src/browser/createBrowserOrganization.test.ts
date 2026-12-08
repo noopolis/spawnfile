@@ -55,7 +55,8 @@ describe("createBrowserOrganization", () => {
       messages: [{
         at_tick: 0, from: "mara", id: "browser-agent:mara-asks", network: "local", room: "floor",
         seq: 1, status: "delivered", text: "Please print the evening edition."
-      }]
+      }],
+      wakes: []
     });
     expect(organization.step(1).messages).toMatchObject([
       { from: "kit", seq: 2, status: "delivered" },
@@ -69,9 +70,10 @@ describe("createBrowserOrganization", () => {
       messages: [{
         at_tick: 2, from: "mara", id: "browser-agent:mara-notice", network: "local", reason: "operators_only",
         room: "notices", status: "denied", text: "Edition ready."
-      }]
+      }],
+      wakes: []
     });
-    expect(organization.step(9)).toEqual({ actions: [], messages: [] });
+    expect(organization.step(9)).toEqual({ actions: [], messages: [], wakes: [] });
 
     const kitView = organization.read("kit");
     expect(kitView).toMatchObject({ messages: [{ from: "mara", seq: 1 }, { from: "kit", seq: 2 }], status: "ok" });

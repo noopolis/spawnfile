@@ -6,5 +6,6 @@ export {
   SIMFILE_IDENTIFIER_PATTERN_SOURCE,
   type BrowserOrganizationLimits
 } from "./limits.js";
-export type { BrowserAgentAction, BrowserAgentDecision, BrowserAgentPolicy } from "./policy.js";
+export { isMindDecision } from "./policy.js";
+export type { BrowserAgentAction, BrowserAgentDecision, BrowserAgentPolicy, BrowserMindDecision, BrowserScriptedDecision } from "./policy.js";
 export type * from "./types.js";

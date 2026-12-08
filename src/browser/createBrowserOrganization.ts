@@ -1,14 +1,15 @@
 import { SpawnfileError } from "../shared/errors.js";
 
 import { resolveRuntimeGrant, resolveToolGrants } from "./grants.js";
-import { BROWSER_ORGANIZATION_LIMITS, POLICY_FILE_PATH } from "./limits.js";
+import { BROWSER_ORGANIZATION_LIMITS, POLICY_FILE_PATH, SIMFILE_IDENTIFIER_PATTERN_SOURCE } from "./limits.js";
 import { compareText, normalizeFileKey } from "./paths.js";
-import { type BrowserAgentDecision, chooseAction, parseBrowserAgentPolicy } from "./policy.js";
+import { type BrowserAgentAction, type BrowserAgentDecision, chooseAction, isMindDecision, parseBrowserAgentPolicy } from "./policy.js";
 import { displaySource, resolveOrganizationGraph, resolveRepresentatives } from "./resolveOrganization.js";
 import { resolveRooms } from "./rooms.js";
 import { createRoomTransport } from "./transport.js";
 import type {
   BrowserAgent,
+  BrowserMindWake,
   BrowserOrganization,
   BrowserOrganizationInspection,
   BrowserOrganizationOptions,
@@ -22,6 +23,7 @@ export const BROWSER_DECISION_ID_PREFIX = "browser-agent:";
 const fail = (message: string): never => {
   throw new SpawnfileError("validation_error", message);
 };
+const fedByActor = new RegExp(SIMFILE_IDENTIFIER_PATTERN_SOURCE, "u");
 
 const normalizeFiles = (files: Record<string, string>): Map<string, string> => {
   if (typeof files !== "object" || files === null || Array.isArray(files)) {
@@ -105,39 +107,71 @@ export const createBrowserOrganization = (
     teams
   });
   const transport = createRoomTransport(rooms, agentIds);
+  const pending = new Map<string, { agent: string; tick: number }>();
+  const answered = new Set<string>();
+
+  const wakeReason = (decision: BrowserAgentDecision): BrowserMindWake["reason"] => {
+    if (!decision.when) return "scheduled";
+    return "variable" in decision.when ? "variable" : "message";
+  };
+  const due = (decision: BrowserAgentDecision, tick: number, publicVariables: Readonly<Record<string, number>>): boolean => {
+    const guard = decision.when;
+    if (guard && "variable" in guard) {
+      const reading = publicVariables[guard.variable];
+      if (typeof reading !== "number" || !Number.isFinite(reading) || reading <= guard.above) return false;
+    }
+    if (guard && "message" in guard) {
+      const { network, room, from } = guard.message;
+      const inbox = transport.read(decision.agent, { network, room });
+      if (inbox.status !== "ok" || !inbox.messages.some((message) => message.at_tick < tick && (!from || message.from === from))) return false;
+    }
+    return true;
+  };
+  const apply = (agent: string, decisionId: string, action: BrowserAgentAction, atTick: number, index: number, result: BrowserStepResult): void => {
+    const id = `${BROWSER_DECISION_ID_PREFIX}${decisionId}${index === 0 ? "" : `:${index}`}`;
+    if (action.type === "set") {
+      if (!fedByActor.test(agent)) fail(`decision ${decisionId} sets a variable, but agent ${agent} is not a valid Simfile fed_by actor id`);
+      result.actions.push({
+        act_id: id, action: "variable:set", actor: agent, at_tick: atTick,
+        principal_id: `agent:${agent}`, value: action.value, variable: action.variable
+      });
+    } else if (action.type === "say") {
+      result.messages.push(transport.send({
+        at_tick: atTick, from: agent, id, network: action.network, room: action.room, text: action.text
+      }));
+    }
+  };
+  const assertTick = (tick: number): void => {
+    if (!Number.isInteger(tick) || tick < 0) fail(`tick must be a non-negative integer: ${String(tick)}`);
+    for (const wake of pending.values()) {
+      if (wake.tick !== tick) fail(`resolve mind decision before leaving tick ${wake.tick}`);
+    }
+  };
 
   const step = (tick: number, publicVariables: Readonly<Record<string, number>> = {}): BrowserStepResult => {
-    if (!Number.isInteger(tick) || tick < 0) fail(`tick must be a non-negative integer: ${String(tick)}`);
-    const result: BrowserStepResult = { actions: [], messages: [] };
+    assertTick(tick);
+    const result: BrowserStepResult = { actions: [], messages: [], wakes: [] };
     for (const decision of decisionsByTick.get(tick) ?? []) {
-      const guard = decision.when;
-      if (guard && "variable" in guard) {
-        const reading = publicVariables[guard.variable];
-        if (typeof reading !== "number" || !Number.isFinite(reading) || reading <= guard.above) continue;
+      if (!due(decision, tick, publicVariables)) continue;
+      if (isMindDecision(decision)) {
+        if (answered.has(decision.id)) continue;
+        if (!pending.has(decision.id)) pending.set(decision.id, { agent: decision.agent, tick });
+        result.wakes.push({ decision_id: decision.id, agent: decision.agent, tick, reason: wakeReason(decision) });
+        continue;
       }
-      if (guard && "message" in guard) {
-        const { network, room, from } = guard.message;
-        const inbox = transport.read(decision.agent, { network, room });
-        if (inbox.status !== "ok" || !inbox.messages.some(m => m.at_tick < tick && (!from || m.from === from))) continue;
-      }
-      const action = chooseAction(decision, seed);
-      const id = `${BROWSER_DECISION_ID_PREFIX}${decision.id}`;
-      if (action.type === "set") {
-        result.actions.push({
-          act_id: id,
-          action: "variable:set",
-          actor: decision.agent,
-          at_tick: tick,
-          principal_id: `agent:${decision.agent}`,
-          value: action.value,
-          variable: action.variable
-        });
-      } else if (action.type === "say") {
-        result.messages.push(transport.send({
-          at_tick: tick, from: decision.agent, id, network: action.network, room: action.room, text: action.text
-        }));
-      }
+      apply(decision.agent, decision.id, chooseAction(decision, seed), tick, 0, result);
     }
+    return result;
+  };
+
+  const resolve = (decisionId: string, actions: readonly BrowserAgentAction[], atTick: number): BrowserStepResult => {
+    const wake = pending.get(decisionId);
+    if (wake === undefined) return fail(`unknown or already resolved mind decision ${decisionId}`);
+    if (!Number.isInteger(atTick) || atTick !== wake.tick) return fail(`at_tick must be ${wake.tick} for decision ${decisionId}`);
+    pending.delete(decisionId);
+    answered.add(decisionId);
+    const result: BrowserStepResult = { actions: [], messages: [], wakes: [] };
+    actions.forEach((action, index) => apply(wake.agent, decisionId, action, atTick, index, result));
     return result;
   };
 
@@ -145,7 +179,8 @@ export const createBrowserOrganization = (
     agentIds: Object.freeze(agentIds),
     inspect: () => inspection,
     read: transport.read,
-    reset: transport.reset,
+    reset: () => { pending.clear(); answered.clear(); transport.reset(); },
+    resolve,
     send: transport.send,
     step
   });

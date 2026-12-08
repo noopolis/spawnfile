@@ -68,7 +68,8 @@ The optional `root` selects a team directory inside the supplied file map. Membe
 | Member | Purpose |
 | --- | --- |
 | `agentIds` | Every agent id, in byte order. |
-| `step(tick, publicVariables?)` | Evaluates scheduled decisions against the last public world readings and the agent’s room history. Returns `{ actions, messages }`. |
+| `step(tick, publicVariables?)` | Evaluates scheduled decisions. Returns `{ actions, messages, wakes }`. |  
+| `resolve(decisionId, actions, atTick)` | Answers one pending mind wake with `set`, `say` or `wait` actions. |
 | `send(message)` | Sends one message as an agent account through the same room grants. |
 | `read(account, query?)` | Returns the delivered messages that account can see. |
 | `reset()` | Clears messages and message ids so a new loop starts clean. |
@@ -109,7 +110,7 @@ Denial reasons are `not_member`, `not_attached` (a room member with no binding),
 
 ## Decisions: `browser-agents.json`
 
-Agent behavior comes from an optional root file that the author supplies. There is no model.
+Agent behavior comes from an optional root file. Scripted and weighted decisions need no model. A decision with `"type": "mind"` asks the host instead of choosing. `step` lists it under `wakes` and refuses to leave that tick until `resolve`. The host's answer uses the same `set`, `say` and `wait` actions.
 
 ```json
 {
