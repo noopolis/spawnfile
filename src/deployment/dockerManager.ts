@@ -336,23 +336,38 @@ export const probeDockerOrganizationReadiness = async (
         id: network.id
       });
     }
+    const budget = input.timeoutMs ?? 120_000;
+    const started = Date.now();
+    const readReadyFile = async (command: string[]) => {
+      for (;;) {
+        try {
+          return await gateway.exec(command);
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : "probe unavailable";
+          if (!/no such file or directory/iu.test(reason)) throw error;
+          const elapsed = Date.now() - started;
+          if (elapsed >= budget) {
+            throw new Error(`organization readiness probe timed out after ${budget}ms: ${reason}`);
+          }
+          await new Promise((resolve) => { setTimeout(resolve, Math.min(1_000, budget - elapsed)); });
+        }
+      }
+    };
     const configs = new Map<string, string>();
     const attachmentReceipts = new Map<string, string>();
     for (const network of input.evidence.networks) {
       for (const node of network.nodes) {
-        const result = await gateway.exec(["cat", node.configPath]);
-        configs.set(node.configPath, result.stdout);
-        const receipt = await gateway.exec(["cat", node.receiptPath]);
-        attachmentReceipts.set(node.receiptPath, receipt.stdout);
+        configs.set(node.configPath, (await readReadyFile(["cat", node.configPath])).stdout);
+        attachmentReceipts.set(node.receiptPath, (await readReadyFile(["cat", node.receiptPath])).stdout);
       }
     }
     const runtimeReceipts = new Map<string, string>();
     for (const { receiptPath } of input.evidence.runtimeReceipts ?? []) {
-      runtimeReceipts.set(receiptPath, (await gateway.exec(["cat", receiptPath])).stdout);
+      runtimeReceipts.set(receiptPath, (await readReadyFile(["cat", receiptPath])).stdout);
     }
     const bindings = input.evidence.worldBindings === null
       ? null
-      : await gateway.exec(["cat", input.evidence.worldBindings.artifactPath]);
+      : await readReadyFile(["cat", input.evidence.worldBindings.artifactPath]);
     return reconcileOrganizationReadiness({
       evidence: input.evidence,
       inspection,

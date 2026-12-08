@@ -421,6 +421,26 @@ describe("organization readiness manager seam", () => {
     expect(checks).toBe(3);
   });
 
+  it("retries a readiness file that is not written yet", async () => {
+    const record = readinessRecord();
+    const inspected = readinessInspection();
+    vi.mocked(inspectDockerDeployment).mockResolvedValue(new Map([[record.units[0]!.id, inspected]]));
+    let reads = 0;
+    vi.mocked(createDockerProbeGateway).mockReturnValue({
+      exec: vi.fn(async () => {
+        reads += 1;
+        if (reads < 3) throw new Error("cat: /run/spawnfile/moltnet-readiness/guide.json: No such file or directory");
+        return { stderr: "", stdout: bindingBytes };
+      }),
+      httpGet: vi.fn(async () => ({ body: "{}", ok: true })),
+      inspectUnit: vi.fn(async () => inspected)
+    });
+    await expect(probeDockerOrganizationReadiness({
+      evidence: readinessEvidence, record, timeoutMs: 5_000
+    })).resolves.toMatchObject({ code: "organization_ready", state: "ready" });
+    expect(reads).toBe(3);
+  });
+
   it("treats an HTTP 401 health rejection as terminal topology mismatch", async () => {
     const record = readinessRecord();
     const inspected = readinessInspection();
