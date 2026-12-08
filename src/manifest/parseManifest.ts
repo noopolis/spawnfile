@@ -1,7 +1,8 @@
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 
-import { SpawnfileError } from "../shared/index.js";
+// Direct module import: the shared barrel pulls Node-only helpers and this parser also serves spawnfile/browser.
+import { SpawnfileError } from "../shared/errors.js";
 
 import { type Manifest, manifestSchema } from "./schemas.js";
 

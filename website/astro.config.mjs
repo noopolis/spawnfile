@@ -73,6 +73,7 @@ export default defineConfig({
             { label: 'Agent Docs', slug: 'guides/agent-docs' },
             { label: 'Skills & MCP', slug: 'guides/skills-and-mcp' },
             { label: 'Teams', slug: 'guides/teams' },
+            { label: 'Browser Organizations', slug: 'guides/browser' },
             { label: 'Compiling', slug: 'guides/compiling' },
             { label: 'Docker Packaging', slug: 'guides/docker' },
             { label: 'Training', slug: 'guides/training' },
