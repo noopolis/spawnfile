@@ -33,6 +33,11 @@ describe("browser agent policy", () => {
     expect(() => parseBrowserAgentPolicy(source, agents)).toThrow(message);
   });
 
+  it("accepts a mind decision with no choices", () => {
+    const policy = parse([decision({ type: "mind", choices: undefined })]);
+    expect(policy.decisions[0]).toMatchObject({ type: "mind", id: "d1" });
+  });
+
   it("lets an agent that is not a fed_by id still speak", () => {
     expect(parse([decision({ agent: "Agent-7", choices: [say("floor", "hi")] })]).decisions).toHaveLength(1);
   });

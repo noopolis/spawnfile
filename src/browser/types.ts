@@ -1,4 +1,5 @@
 import type { BrowserOrganizationLimits } from "./limits.js";
+import type { BrowserAgentAction } from "./policy.js";
 
 /** One Simfile `world.act` contract, ready for `simfile run --acts` or `RuntimeOptions.worldActs`. */
 export interface BrowserWorldAct {
@@ -59,9 +60,19 @@ export type BrowserReadResult =
   | { status: "ok"; account: string; messages: readonly BrowserDeliveredMessage[] }
   | { status: "denied"; account: string; reason: "not_reader" | "unknown_account" | "unknown_room" };
 
+/** A decision the host must answer before the clock leaves this tick. */
+export interface BrowserMindWake {
+  decision_id: string;
+  agent: string;
+  tick: number;
+  reason: "scheduled" | "variable" | "message";
+}
+
 export interface BrowserStepResult {
   actions: BrowserWorldAct[];
   messages: BrowserMessageResult[];
+  /** Mind decisions due on this tick. Empty when every decision is scripted or weighted. */
+  wakes: BrowserMindWake[];
 }
 
 export interface BrowserTeamMember {
@@ -154,6 +165,11 @@ export interface BrowserOrganization {
   readonly agentIds: readonly string[];
   /** Evaluates the decisions scheduled for `tick`. World acts are returned, never applied. */
   step(tick: number, publicVariables?: Readonly<Record<string, number>>): BrowserStepResult;
+  /**
+   * Answers one pending mind wake. `atTick` must be the wake's tick.
+   * The clock must not advance while a wake is pending.
+   */
+  resolve(decisionId: string, actions: readonly BrowserAgentAction[], atTick: number): BrowserStepResult;
   /** Sends one message as an agent account through the same room grants. */
   send(message: BrowserMessageInput): BrowserMessageResult;
   /** Reads the delivered messages one account can see. */
