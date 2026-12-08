@@ -35,7 +35,7 @@ This repository is the reference implementation of the Spawnfile v0.1 compiler.
 - Use named exports only. Do not introduce default exports.
 - Write maintained repository scripts in TypeScript and include them in strict typechecking. Keep historical plans and audit diagrams in `archive/`, not at the root or in active documentation.
 - Use barrel exports for folder entry points.
-- Keep `src/` a strict downward import graph: no import cycles, type-only imports included. `npm run check:deps` fails on any cycle edge missing from `.dependency-cruiser-known-cycles.txt`; that baseline only shrinks.
+- Keep `src/` a strict downward import graph: no import cycles, type-only imports included. `npm run check:deps` fails on any cycle.
 - Keep test files next to the files they cover: `file.ts` and `file.test.ts`.
 - Aim for 90% or better coverage.
 - For live Docker E2E work, read `src/e2e/AGENTS.md` first. Do not reuse a developer's active Moltnet port; run isolated fixtures on alternate ports and inject real runtime auth before judging agent communication.
