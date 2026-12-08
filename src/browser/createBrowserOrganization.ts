@@ -166,8 +166,8 @@ export const createBrowserOrganization = (
 
   const resolve = (decisionId: string, actions: readonly BrowserAgentAction[], atTick: number): BrowserStepResult => {
     const wake = pending.get(decisionId);
-    if (wake === undefined) fail(`unknown or already resolved mind decision ${decisionId}`);
-    if (!Number.isInteger(atTick) || atTick !== wake.tick) fail(`at_tick must be ${wake.tick} for decision ${decisionId}`);
+    if (wake === undefined) return fail(`unknown or already resolved mind decision ${decisionId}`);
+    if (!Number.isInteger(atTick) || atTick !== wake.tick) return fail(`at_tick must be ${wake.tick} for decision ${decisionId}`);
     pending.delete(decisionId);
     answered.add(decisionId);
     const result: BrowserStepResult = { actions: [], messages: [], wakes: [] };
