@@ -1,41 +1,9 @@
 import { createEndpointFingerprint } from "./dockerEndpointFingerprint.js";
 import { SpawnfileError } from "../shared/index.js";
 import { defaultDockerTargetExecFile, resolveDockerContextEndpoint, selectTarget as selectTargetInternal } from "./dockerTargetBinding.js";
+import type { DockerDeploymentTarget, DockerTargetExecFile, ResolveDockerDeploymentTargetOptions, SelectTargetOptions } from "./dockerTargetTypes.js";
 
-
-export type DockerDeploymentTarget =
-  | { endpoint_fingerprint: string; kind: "context"; name: string }
-  | { endpoint_fingerprint: string; kind: "docker-context"; context: string }
-  | { kind: "host"; value: string };
-
-export type DockerTargetExecFile = (
-  file: string,
-  args: string[],
-  options: { signal?: AbortSignal; stdin?: Uint8Array; timeout: number }
-) => Promise<{ stderr: string; stdout: string }>;
-
-export interface ResolveDockerDeploymentTargetOptions {
-  context?: string | null;
-  dockerCommand?: string;
-  dockerHost?: string | null;
-  execFile?: DockerTargetExecFile;
-  signal?: AbortSignal;
-  timeoutMs?: number;
-}
-
-/** Inputs for the named-context-only target-resource selection operation. */
-export interface SelectTargetOptions {
-  DOCKER_HOST?: unknown;
-  context?: unknown;
-  dockerCommand?: unknown;
-  dockerHost?: unknown;
-  endpoint?: unknown;
-  execFile?: DockerTargetExecFile;
-  host?: unknown;
-  signal?: AbortSignal;
-  timeoutMs?: unknown;
-}
-
+export type { DockerDeploymentTarget, DockerTargetExecFile, ResolveDockerDeploymentTargetOptions, SelectTargetOptions } from "./dockerTargetTypes.js";
 export { createEndpointFingerprint } from "./dockerEndpointFingerprint.js";
 
 export const createDockerDeploymentTarget = (input: { context?: string; endpoint?: string; host?: string }): DockerDeploymentTarget => {

@@ -1,6 +1,6 @@
 import { regradeTraining } from "../runtime/trainingRegrade.js";
 import { SpawnfileError } from "../shared/index.js";
-import type { CliStreams } from "./runCli.js";
+import type { CliStreams } from "./cliTypes.js";
 import type { TrainingRunControls } from "../runtime/trainingTypes.js";
 
 export interface RunTrainingRegradeOptions {

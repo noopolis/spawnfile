@@ -121,6 +121,9 @@ jobs:
       - name: Verify named-volume product-state preseed
         run: sudo -E env "PATH=$PATH" npm run test:product-state-volume
 
+      - name: Dependency graph (no new import cycles)
+        run: npm run check:deps
+
       - name: Boundary tests
         run: npm run test:boundaries
 

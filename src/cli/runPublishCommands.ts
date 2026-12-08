@@ -3,7 +3,8 @@ import type { Command } from "commander";
 import { SpawnfileError } from "../shared/index.js";
 
 import { resolveCommandInput } from "./resolveCommandInput.js";
-import type { CliHandlers, CliStreams } from "./runCli.js";
+import type { CliHandlers } from "./cliHandlers.js";
+import type { CliStreams } from "./cliTypes.js";
 import { envFileAliasOption, resolveEnvFileOption, runtimeEnvFileOption } from "./envFileOption.js";
 
 export const registerRunPublishCommands = (

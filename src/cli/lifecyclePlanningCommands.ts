@@ -4,7 +4,7 @@ import { lookupLifecycleCompletion } from "../deployment/index.js";
 import { SpawnfileError } from "../shared/index.js";
 
 import { planLifecycleInvocation, readLifecyclePlanRequest } from "./lifecyclePlan.js";
-import type { CliStreams } from "./runCli.js";
+import type { CliStreams } from "./cliTypes.js";
 
 export const registerLifecyclePlanningCommands = (
   program: Command,

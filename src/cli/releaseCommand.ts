@@ -11,7 +11,7 @@ import {
 } from "../release/index.js";
 import { SpawnfileError } from "../shared/index.js";
 
-import type { CliStreams } from "./runCli.js";
+import type { CliStreams } from "./cliTypes.js";
 import { envFileAliasOption, resolveEnvFileOption, runtimeEnvFileOption } from "./envFileOption.js";
 
 const UNITS: Record<string, number> = { h: 3_600_000, m: 60_000, ms: 1, s: 1_000 };

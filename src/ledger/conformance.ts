@@ -5,29 +5,9 @@ import type { EmitterSpec, Exec } from "./emitters.js";
 import { collectEmitterFixtures, EMITTER_RUN_ID, EMITTER_SPECS, realExec } from "./emitters.js";
 import type { PrincipalEventCheck } from "./principal.js";
 import { PRINCIPAL_DISCIPLINE_CHECKS } from "./principal.js";
+import type { ConformanceFixtureSource, ConformanceIssue, ConformancePayloadMinimum, ConformanceReport } from "./conformanceTypes.js";
 
-export interface ConformanceFixtureSource {
-  /** JSONL text for this source. In synthetic mode this is seeded fixture text, not a live emitter invocation. */
-  jsonl: string;
-  name: string;
-}
-
-export interface ConformancePayloadMinimum {
-  requiredKeys: string[];
-  type: string;
-}
-
-export interface ConformanceIssue {
-  line?: number;
-  message: string;
-  source: string;
-}
-
-export interface ConformanceReport {
-  eventCount: number;
-  issues: ConformanceIssue[];
-  ok: boolean;
-}
+export type { ConformanceFixtureSource, ConformanceIssue, ConformancePayloadMinimum, ConformanceReport } from "./conformanceTypes.js";
 
 /**
  * Shared payload minimum for every world.act variant (specs/CAUSAL.md, the

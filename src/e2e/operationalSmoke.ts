@@ -20,16 +20,14 @@ import {
   startPicoClawMockModelServer,
   waitForPicoClawSchedule
 } from "./operationalSmokePicoclaw.js";
-import { assertOperationalSmokeStatusLive } from "./operationalSmokeStatus.js";
+import { assertOperationalSmokeStatusLive, type OperationalSmokeLogger } from "./operationalSmokeStatus.js";
 
 const DEFAULT_FIXTURE_DIRECTORY = fileURLToPath(
   new URL("../../fixtures/operational-smoke", import.meta.url)
 );
 const MOLTNET_PORT = 19087;
 
-export interface OperationalSmokeLogger {
-  info(message: string): void;
-}
+export type { OperationalSmokeLogger } from "./operationalSmokeStatus.js";
 
 export interface RunOperationalSmokeE2EOptions {
   containerName?: string;

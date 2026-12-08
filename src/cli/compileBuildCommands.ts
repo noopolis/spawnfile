@@ -3,7 +3,8 @@ import type { Command } from "commander";
 import { describeBackedMountRequirement } from "../compiler/containerBackedMountRender.js";
 import type { CompileReport } from "../report/index.js";
 
-import type { CliHandlers, CliStreams } from "./runCli.js";
+import type { CliHandlers } from "./cliHandlers.js";
+import type { CliStreams } from "./cliTypes.js";
 
 /**
  * Durable mounts are only attached by `spawnfile run`/`up`/`deploy`. A

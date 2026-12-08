@@ -2,7 +2,8 @@ import type { Command } from "commander";
 
 import { SpawnfileError } from "../shared/index.js";
 import { resumedMomentDatasets, withLoweredDatasets } from "../compiler/training/moments.js";
-import type { CliHandlers, CliStreams } from "./runCli.js";
+import type { CliHandlers } from "./cliHandlers.js";
+import type { CliStreams } from "./cliTypes.js";
 import { requireLiveTraining } from "../runtime/trainingSelection.js";
 import { parseTrainingRunControls } from "./trainingRun.js";
 

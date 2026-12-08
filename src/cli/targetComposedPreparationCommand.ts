@@ -7,11 +7,7 @@ import {
 } from "../target/composedPreparation.js";
 import { formatCaughtTargetCliError } from "./targetReceiptOutput.js";
 import { readComposedPreparationRequestFile } from "./targetRequestFile.js";
-import type {
-  TargetCommandHandlerSession,
-  TargetCommandSessionLoader,
-  TargetCommandStreams,
-} from "./targetCommands.js";
+import type { TargetCommandHandlerSession, TargetCommandSessionLoader, TargetCommandStreams } from "./targetCommandTypes.js";
 
 type SetExitCode = (exitCode: 1 | 2) => void;
 

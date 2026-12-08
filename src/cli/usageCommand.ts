@@ -21,9 +21,9 @@ import {
   type UsageRecord
 } from "../runtime/usageLedger.js";
 
-import type { CliStreams } from "./runCli.js";
+import type { CliStreams } from "./cliTypes.js";
 import { readUsageGenerations, registeredUsage, usageByDeploymentUnit } from "./usageRuntime.js";
-import { resolveUsageDeploymentSource } from "./usageDeploymentSource.js";
+import { resolveUsageDeploymentSource, type UsageCommandOptions } from "./usageDeploymentSource.js";
 import {
   collectOrganizationUsage,
   rosterForRecord,
@@ -48,18 +48,7 @@ import {
  * coverage is always stated explicitly. AGY additionally reports no cost at
  * all, so its notional column is always `—`.
  */
-export interface UsageCommandOptions {
-  agent?: string;
-  exported?: string;
-  by?: string;
-  deployment?: string;
-  dockerCommand?: string;
-  json?: boolean;
-  out?: string;
-  since?: string;
-  timeout?: string;
-  top?: string;
-}
+export type { UsageCommandOptions } from "./usageDeploymentSource.js";
 
 export interface UsageCommandResult {
   error?: string;

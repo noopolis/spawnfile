@@ -3,7 +3,8 @@ import YAML from "yaml";
 
 import { resolvePortableSurfaceName } from "../compiler/index.js";
 
-import type { CliHandlers, CliStreams } from "./runCli.js";
+import type { CliHandlers } from "./cliHandlers.js";
+import type { CliStreams } from "./cliTypes.js";
 
 const collectStringOption = (value: string, previous: string[]): string[] => [...previous, value];
 

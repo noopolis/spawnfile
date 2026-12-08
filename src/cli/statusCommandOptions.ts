@@ -11,7 +11,8 @@ import {
 } from "../status/index.js";
 import { inspectDockerDeployment, recoverDockerDeploymentRecords } from "../deployment/index.js";
 
-import type { CliHandlers, CliStreams } from "./runCli.js";
+import type { CliHandlers } from "./cliHandlers.js";
+import type { CliStreams } from "./cliTypes.js";
 
 export type StatusCommandHandlers = Pick<CliHandlers, "buildOrganizationView"> &
   Partial<Pick<CliHandlers, "requireAuthProfile">>;

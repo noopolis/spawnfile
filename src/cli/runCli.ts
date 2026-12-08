@@ -2,40 +2,27 @@ import { errorExitCode } from "../shared/errors.js";
 import { skipAdapterOptions, splitAdapterOptions } from "./adapterOptions.js";
 import { formatCliErrorMessage, isCommanderError } from "./cliErrors.js";
 import { isTargetLookupInvocation, targetLookupOperandIndex, targetLookupValueOptions } from "./targetCliRoute.js";
-import type { CliHandlers } from "./cliProgram.js";
+import type { CliHandlers, NormalizedRunCliOptions, RunCliOptions } from "./cliHandlers.js";
+import type { CliRenderEnvironment, CliStreams } from "./cliTypes.js";
 
-export type { CliHandlers } from "./cliProgram.js";
-
-export interface CliStreams { stderr: (message: string) => void; stdout: (message: string) => void; }
+export type { CliHandlers, NormalizedRunCliOptions, RunCliOptions } from "./cliHandlers.js";
+export type { CliRenderEnvironment, CliStreams } from "./cliTypes.js";
 
 const createDefaultStreams = (): CliStreams => ({
   stderr: (message) => process.stderr.write(`${message}\n`),
   stdout: (message) => process.stdout.write(`${message}\n`)
 });
 
-export interface CliRenderEnvironment {
-  ci: boolean;
-  noColor: boolean;
-  stdoutIsTty: boolean;
-}
 const createDefaultRenderEnvironment = (): CliRenderEnvironment => ({
   ci: process.env.CI !== undefined && process.env.CI !== "" && process.env.CI !== "0",
   noColor: process.env.NO_COLOR !== undefined && process.env.NO_COLOR !== "",
   stdoutIsTty: process.stdout.isTTY === true
 });
 
-export interface RunCliOptions {
-  adapterCwd?: string;
-  handlers?: Partial<CliHandlers>; renderEnvironment?: CliRenderEnvironment; stdin?: AsyncIterable<unknown>; streams?: CliStreams; signal?: AbortSignal;
-}
-
 const isCliStreams = (value: CliStreams | RunCliOptions | undefined): value is CliStreams => {
   const candidate = value as Partial<CliStreams> | undefined;
   return typeof candidate?.stderr === "function" && typeof candidate.stdout === "function";
 };
-
-export type NormalizedRunCliOptions = Required<Omit<RunCliOptions, "signal" | "adapterCwd">>
-  & Pick<RunCliOptions, "signal" | "adapterCwd">;
 
 const normalizeRunCliOptions = (
   optionsOrStreams?: CliStreams | RunCliOptions,

@@ -48,31 +48,9 @@ import {
   type TargetWorldReadinessSession,
 } from "./targetWorldReadinessCommand.js";
 import { registerTargetComposedPreparationCommand } from "./targetComposedPreparationCommand.js";
+import type { TargetCommandHandlers, TargetCommandSessionLoader, TargetCommandHandlerSession, TargetCommandStreams } from "./targetCommandTypes.js";
 
-type RequestFor<Operation extends TargetOperation> =
-  Extract<TargetResourceRequest, { operation: Operation }>;
-
-export type TargetCommandHandlers = {
-  [Operation in TargetOperation]: (
-    request: RequestFor<Operation>
-  ) => Promise<Operation extends "select_target" ? SelectedTargetReceipt : TargetMutationResult>;
-};
-
-export type TargetCommandSessionLoader = (configInput: unknown) => Promise<TargetCommandHandlerSession>;
-
-export interface TargetCommandHandlerSession extends TargetWorldReadinessSession, TargetWorldClockSession {
-  run<Result>(invoke: (handlers: TargetCommandHandlers) => Promise<Result>): Promise<Result>;
-  activateTopology?(request: TargetTopologyAttestationRequest): Promise<TargetTopologyActivationResult>;
-  attestTopology?(request: TargetTopologyAttestationRequest): Promise<TargetTopologyAttestationResult>;
-  snapshotPublicArtifact?(
-    request: TargetPublicArtifactSnapshotRequest
-  ): Promise<TargetPublicArtifactSnapshotResult>;
-}
-
-export interface TargetCommandStreams {
-  stderr(message: string): void;
-  stdout(message: string): void;
-}
+export type { TargetCommandHandlers, TargetCommandSessionLoader, TargetCommandHandlerSession, TargetCommandStreams } from "./targetCommandTypes.js";
 
 export type SetTargetCommandExitCode = (exitCode: 1 | 2) => void;
 

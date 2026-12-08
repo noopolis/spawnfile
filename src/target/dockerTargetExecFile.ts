@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 
-import type { DockerTargetExecFile } from "./dockerTarget.js";
+import type { DockerTargetExecFile } from "./dockerTargetTypes.js";
 
 const ERROR = "Docker target command failed";
 const OUTPUT_CAP = 65_536;

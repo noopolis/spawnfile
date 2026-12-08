@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 
-import type { NormalizedRunCliOptions, CliStreams } from "./runCli.js";
+import type { CliHandlers, NormalizedRunCliOptions } from "./cliHandlers.js";
+import type { CliStreams } from "./cliTypes.js";
+
+export type { CliHandlers } from "./cliHandlers.js";
 
 import { loginSubscriptionRealm } from "../runtime/trainingSelection.js";
 
@@ -83,42 +86,6 @@ const readPackageVersion = (): string => {
   return typeof packageJson.version === "string" ? packageJson.version : "0.0.0";
 };
 
-export interface CliHandlers {
-  createTrainingContext: typeof createTrainingContext;
-  createTrainingPlan: typeof createTrainingPlan;
-  lowerTrainingExecution: typeof lowerTrainingExecution; lowerTrainingMoments: typeof lowerTrainingMoments; allocateTrainingOutputParent: typeof allocateTrainingOutputParent;
-  loadTrainingProject: typeof loadTrainingProject; resolveTrainingPlan: typeof resolveTrainingPlan;
-  materializeTrainingMoment: typeof materializeTrainingMoment;
-  runTraining: typeof runTraining;
-  runTrainingRegrade: typeof runTrainingRegrade;
-  buildCompilePlan: typeof buildCompilePlan; buildOrganizationView: typeof buildOrganizationView;
-  buildProject: typeof buildProject; compileProject: typeof compileProject;
-  publishProject: typeof publishProject;
-  addAgentProject: typeof addAgentProject; addProjectModelFallback: typeof addProjectModelFallback;
-  addProjectSurface: typeof addProjectSurface; addSubagentProject: typeof addSubagentProject;
-  addTeamProject: typeof addTeamProject; clearProjectModelFallbacks: typeof clearProjectModelFallbacks;
-  importClaudeCodeAuth: typeof importClaudeCodeAuth; importCodexAuth: typeof importCodexAuth;
-  importGrokAuth: typeof importGrokAuth; loginSubscriptionRealm: typeof loginSubscriptionRealm;
-  importEnvFile: typeof importEnvFile; initProject: typeof initProject;
-  listInitTemplates: typeof listInitTemplates;
-  initializeTargetSecretSourceLifecycle: typeof initializeTargetSecretSourceLifecycle;
-  provisionCredentials: typeof provisionCredentials;
-  exportRunArtifacts: typeof exportRunArtifacts;
-  downDeployment: typeof downDeployment;
-  createDockerProbeGateway: typeof createDockerProbeGateway;
-  inspectDockerDeployment: typeof inspectDockerDeployment;
-  listDeploymentRecords: typeof listDeploymentRecords;
-  listHomeDeploymentRecords: typeof listHomeDeploymentRecords;
-  listRuntimeAdapters: typeof listRuntimeAdapters; removeProjectSurface: typeof removeProjectSurface;
-  requireAuthProfile: typeof requireAuthProfile; runProject: typeof runProject;
-  upProject: typeof upProject; buildUpReceipt: typeof buildUpReceipt;
-  consumeImageUp: typeof consumeImageUp;
-  devStopProject: typeof devStopProject;
-  devUpProject: typeof devUpProject;
-  setProjectPrimaryModel: typeof setProjectPrimaryModel; setProjectRuntime: typeof setProjectRuntime;
-  setProjectSurfaceAccess: typeof setProjectSurfaceAccess; showProjectSurfaces: typeof showProjectSurfaces;
-  syncProjectAuth: typeof syncProjectAuth;
-}
 const createDefaultHandlers = (): CliHandlers => ({
   createTrainingContext, createTrainingPlan, loadTrainingProject, resolveTrainingPlan, materializeTrainingMoment, lowerTrainingExecution, lowerTrainingMoments, allocateTrainingOutputParent, runTraining, runTrainingRegrade,
   buildCompilePlan, buildOrganizationView, buildProject, compileProject, publishProject,

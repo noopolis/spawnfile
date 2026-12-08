@@ -2,7 +2,7 @@ import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
 
 import { assertOrdinaryJsonGraph, parseOpaqueTargetHandle, type OpaqueTargetHandle } from "./contracts.js";
-import { isImmutableDockerImageReference, type DockerArtifactExecutor, type DockerArtifactSpec, type DockerConfigArtifactSpec } from "./dockerArtifactsProvider.js";
+import { isImmutableDockerImageReference, type DockerArtifactExecutor, type DockerArtifactSpec, type DockerConfigArtifactSpec } from "./dockerArtifactReference.js";
 
 const ERROR = "Docker artifact resolution failed";
 const DIGEST = /^sha256:[0-9a-f]{64}$/u;

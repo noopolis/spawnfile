@@ -5,7 +5,8 @@ import { registerDownCommand } from "./downCommand.js";
 import { registerLifecyclePlanningCommands } from "./lifecyclePlanningCommands.js";
 import { registerReleaseCommand } from "./releaseCommand.js";
 import { registerRunPublishCommands } from "./runPublishCommands.js";
-import type { CliHandlers, CliStreams } from "./runCli.js";
+import type { CliHandlers } from "./cliHandlers.js";
+import type { CliStreams } from "./cliTypes.js";
 import { registerUpCommand } from "./upCommand.js";
 
 export const registerLifecycleCommands = (

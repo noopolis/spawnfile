@@ -1,8 +1,20 @@
 import { listDeploymentRecords, listHomeDeploymentRecords } from "../deployment/index.js";
 
 import { resolveCommandInput } from "./resolveCommandInput.js";
-import type { UsageCommandOptions } from "./usageCommand.js";
 import type { UsageCommandLiveHandlers } from "./usageCommandLive.js";
+
+export interface UsageCommandOptions {
+  agent?: string;
+  exported?: string;
+  by?: string;
+  deployment?: string;
+  dockerCommand?: string;
+  json?: boolean;
+  out?: string;
+  since?: string;
+  timeout?: string;
+  top?: string;
+}
 
 type UsageDeploymentRecordLoader = NonNullable<UsageCommandLiveHandlers["listDeploymentRecords"]>;
 
