@@ -5,7 +5,7 @@ import type { RecordingAgentReport } from "../report/index.js";
 import { listRuntimeOperations } from "../runtime/registry.js";
 import type { RuntimeRecordingReader } from "../runtime/operations.js";
 import type { UsageLedgerExec } from "../runtime/usageLedgerRead.js";
-import type { FeedLanding } from "../volume/index.js";
+import type { FeedLanding } from "../volume/feedLanding.js";
 import { composeMomentRecord } from "./compose.js";
 import { readRecordingDeployHistory, recordingHistoryAt, type RecordingHistory } from "./history.js";
 import { createMemoryLedgerParser } from "./parse.js";

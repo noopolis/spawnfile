@@ -2,13 +2,10 @@ import { acquirePidLock } from "../deployment/pidLock.js";
 import { deployResourcesAt, readDeployResources, type DeployResources } from "../deployment/resourceLog.js";
 import { reconcileDeploymentResources } from "../deployment/recordPublication.js";
 import type { RecordingAgentReport } from "../report/index.js";
-import {
-  acquireFeedLock,
-  ensureFeedLanding,
-  readFeedLanded,
-  readFeedLandings,
-  type FeedLanding
-} from "../volume/index.js";
+import { acquireFeedLock } from "../volume/feedLock.js";
+import { ensureFeedLanding, readFeedLandings } from "../volume/feedLandings.js";
+import { readFeedLanded } from "../volume/feedRecord.js";
+import { type FeedLanding } from "../volume/feedLanding.js";
 
 export interface RecordingHistory<T> { entries: T[]; errors: string[]; publicationPending?: true }
 

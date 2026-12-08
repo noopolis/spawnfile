@@ -1,4 +1,4 @@
-import { feedLandingAt } from "../volume/index.js";
+import { feedLandingAt } from "../volume/feedLandings.js";
 
 import { recordingHistoryAt } from "./history.js";
 import { MOMENT_RECORD_VERSION, type ComposeMomentRecordInput, type MomentRecord } from "./types.js";

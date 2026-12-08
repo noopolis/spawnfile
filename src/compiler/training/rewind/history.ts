@@ -10,7 +10,8 @@ import {
   deployResourcesSchema,
   type DeployResources
 } from "../../../deployment/resourceLog.js";
-import { readFeedLandings, type FeedLanding } from "../../../volume/index.js";
+import { readFeedLandings } from "../../../volume/feedLandings.js";
+import { type FeedLanding } from "../../../volume/feedLanding.js";
 import { safeSegment } from "./historyIdentity.js";
 
 export { safeSegment } from "./historyIdentity.js";

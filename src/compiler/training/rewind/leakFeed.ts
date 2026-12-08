@@ -1,4 +1,5 @@
-import { feedLandingAt, type FeedIdentity } from "../../../volume/index.js";
+import { feedLandingAt } from "../../../volume/feedLandings.js";
+import { type FeedIdentity } from "../../../volume/feedRecord.js";
 import type { MaterializedInput, MaterializedMoment } from "./contract.js";
 import { historyKey, type History } from "./history.js";
 import { compareInstants } from "./instant.js";

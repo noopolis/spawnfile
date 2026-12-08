@@ -1,8 +1,12 @@
 import { lstat, mkdir, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { TeamWorkspaceResource } from "../../../manifest/index.js";
-import { digestDirectory, expandFeedPaths, expandFeedRefTemplate, FEED_IDENTITY_FILE, FEED_IDENTITY_VERSION,
-  feedLandingAt, isFeedLanding, type FeedIdentity, type FeedLanding } from "../../../volume/index.js";
+import { digestDirectory } from "../../../volume/feedSource.js";
+import { expandFeedPaths, expandFeedRefTemplate } from "../../../volume/feedRef.js";
+import { FEED_IDENTITY_FILE } from "../../../volume/feedLayout.js";
+import { FEED_IDENTITY_VERSION, type FeedIdentity } from "../../../volume/feedRecord.js";
+import { feedLandingAt } from "../../../volume/feedLandings.js";
+import { isFeedLanding, type FeedLanding } from "../../../volume/feedLanding.js";
 import { assertPreparedFeedRevision, feedGitRevision } from "./feedContent.js";
 import { resolveRecordedCommit } from "./recordedCommit.js";
 import { exportFeedGitTree } from "./gitArchive.js";

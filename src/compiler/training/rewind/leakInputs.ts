@@ -2,7 +2,7 @@ import { lstat, readFile, readdir, readlink, realpath } from "node:fs/promises";
 import path from "node:path";
 import { feedIdentityFindings, type FeedIdentity } from "../../../volume/feedRecord.js";
 import type { LeakCheck, LeakFinding, MaterializedInput, MaterializedMoment } from "./contract.js";
-import { digestDirectory } from "../../../volume/index.js";
+import { digestDirectory } from "../../../volume/feedSource.js";
 import { assertPreparedFeedRevision, feedGitRevision, verifyPlainFeedTree } from "./feedContent.js";
 import { assertLocalGitRepository } from "./gitHistory.js";
 import { permitsFeedPublicationTime } from "./leakFeed.js";

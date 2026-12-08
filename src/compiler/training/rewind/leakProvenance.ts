@@ -10,7 +10,7 @@ import { instantNanos } from "./instant.js";
 import { diskPath } from "./leakFiles.js";
 import { addInputFinding } from "./leakInputs.js";
 import { verifyRecordedBundle } from "./recordedBundle.js";
-import { digestDirectory } from "../../../volume/index.js";
+import { digestDirectory } from "../../../volume/feedSource.js";
 import { exportGitTree } from "./gitTree.js";
 
 const inspectBundleTree = async (repository: string, commit: string, directory: string, input: MaterializedInput): Promise<void> => {

@@ -1,7 +1,7 @@
 import { readHomeDeploymentRecord } from "../deployment/homeStore.js";
 import { resolveDockerDeploymentTarget, verifyDockerDeploymentTarget } from "../target/dockerTarget.js";
 import { type DockerDeploymentTarget } from "../target/dockerTargetTypes.js";
-import type { ConsumeImageUpOptions } from "./consumeImageTypes.js";
+import type { ConsumeImageUpOptions } from "./consumeImage.js";
 import { randomBytes } from "node:crypto";
 
 import { normalizeProjectLabelSlug } from "./projectName.js";

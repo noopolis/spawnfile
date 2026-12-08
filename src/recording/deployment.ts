@@ -5,7 +5,7 @@ import { dockerContextNameForTarget } from "../target/dockerTarget.js";
 import { inspectDockerDeployment } from "../deployment/dockerInspect.js";
 import { type DeploymentRecord } from "../deployment/record.js";
 import { SpawnfileError } from "../shared/index.js";
-import { resolveFeedStateDirectory } from "../volume/index.js";
+import { resolveFeedStateDirectory } from "../volume/feedProject.js";
 import { readRecordingFeedHistory } from "./history.js";
 import { syncMomentRecords, type SyncMomentRecordsOptions, type SyncMomentRecordsResult } from "./sync.js";
 
