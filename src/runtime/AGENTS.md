@@ -19,8 +19,9 @@ src/runtime/
 ├── hostTypes.ts            # Optional native host build and launch contracts
 ├── hostSelection.ts        # Select registered host capabilities and launch wrapper
 ├── operations.ts          # Optional live drain, readiness, recording, artifact and usage contracts
-├── trainingTypes.ts       # Optional live training, provider, login and credential hooks
-├── nativeTraining.ts      # Typed native session driver and public training capability
+├── trainingTypes.ts       # Optional live training, provider, login and credential hooks, native driver shapes and the host services hooks receive
+├── trainingHost.ts        # The Spawnfile services (compile, build, run, training CLI) passed to every training hook
+├── nativeTraining.ts      # Public native training capability; runs through the host's native trial runner
 ├── nativeTrainingRun.ts   # Connects project training and its configured judges
 ├── nativeTrainingSubject.ts # Turns, cancellation, replies and evidence coverage
 ├── nativeTrainingContainer.ts # Per-trial project, container and storage lifecycle
@@ -34,6 +35,7 @@ src/runtime/
 ├── install.ts             # Registry install selection normalization
 ├── containerPackageOverrides.ts # Runtime install npm package override contract consumed by container.ts
 ├── registry.ts            # Bundled adapter registration, invocation-scoped plugins and lookup
+├── runtimeCatalog.ts      # runtimes.yaml schema, parse and read, with no adapter loaded
 ├── registryTypes.ts       # Registry entry and install shapes, importable without loading any adapter
 ├── loadAdapterPlugins.ts  # Resolve-then-import of explicit or declared adapter ESM modules
 ├── usageTypes.ts          # Normalized usage row types
@@ -41,6 +43,7 @@ src/runtime/
 ├── usageLedgerRead.ts     # Shared artifact `cat` reader distinguishes absent/unreadable; usage merges two generations
 ├── usageRequestLedger.ts  # Historical parser exports for per-request rows
 ├── scheduleUtils.ts       # Shared duration schedule helpers for runtime lowering
+├── support/               # Registry-free runtime pieces that adapter training code imports through an index
 ├── daimon/                # Public Daimon organization-host adapter
 ├── openclaw/              # OpenClaw adapter implementation
 ├── picoclaw/              # PicoClaw adapter implementation
@@ -133,6 +136,11 @@ to `trainingCli.ts` for runtime composition without exposing its internal `main`
 installation commands used by `daimon/install.ts`. Keep this one authority; never
 weaken verification. Its adjacent tests execute verification
 against matching, missing and mismatched install files.
+
+Training hooks never import the compiler, the registry or a package barrel that loads them: the
+registry loads every adapter, so such an import would make the adapter depend on itself. Each hook call
+carries `options.host` (`trainingHost.ts`), which the CLI passes in. Daimon's schedule gate reads its own
+pin from `runtimeCatalog.ts` for the same reason.
 
 Training subject registration is optional. Registry entries expose an async
 `training.subject()` loader; only `trainingSubjects.ts` resolves it, so ordinary

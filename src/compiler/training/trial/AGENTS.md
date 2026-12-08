@@ -18,3 +18,8 @@
 
 Native trial boot, wake, gateway, judging and login are owned by the selected
 runtime. The Daimon implementation lives in `src/runtime/daimon/training/trial/`.
+
+`index.ts` also re-exports the moment schema and wake rendering, the deployment
+lineage helper and `slugify`. Runtime trials import them here because
+`src/compiler/index.ts` and `src/compiler/training/index.ts` load every runtime
+adapter. Compile, build and run come from the hook's `options.host`.

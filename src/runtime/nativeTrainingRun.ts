@@ -1,11 +1,10 @@
-import type { InferenceProviderDescriptor, RuntimeTrainingRunOptions } from "./trainingTypes.js";
+import type { InferenceProviderDescriptor, NativeTrainingDriver, RuntimeTrainingRunOptions } from "./trainingTypes.js";
 import { requireAuthProfile } from "../auth/profileStore.js";
 import { TRAINING_MOMENT_PROFILE } from "../compiler/training/moments.js";
 import { momentPreparation } from "../compiler/training/trial/momentPreparation.js";
 import { SpawnfileError } from "../shared/index.js";
 import { bootNativeTrainingTrial } from "./nativeTrainingContainer.js";
 import { createNativeTrainingSubject } from "./nativeTrainingSubject.js";
-import type { NativeTrainingDriver } from "./nativeTraining.js";
 import { invokeTrainingCore } from "./trainingCoreInvoker.js";
 import { composeTrainingInference, type TrainingInferenceComposition } from "./trainingComposition.js";
 
@@ -35,7 +34,7 @@ export async function runNativeTraining(runtime: string, driver: NativeTrainingD
 /** A judge or optimizer can run on a different harness. Open its host only on an actual inference call. */
 export function nativeTrainingJudges(
   composition: TrainingInferenceComposition,
-  options: Pick<RuntimeTrainingRunOptions, "authProfile" | "controls" | "signal" | "streams">, out: string
+  options: Pick<RuntimeTrainingRunOptions, "authProfile" | "controls" | "host" | "signal" | "streams">, out: string
 ) {
   const hosts = new Map<string, Promise<{ close(): Promise<void> }>>();
   const providers: Record<string, InferenceProviderDescriptor> = {};
@@ -56,7 +55,7 @@ export function nativeTrainingJudges(
           request.signal?.throwIfAborted();
           let ready = hosts.get(owner.name);
           if (!ready) {
-            ready = open({ ...options.controls, authProfile: options.authProfile, out, streams: options.streams, signal: options.signal });
+            ready = open({ ...options.controls, authProfile: options.authProfile, out, streams: options.streams, signal: options.signal, host: options.host });
             hosts.set(owner.name, ready);
           }
           await ready;

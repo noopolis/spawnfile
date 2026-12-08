@@ -7,6 +7,10 @@ import { requireAuthProfile, setAuthProfileEnv } from "../auth/profileStore.js";
 import { nativeLoginVolume } from "./nativeLogin.js";
 import { openCodeLogin } from "./opencode/login.js";
 import { hermesLogin } from "./hermes-agent/login.js";
+import type { RuntimeTrainingHost } from "./trainingTypes.js";
+
+// Every login names its image, so no Spawnfile host service runs.
+const host = {} as RuntimeTrainingHost;
 
 describe("native profile logins", () => {
   let directory: string;
@@ -26,13 +30,13 @@ describe("native profile logins", () => {
     [hermesLogin, "supergrok", "xai-oauth"], [hermesLogin, "nous", "nous"], [hermesLogin, "minimax", "minimax-oauth"]
   ] as const)("prepares the native device flow with no saved login on a dry run", async (login, engine, method) => {
     expect(login.supportsEngine(engine)).toBe(true);
-    const result = await login.run({ engine, profileName: "sample", image: "local/login:fixture", dryRun: true });
+    const result = await login.run({ engine, profileName: "sample", image: "local/login:fixture", dryRun: true, host });
     expect(result.command).toContain(method);
     expect((await requireAuthProfile("sample")).nativeLogins).toBeUndefined();
   });
 
   it("stores the volume name after success and keeps defaults separate from member overrides", async () => {
-    const options = { engine: "chatgpt", profileName: "sample", image: "local/login:fixture" };
+    const options = { engine: "chatgpt", profileName: "sample", image: "local/login:fixture", host };
     const common = await openCodeLogin.run(options);
     const member = await openCodeLogin.run({ ...options, instance: "agent-bob" });
     const profile = await setAuthProfileEnv("sample", { A: "1" });
@@ -48,7 +52,7 @@ describe("native profile logins", () => {
 
   it("leaves the profile unbound when the native client fails", async () => {
     vi.stubEnv("FIXTURE_LOGIN_EXIT", "1");
-    await expect(hermesLogin.run({ engine: "nous", profileName: "sample", image: "local/login:fixture" })).rejects.toThrow(/did not complete/);
+    await expect(hermesLogin.run({ engine: "nous", profileName: "sample", image: "local/login:fixture", host })).rejects.toThrow(/did not complete/);
     expect((await requireAuthProfile("sample")).nativeLogins).toBeUndefined();
   });
 });

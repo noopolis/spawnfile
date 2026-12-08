@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 
 import { nativeTrainingJudges } from "./nativeTrainingRun.js";
-import type { InferenceProviderDescriptor } from "./trainingTypes.js";
+import type { InferenceProviderDescriptor, RuntimeTrainingHost } from "./trainingTypes.js";
 
 it("opens a configured judge host once on demand and closes it after both requests", async () => {
   const close = vi.fn(async () => {});
@@ -16,7 +16,7 @@ it("opens a configured judge host once on demand and closes it after both reques
   const streams = { stdout() {}, stderr() {} };
   const request = { model: "fixture", prompt: "grade" };
   for (const authProfile of [undefined, "local-profile"]) {
-    const host = nativeTrainingJudges(composition, { streams, authProfile }, "out");
+    const host = nativeTrainingJudges(composition, { streams, authProfile, host: {} as RuntimeTrainingHost }, "out");
     const judge = host.registry.providers.judge!.create({ provider: "judge", model: "fixture" },
       { purpose: "judge", timeoutMs: 500, resources: new Map(), onClose() {} });
     expect(openJudges).not.toHaveBeenCalled();

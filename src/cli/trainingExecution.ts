@@ -3,7 +3,7 @@ import type { RuntimeTrainingRunOptions } from "../runtime/trainingTypes.js";
 import { SpawnfileError } from "../shared/index.js";
 import { runBootedTraining } from "./trainingBooted.js";
 
-export type RunTrainingOptions = RuntimeTrainingRunOptions;
+export type RunTrainingOptions = Omit<RuntimeTrainingRunOptions, "host">;
 
 const failure = (message: string): SpawnfileError => new SpawnfileError("runtime_error", message);
 const validCostReceipt = (line: string): boolean => {

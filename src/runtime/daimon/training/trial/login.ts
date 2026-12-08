@@ -2,13 +2,13 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { ensureAuthProfile, registerSubscriptionRealm, type ResolvedAuthProfile, type SubscriptionRealmBinding } from "../../../../auth/index.js";
-import { slugify } from "../../../../compiler/index.js";
-import { createTrialDocker, type TrialDocker } from "../../../../compiler/training/trial/index.js";
+import { ensureAuthProfile, registerSubscriptionRealm, type ResolvedAuthProfile, type SubscriptionRealmBinding } from "../../../../auth/training/index.js";
+import { createTrialDocker, slugify, type TrialDocker } from "../../../../compiler/training/trial/index.js";
 import { SpawnfileError } from "../../../../shared/index.js";
+import type { RuntimeTrainingHost } from "../../../support/index.js";
 import { DAIMON_ORGANIZATION_UID, DAIMON_PROFILE_UNLOCK_FILE, getDaimonEngineDescriptor } from "../../index.js";
 
-import { prepareTrial, type PreparedTrial } from "./boot.js";
+import { hostTrialPreparer, type PreparedTrial, type TrialPreparer } from "./boot.js";
 import { trainingGatewayRealmVolume } from "./gateway.js";
 import { JUDGE_INSTRUCTIONS, writeJudgeAgent } from "./judge.js";
 
@@ -22,8 +22,10 @@ export interface SubscriptionRealmLoginOptions {
   docker?: TrialDocker;
   /** Where the throwaway login organization is compiled (default: a fresh temp directory). */
   scratchRoot?: string;
+  /** Spawnfile's compile, build and run services; required unless `prepare` is given. */
+  host?: RuntimeTrainingHost;
   /** Builds the throwaway one-agent organization the login runs in (tests only). */
-  prepare?: typeof prepareTrial;
+  prepare?: TrialPreparer;
 }
 
 export interface SubscriptionRealmLoginResult {
@@ -98,7 +100,7 @@ export const loginSubscriptionRealm = async (options: SubscriptionRealmLoginOpti
   const root = await mkdtemp(path.join(scratch, "spawnfile-auth-login-"));
   let prepared: PreparedTrial | undefined;
   try {
-    prepared = await (options.prepare ?? prepareTrial)({
+    prepared = await (options.prepare ?? hostTrialPreparer(options.host))({
       agentManifestPath: await writeJudgeAgent({ engine: options.engine, model: "default" }, path.join(root, "source")),
       directory: root, docker, instructions: JUDGE_INSTRUCTIONS, trialId: `login-${options.engine}-${current.name}`
     });

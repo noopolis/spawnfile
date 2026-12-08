@@ -1,5 +1,12 @@
-import { requireLiveTraining } from "../runtime/trainingSelection.js";
-import type { RuntimeTrainingRunOptions as RunTrainingOptions } from "../runtime/trainingTypes.js";
+import { runtimeTrainingHost } from "../runtime/trainingHost.js";
+import { loginSubscriptionRealm, requireLiveTraining } from "../runtime/trainingSelection.js";
+import type { RuntimeTrainingRunOptions } from "../runtime/trainingTypes.js";
+
+type RunTrainingOptions = Omit<RuntimeTrainingRunOptions, "host">;
+
+/** Logs into a volume-held realm through the runtime that owns the engine, on Spawnfile's training host. */
+export const loginTrainingRealm = (options: Omit<Parameters<typeof loginSubscriptionRealm>[0], "host">) =>
+  loginSubscriptionRealm({ ...options, host: runtimeTrainingHost });
 
 /** Cancels a live run through the selected runtime and waits for cleanup. */
 export const runBootedTraining = async (options: RunTrainingOptions): Promise<number> => {
@@ -21,7 +28,7 @@ export const runBootedTraining = async (options: RunTrainingOptions): Promise<nu
   const abort = (): void => controller.abort();
   options.signal?.addEventListener("abort", abort, { once: true });
   try {
-    const code = await run({ ...options, signal: controller.signal });
+    const code = await run({ ...options, host: runtimeTrainingHost, signal: controller.signal });
     return interrupted ?? code;
   } catch (error) {
     if (interrupted !== undefined) return interrupted;

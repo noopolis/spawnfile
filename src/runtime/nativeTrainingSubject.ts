@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 
-import type { StopReceipt, SubjectAdapter, SubjectOutput, SubjectStart } from "./trainingTypes.js";
-import type { NativeTrainingDriver, NativeTrainingInstance } from "./nativeTraining.js";
+import type {
+  NativeTrainingDriver, NativeTrainingInstance, StopReceipt, SubjectAdapter, SubjectOutput, SubjectStart
+} from "./trainingTypes.js";
 
 export interface NativeTrainingTrial {
   instance: NativeTrainingInstance;

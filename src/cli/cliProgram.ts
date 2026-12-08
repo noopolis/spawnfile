@@ -5,7 +5,6 @@ import type { CliStreams } from "./cliTypes.js";
 
 export type { CliHandlers } from "./cliHandlers.js";
 
-import { loginSubscriptionRealm } from "../runtime/trainingSelection.js";
 
 import { Command, Help, Option } from "commander";
 
@@ -76,6 +75,7 @@ import { registerViewCommand } from "./viewCommand.js";
 import { registerProjectAdapterHook } from "./projectAdapterCommands.js";
 import { registerVolumeCommands } from "./volumeCommands.js";
 import { registerTrainCommand } from "./trainCommand.js";
+import { loginTrainingRealm } from "./trainingBooted.js";
 import { runTraining } from "./trainingExecution.js";
 import { runTrainingRegrade } from "./trainingRegrade.js";
 
@@ -92,7 +92,7 @@ const createDefaultHandlers = (): CliHandlers => ({
   addAgentProject, addProjectModelFallback, addProjectSurface,
   addSubagentProject, addTeamProject, clearProjectModelFallbacks,
   importClaudeCodeAuth, importCodexAuth, importGrokAuth, importEnvFile, initializeTargetSecretSourceLifecycle,
-  loginSubscriptionRealm, provisionCredentials,
+  loginSubscriptionRealm: loginTrainingRealm, provisionCredentials,
   createDockerProbeGateway, exportRunArtifacts, downDeployment, inspectDockerDeployment,
   listDeploymentRecords, listHomeDeploymentRecords,
   initProject, listInitTemplates, listRuntimeAdapters, removeProjectSurface, requireAuthProfile,

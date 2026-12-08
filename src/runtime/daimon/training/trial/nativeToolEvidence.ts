@@ -1,6 +1,6 @@
 import { maskSecrets } from "../../../../shared/index.js";
 import type { TrialDocker, TrialWake } from "../../../../compiler/training/trial/index.js";
-import type { UsageRequestRecord } from "../../../index.js";
+import type { UsageRequestRecord } from "../../index.js";
 
 type NativeToolEvent = NonNullable<TrialWake["nativeToolEvents"]>[number];
 

@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import type { RuntimeTrainingHost } from "../../../support/index.js";
 import { resolveFeedSource } from "../../../../volume/index.js";
 import { TRAINING_MOMENT_VERSION, type TrainingMoment } from "../../../../compiler/training/index.js";
 
@@ -21,8 +22,12 @@ const state = vi.hoisted(() => ({
   pending: [] as Array<Record<string, string>>
 }));
 vi.mock("../../../../compiler/training/trial/project.js", () => ({ writeTrialProject: async () => ({ manifestPath: "/nonexistent/Spawnfile", manifestOverrides: new Map() }) }));
-vi.mock("../../../../compiler/buildProject.js", () => ({ buildCompiledProject: async () => undefined }));
-vi.mock("../../../../compiler/compileProject.js", () => ({
+
+const { prepareTrial } = await import("./boot.js");
+
+/** Spawnfile's compile, build and run services, as this trial's organization sees them. */
+const host = {
+  buildCompiledProject: async () => undefined,
   // Every trial compiles the same project, so the compiler hands every trial the same declared team volume names.
   compileProject: async () => ({ report: { container: {
     runtime_instances: [{ runtime: "daimon", config_path: "/c.json", engine_by_node_id: { "agent:writer": "codex" },
@@ -35,18 +40,13 @@ vi.mock("../../../../compiler/compileProject.js", () => ({
       { id: "research-corpus", kind: "volume", backing_path: BACKING, resolved_identity: `sha256:${"a".repeat(64)}`, volume_name: "desk-corpus" },
       { id: "edition-state", kind: "volume", backing_path: STATE, resolved_identity: `sha256:${"b".repeat(64)}`, volume_name: "desk-state" }
     ]
-  } } })
-}));
-vi.mock("../../../../compiler/runProject.js", () => ({
-  runDockerContainer: async () => undefined,
+  } } }),
   createDockerRunInvocation: async (compiled: { report: { container: { persistent_mounts: Array<{ mount_path: string; volume_name: string }> } } }) => {
     state.pending.push(Object.fromEntries(compiled.report.container.persistent_mounts.map((mount) => [mount.mount_path, mount.volume_name])));
     return { args: [], command: "docker", envFilePath: "/nonexistent", supportDirectory: path.join(state.root, "support") };
-  }
-}));
-// The organization: reads its assignment index through the feed's `current`, as the newsroom does.
-vi.mock("../../../../compiler/runProjectLifecycle.js", () => ({
-  executeDockerRunWithSupportCleanup: async () => {
+  },
+  // The organization: reads its assignment index through the feed's `current`, as the newsroom does.
+  runDockerInvocation: async () => {
     const volumes = state.pending.shift()!;
     const corpus = path.join(state.root, "volumes", volumes[BACKING]!);
     const edition = path.join(state.root, "volumes", volumes[STATE]!);
@@ -55,9 +55,7 @@ vi.mock("../../../../compiler/runProjectLifecycle.js", () => ({
       seed: await readFile(path.join(edition, "editions/2026-10-05/seed.json"), "utf8").catch(() => null),
       sentinel: await readFile(path.join(corpus, ".spawnfile-resource-identity"), "utf8").catch(() => null) });
   }
-}));
-
-const { prepareTrial } = await import("./boot.js");
+} as unknown as RuntimeTrainingHost;
 
 /** Evidence capture is covered in `boot.evidence.test.ts`; these trials keep none. */
 const noEvidence = (async () => ({})) as never;
@@ -123,7 +121,7 @@ const momentOf = async (index: string): Promise<TrainingMoment> => {
 };
 
 const boot = async (trialId: string, moment: TrainingMoment | undefined) => {
-  const prepared = await prepareTrial({ agentManifestPath: "/nonexistent/Spawnfile", directory: path.join(state.root, trialId), docker, evidence: noEvidence,
+  const prepared = await prepareTrial({ host, agentManifestPath: "/nonexistent/Spawnfile", directory: path.join(state.root, trialId), docker, evidence: noEvidence,
     instructions: "i", trialId, control: async () => ({ status: 200, body: "{}" }) });
   return prepared.boot(null, { evidenceDirectory: path.join(state.root, "evidence"), readyTimeoutMs: 1_000, ...(moment ? { moment } : {}) });
 };
@@ -191,7 +189,7 @@ it.each([
   // The engine appends its usage row only when the turn ends.
   const ledger = async (args: readonly string[], options?: { stdin?: string | Buffer }) =>
     args[0] === "exec" && args.at(-1)?.endsWith("usage.jsonl") ? (running < 0 ? `${usage}\n` : "") : docker(args, options);
-  const prepared = await prepareTrial({ agentManifestPath: "/nonexistent/Spawnfile", directory: path.join(state.root, "usage"), docker: ledger, evidence: noEvidence,
+  const prepared = await prepareTrial({ host, agentManifestPath: "/nonexistent/Spawnfile", directory: path.join(state.root, "usage"), docker: ledger, evidence: noEvidence,
     instructions: "i", trialId: "usage", control: control as never });
   const trial = await prepared.boot(null, { evidenceDirectory: path.join(state.root, "evidence"), readyTimeoutMs: 1_000 });
   const wake = await trial.wake("go", { deliveryId: "d-1", timeoutMs: 10_000 });
@@ -211,7 +209,7 @@ it("accounts a turn the engine never closed from its measured model requests, ma
   };
   const ledgers = async (args: readonly string[], options?: { stdin?: string | Buffer }) =>
     args[0] === "exec" && args.at(-1)?.endsWith("requests.jsonl") ? `${row(0, 100, 5)}\n${row(1, 300, 7)}\n` : docker(args, options);
-  const prepared = await prepareTrial({ agentManifestPath: "/nonexistent/Spawnfile", directory: path.join(state.root, "requests"), docker: ledgers, evidence: noEvidence,
+  const prepared = await prepareTrial({ host, agentManifestPath: "/nonexistent/Spawnfile", directory: path.join(state.root, "requests"), docker: ledgers, evidence: noEvidence,
     instructions: "i", trialId: "requests", control: control as never });
   const trial = await prepared.boot(null, { evidenceDirectory: path.join(state.root, "evidence"), readyTimeoutMs: 1_000 });
   const wake = await trial.wake("go", { deliveryId: "d-1", timeoutMs: 5_000 });
@@ -227,7 +225,7 @@ it("reports the execution error of a delivery Daimon deferred after its failed r
       { agent_id: "agent:writer", error: "engine_failed: Individual quota reached. Resets in 95h51m47s." }] }) };
     return { status: 200, body: JSON.stringify({ executions: [] }) };
   };
-  const prepared = await prepareTrial({ agentManifestPath: "/nonexistent/Spawnfile", directory: path.join(state.root, "failure"), docker, evidence: noEvidence,
+  const prepared = await prepareTrial({ host, agentManifestPath: "/nonexistent/Spawnfile", directory: path.join(state.root, "failure"), docker, evidence: noEvidence,
     instructions: "i", trialId: "failure", control: control as never });
   const trial = await prepared.boot(null, { evidenceDirectory: path.join(state.root, "evidence"), readyTimeoutMs: 1_000 });
   const wake = await trial.wake("go", { deliveryId: "d-1", timeoutMs: 5_000 });
@@ -249,7 +247,7 @@ it("follows the turns a wake continued into until the agent's queue settles, and
   };
   const ledger = async (args: readonly string[], options?: { stdin?: string | Buffer }) =>
     args[0] === "exec" && args.at(-1)?.endsWith("usage.jsonl") ? `${usage("e-1", 100)}\n${polls >= queue.length ? `${usage("e-2", 40)}\n` : ""}` : docker(args, options);
-  const prepared = await prepareTrial({ agentManifestPath: "/nonexistent/Spawnfile", directory: path.join(state.root, "continued"), docker: ledger, evidence: noEvidence,
+  const prepared = await prepareTrial({ host, agentManifestPath: "/nonexistent/Spawnfile", directory: path.join(state.root, "continued"), docker: ledger, evidence: noEvidence,
     instructions: "i", trialId: "continued", control: control as never });
   const trial = await prepared.boot(null, { evidenceDirectory: path.join(state.root, "evidence"), readyTimeoutMs: 1_000 });
   const wake = await trial.wake("go", { deliveryId: "d-1", timeoutMs: 20_000 });

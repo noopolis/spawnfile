@@ -1,8 +1,11 @@
 import path from "node:path";
 
 import type { TrialDocker } from "../../../../compiler/training/trial/index.js";
-import { parseUsageLedger, USAGE_TURN_RECORD_VERSION, parseUsageRequestLedger, type UsageRequestRecord, type UsageRecord } from "../../../index.js";
-import { DAIMON_GROK_TURN_USAGE_LEDGER, type DaimonControlCall, type DaimonControlTarget } from "../../index.js";
+import type { UsageRecord } from "../../../support/index.js";
+import {
+  DAIMON_GROK_TURN_USAGE_LEDGER, parseUsageLedger, parseUsageRequestLedger, USAGE_TURN_RECORD_VERSION,
+  type DaimonControlCall, type DaimonControlTarget, type UsageRequestRecord
+} from "../../index.js";
 
 const MAX_TRANSCRIPT_BYTES = 1024 * 1024;
 /** A wake and the continued turns it may start; Daimon caps a continuation chain at three links. */

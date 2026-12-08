@@ -1,3 +1,5 @@
+import type { ResolvedAuthProfile } from "../auth/types.js";
+
 export interface DockerRunInvocation {
   args: string[];
   command: string;
@@ -26,3 +28,21 @@ export interface DockerRunResult {
 }
 
 export type DockerRunRunner = (invocation: DockerRunInvocation) => Promise<DockerRunResult | void>;
+
+/** How `createDockerRunInvocation` runs a compiled image. */
+export interface DockerRunInvocationOptions {
+  authProfile?: ResolvedAuthProfile | null;
+  cliCredential?: { name: string; value: string };
+  command?: readonly string[]; // after the image: its own one-shot command (`auth agy login --config <path>`)
+  /** See `RuntimeAuthPreparationInput.containerCredentialUid`. */
+  containerCredentialUid?: number;
+  containerName?: string;
+  detach?: boolean;
+  deploymentName?: string;
+  dockerCommand?: string;
+  dockerContext?: string;
+  dockerHost?: string;
+  envFilePath?: string;
+  interactive?: boolean; // attach the operator's terminal (`-it`) to a foreground run
+  network?: string; // a user-defined network to join (a training run's private gateway network)
+}

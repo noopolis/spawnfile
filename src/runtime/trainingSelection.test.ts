@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 import { findTrainingCredentialOperations, loginSubscriptionRealm, requireLiveTraining } from "./trainingSelection.js";
-import type { RuntimeTrainingCapability } from "./trainingTypes.js";
+import type { RuntimeTrainingCapability, RuntimeTrainingHost } from "./trainingTypes.js";
 
 const fixture = vi.hoisted(() => ({
   registry: [] as { name: string; training?: RuntimeTrainingCapability }[],
@@ -32,7 +32,7 @@ it("routes engine login by capability and rejects ambiguity without credential a
     { name: "fixture-first", training: { login: { supportsEngine: (engine) => engine === "example", run: first } } },
     { name: "fixture-second", training: { login: { supportsEngine: (engine) => engine === "example", run: second } } }
   ];
-  const opts = { engine: "example", profileName: "test", dryRun: true };
+  const opts = { engine: "example", profileName: "test", dryRun: true, host: {} as RuntimeTrainingHost };
   await expect(loginSubscriptionRealm(opts)).rejects.toThrow(/matches multiple login runtimes.*--runtime/);
   expect(first).not.toHaveBeenCalled();
   expect(second).not.toHaveBeenCalled();

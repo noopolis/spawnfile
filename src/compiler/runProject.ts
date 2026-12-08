@@ -18,7 +18,6 @@ import path from "node:path";
 import { mkdtemp } from "node:fs/promises";
 
 import { requireAuthProfile } from "../auth/profileStore.js";
-import { type ResolvedAuthProfile } from "../auth/types.js";
 import { ensureDirectory, fileExists, removeDirectory, writeUtf8File } from "../filesystem/index.js";
 import type { ContainerReport } from "../report/index.js";
 import { DEFAULT_OUTPUT_DIRECTORY, SpawnfileError } from "../shared/index.js";
@@ -36,6 +35,7 @@ import {
   type DockerRunResult,
   type DockerRunRunner
 } from "./runProjectDocker.js";
+import type { DockerRunInvocationOptions } from "./runProjectDockerTypes.js";
 import { executeDockerRunWithSupportCleanup } from "./runProjectLifecycle.js";
 import {
   assertMoltnetCredentialValuesDistinct,
@@ -48,7 +48,7 @@ import {
 } from "./runProjectAuth.js";
 
 export { recoverDetachedDockerRun, runDockerContainer };
-export type { DockerRunInvocation, DockerRunResult, DockerRunRunner };
+export type { DockerRunInvocation, DockerRunInvocationOptions, DockerRunResult, DockerRunRunner };
 
 export interface RunProjectOptions extends CompileProjectOptions {
   authProfile?: string;
@@ -85,22 +85,7 @@ const createDefaultContainerName = (imageTag: string): string => {
 export const createDockerRunInvocation = async (
   compileResult: CompileProjectResult,
   imageTag: string,
-  options: {
-    authProfile?: ResolvedAuthProfile | null;
-    cliCredential?: { name: string; value: string };
-    command?: readonly string[]; // after the image: its own one-shot command (`auth agy login --config <path>`)
-    /** See `RuntimeAuthPreparationInput.containerCredentialUid`. */
-    containerCredentialUid?: number;
-    containerName?: string;
-    detach?: boolean;
-    deploymentName?: string;
-    dockerCommand?: string;
-    dockerContext?: string;
-    dockerHost?: string;
-    envFilePath?: string;
-    interactive?: boolean; // attach the operator's terminal (`-it`) to a foreground run
-    network?: string; // a user-defined network to join (a training run's private gateway network)
-  } = {}
+  options: DockerRunInvocationOptions = {}
 ): Promise<DockerRunInvocation> => {
   const containerReport = compileResult.report.container;
   if (!containerReport) {

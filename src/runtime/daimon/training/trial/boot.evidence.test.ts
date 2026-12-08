@@ -4,28 +4,28 @@ import path from "node:path";
 
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import type { RuntimeTrainingHost } from "../../../support/index.js";
 import type { TrialEvidenceInput } from "../../../../compiler/training/trial/index.js";
 
 const HOME = "/var/lib/spawnfile/instances/daimon/runtime-homes/writer";
 const state = vi.hoisted(() => ({ root: "", envFile: "" }));
 vi.mock("../../../../compiler/training/trial/project.js", () => ({ writeTrialProject: async () => ({ manifestPath: "/nonexistent/Spawnfile", manifestOverrides: new Map() }) }));
-vi.mock("../../../../compiler/buildProject.js", () => ({ buildCompiledProject: async () => undefined }));
-vi.mock("../../../../compiler/compileProject.js", () => ({
+
+const { prepareTrial } = await import("./boot.js");
+
+/** Spawnfile's compile, build and run services, as this trial's organization sees them. */
+const host = {
+  buildCompiledProject: async () => undefined,
   compileProject: async () => ({ report: { container: {
     runtime_instances: [{ runtime: "daimon", config_path: "/c.json", engine_by_node_id: { "agent:writer": "codex" }, agent_paths: { "agent:writer": { home_path: HOME } } }],
     persistent_mounts: [{ id: "daimon-codex-runtime-home-writer", mount_path: HOME, volume_name: "home" }]
-  } } })
-}));
-vi.mock("../../../../compiler/runProject.js", () => ({
-  runDockerContainer: async () => undefined,
+  } } }),
   createDockerRunInvocation: async (_compiled: unknown, _image: string, options: { envFilePath: string }) => {
     state.envFile = await (await import("node:fs/promises")).readFile(options.envFilePath, "utf8");
     return { args: [], command: "docker", envFilePath: "/nonexistent", supportDirectory: path.join(state.root, "support") };
-  }
-}));
-vi.mock("../../../../compiler/runProjectLifecycle.js", () => ({ executeDockerRunWithSupportCleanup: async () => undefined }));
-
-const { prepareTrial } = await import("./boot.js");
+  },
+  runDockerInvocation: async () => undefined
+} as unknown as RuntimeTrainingHost;
 
 beforeEach(async () => { state.root = await mkdtemp(path.join(os.tmpdir(), "spawnfile-boot-evidence-")); });
 afterEach(async () => { await rm(state.root, { recursive: true, force: true }); });
@@ -38,7 +38,7 @@ const trial = async (trialId: string, inspect = "true 0", control?: unknown) => 
     order.push(args.slice(0, 2).join(" "));
     return args[0] === "inspect" ? inspect : "";
   };
-  const prepared = await prepareTrial({ agentManifestPath: "/nonexistent/Spawnfile", directory: path.join(state.root, trialId), docker, instructions: "i", trialId,
+  const prepared = await prepareTrial({ host, agentManifestPath: "/nonexistent/Spawnfile", directory: path.join(state.root, trialId), docker, instructions: "i", trialId,
     control: (control ?? (async () => ({ status: 200, body: "{}" }))) as never,
     evidence: async (input) => { order.push("evidence"); captured.push(input); return { version: "spawnfile.training.trial-evidence.v1", container: input.container, capturedAt: "", captures: [], refused: [] }; } });
   const evidenceDirectory = path.join(state.root, "evidence", trialId);
