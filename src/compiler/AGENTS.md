@@ -66,6 +66,7 @@ src/compiler/
 ├── organizationExternalParticipants.ts # Nonempty participant B31 auth and intent lowering
 ├── moltnetBinaries.ts          # Strict stamped and authority-pinned Moltnet binary staging
 ├── moltnetReleaseDownload.ts   # Bounded exact-digest download for the pinned published release
+├── releaseAssetCache.ts        # Digest-named disk cache for pinned release assets, verified on every read
 ├── moltnetReleaseAuthority.ts  # Parser for the checked-in version/revision/asset digest trust root
 ├── workspaceBundleArtifacts.ts # Bundle tar validation and staging into the Docker context
 ├── workspaceBundleResolve.ts   # Gives every bundle a digest: builds declared inputs by cache key, hashes unpinned tars

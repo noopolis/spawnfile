@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -10,6 +9,11 @@ import {
   type MoltnetTargetArchitecture,
   type TrustedMoltnetReleaseAuthority
 } from "./moltnetReleaseAuthority.js";
+import {
+  readCachedReleaseAsset,
+  releaseAssetDigest,
+  storeCachedReleaseAsset
+} from "./releaseAssetCache.js";
 
 const MAX_RELEASE_BYTES = 64 * 1024 * 1024;
 const DOWNLOAD_TIMEOUT_MS = 120_000;
@@ -72,15 +76,11 @@ const responseBytes = async (response: ReleaseResponse): Promise<Buffer> => {
   return Buffer.concat(chunks, total);
 };
 
-export const downloadTrustedMoltnetReleaseAsset = async (
-  authority: TrustedMoltnetReleaseAuthority,
-  architecture: MoltnetTargetArchitecture,
-  dependencies: MoltnetReleaseDownloadDependencies = {}
-): Promise<DownloadedMoltnetReleaseAsset> => {
-  const parsed = parseTrustedMoltnetReleaseAuthority(authority);
-  const asset = trustedMoltnetReleaseAsset(parsed, architecture);
-  const url = trustedMoltnetReleaseDownloadUrl(parsed, architecture);
-  const fetchRelease = dependencies.fetchRelease ?? fetch;
+const fetchPinnedReleaseBytes = async (
+  url: string,
+  digest: `sha256:${string}`,
+  fetchRelease: NonNullable<MoltnetReleaseDownloadDependencies["fetchRelease"]>
+): Promise<Buffer> => {
   let response: ReleaseResponse;
   try {
     response = await fetchRelease(url, {
@@ -98,9 +98,27 @@ export const downloadTrustedMoltnetReleaseAsset = async (
     );
   }
   const bytes = await responseBytes(response);
-  const sha256 = `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
-  if (sha256 !== asset.asset_sha256) {
+  if (releaseAssetDigest(bytes) !== digest) {
     throw new SpawnfileError("compile_error", "Downloaded Moltnet release digest does not match trusted authority");
+  }
+  return bytes;
+};
+
+export const downloadTrustedMoltnetReleaseAsset = async (
+  authority: TrustedMoltnetReleaseAuthority,
+  architecture: MoltnetTargetArchitecture,
+  dependencies: MoltnetReleaseDownloadDependencies = {}
+): Promise<DownloadedMoltnetReleaseAsset> => {
+  const parsed = parseTrustedMoltnetReleaseAuthority(authority);
+  const asset = trustedMoltnetReleaseAsset(parsed, architecture);
+  let bytes = await readCachedReleaseAsset(asset.asset_sha256, MAX_RELEASE_BYTES);
+  if (bytes === undefined) {
+    bytes = await fetchPinnedReleaseBytes(
+      trustedMoltnetReleaseDownloadUrl(parsed, architecture),
+      asset.asset_sha256,
+      dependencies.fetchRelease ?? fetch
+    );
+    await storeCachedReleaseAsset(asset.asset_sha256, bytes);
   }
   const directory = await mkdtemp(path.join(os.tmpdir(), "spawnfile-moltnet-release-"));
   try {

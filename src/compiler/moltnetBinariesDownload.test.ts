@@ -8,7 +8,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fileExists } from "../filesystem/index.js";
 import type { TrustedMoltnetReleaseAuthority } from "./moltnetReleaseAuthority.js";
-import type { DownloadedMoltnetReleaseAsset } from "./moltnetReleaseDownload.js";
 import { stageMoltnetBinaries } from "./moltnetBinaries.js";
 
 const execFile = promisify(execFileCallback);
@@ -16,13 +15,6 @@ const roots: string[] = [];
 const authorityOverride = vi.hoisted(() => ({
   current: undefined as TrustedMoltnetReleaseAuthority | undefined
 }));
-const downloadOverride = vi.hoisted(() => ({
-  current: undefined as ((
-    authority: TrustedMoltnetReleaseAuthority,
-    architecture: "amd64" | "arm64"
-  ) => Promise<DownloadedMoltnetReleaseAsset>) | undefined
-}));
-
 vi.mock("./moltnetReleaseAuthority.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./moltnetReleaseAuthority.js")>();
   return {
@@ -32,27 +24,15 @@ vi.mock("./moltnetReleaseAuthority.js", async (importOriginal) => {
   };
 });
 
-vi.mock("./moltnetReleaseDownload.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./moltnetReleaseDownload.js")>();
-  return {
-    ...actual,
-    downloadTrustedMoltnetReleaseAsset: (
-      authority: TrustedMoltnetReleaseAuthority,
-      architecture: "amd64" | "arm64"
-    ) => downloadOverride.current?.(authority, architecture)
-      ?? actual.downloadTrustedMoltnetReleaseAsset(authority, architecture)
-  };
-});
-
 afterEach(async () => {
   authorityOverride.current = undefined;
-  downloadOverride.current = undefined;
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   await Promise.all(roots.splice(0).map((root) => rm(root, { force: true, recursive: true })));
 });
 
 describe("Moltnet downloaded binary staging", () => {
-  it("extracts the authority-pinned download when no local override exists", async () => {
+  it("extracts the authority-pinned download and never fetches it again", async () => {
     const architecture = process.arch === "arm64" ? "arm64" : "amd64";
     const root = await mkdtemp(path.join(os.tmpdir(), "spawnfile-moltnet-download-test-"));
     roots.push(root);
@@ -77,9 +57,11 @@ describe("Moltnet downloaded binary staging", () => {
       source_revision: "7baeb284ba0b1b5e454476141a557d68b5a4af0d",
       version: "spawnfile.moltnet-release-authority.v1"
     };
-    const cleanup = vi.fn(async () => undefined);
+    const bytes = await readFile(assetPath);
+    const fetchStub = vi.fn(async () => new Response(new Uint8Array(bytes), { status: 200 }));
+    vi.stubGlobal("fetch", fetchStub);
     authorityOverride.current = authority;
-    downloadOverride.current = async () => ({ assetPath, cleanup });
+    vi.stubEnv("SPAWNFILE_RELEASE_CACHE_DIR", path.join(root, "cache"));
     vi.stubEnv("SPAWNFILE_MOLTNET_RELEASE_DIR", "");
 
     await expect(stageMoltnetBinaries(output, { architecture })).resolves.toMatchObject({
@@ -88,6 +70,14 @@ describe("Moltnet downloaded binary staging", () => {
       release_version: "v0.1.14"
     });
     await expect(fileExists(path.join(output, "moltnet-bin", "moltnet"))).resolves.toBe(true);
-    expect(cleanup).toHaveBeenCalledOnce();
+    expect(fetchStub).toHaveBeenCalledOnce();
+
+    fetchStub.mockClear();
+    const secondOutput = path.join(root, "second-output");
+    await expect(stageMoltnetBinaries(secondOutput, { architecture })).resolves.toMatchObject({
+      asset_sha256: `sha256:${sha256}`
+    });
+    await expect(fileExists(path.join(secondOutput, "moltnet-bin", "moltnet"))).resolves.toBe(true);
+    expect(fetchStub).not.toHaveBeenCalled();
   });
 });
