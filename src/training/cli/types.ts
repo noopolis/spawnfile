@@ -1,10 +1,12 @@
 import type { InferenceProviderRegistry } from '../contracts/inference-registry.js';
-import type { GraderDependencies } from './grader/index.js';
+import type { GraderDependencies } from './grader/backend.js';
 import type { TrainingModel } from '../contracts/training-config.js';
 import type { InferenceGrantAuthority, InferenceProvider, SubjectAdapter } from '../contracts/index.js';
 import type { BlobReference } from '../storage/index.js';
-import type { DatasetRegistry, EditPolicy, NativePreparationContext, StoredTrialOptions } from '../index.js';
-import type { SpawnfileTrainingContext } from './spawnfile/index.js';
+import type { DatasetRegistry } from '../contracts/dataset.js';
+import type { EditPolicy } from '../candidates/types.js';
+import type { NativePreparationContext, StoredTrialOptions } from '../experiments/trials/types.js';
+import type { SpawnfileTrainingContext } from './spawnfile/context-schema.js';
 import type { SubjectAdapterRegistry } from '../subjects/index.js';
 
 /** Adapter-owned durable experiment services, passed unchanged to integration hooks. */

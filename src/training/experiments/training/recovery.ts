@@ -1,9 +1,13 @@
 import { isDeepStrictEqual } from 'node:util';
 import type { EvaluationResult } from '../../contracts/evaluation.js';
 import type { ResolvedDataset } from '../../contracts/dataset.js';
-import { capturedTrial, publishStoredEval, rescoreStoredTrial, type RescoreReport } from '../replay/index.js';
-import type { StoredTrialOptions, TrialReport } from '../trials/index.js';
-import type { TrainingOptions } from './training.js';
+import { capturedTrial } from '../replay/source.js';
+import { publishStoredEval } from '../replay/portable.js';
+import { rescoreStoredTrial } from '../replay/rescore.js';
+import { type RescoreReport } from '../replay/types.js';
+import type { StoredTrialOptions } from '../trials/stored.js';
+import type { TrialReport } from '../trials/types.js';
+import type { TrainingOptions } from './types.js';
 
 const retryable = new Set(['quota', 'transport', 'unavailable', 'timeout', 'cancelled', 'invalid-response']);
 function transientJudgeFailure(check: EvaluationResult): boolean {

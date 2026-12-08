@@ -1,11 +1,14 @@
 import type { EvaluationResult, JudgeCall } from '../../contracts/evaluation.js';
 import type { DecisionRequestReceipt } from '../../contracts/grading.js';
 import type { InferenceAttempt, InferenceModelBasis, ObservationCoverage, Usage } from '../../contracts/execution.js';
-import type { TrialReport } from '../trials/index.js';
-import type { RescoreReport } from '../replay/index.js';
+import type { TrialReport } from '../trials/types.js';
+import type { RescoreReport } from '../replay/types.js';
 import type { CostValuation, ModelPrice, Range } from './types.js';
 import { valueUsage } from './valuation.js';
 import { decisionCostEntries } from './decisions.js';
+import type { CostEntry } from './types.js';
+
+export type { CostEntry } from './types.js';
 
 export interface OptimizerGeneration {
   text?: string;
@@ -24,25 +27,6 @@ export interface CostReportOptions {
   rescores?: readonly RescoreReport[];
   /** Judge calls outside any trial: calibration before the first trial and critic reviews at selection. */
   verifierCalls?: readonly { purpose: 'calibration' | 'critic'; call: JudgeCall }[];
-}
-export interface CostEntry {
-  id: string;
-  role: 'subject' | 'judge' | 'optimizer' | 'unattributed';
-  name: string;
-  trialId?: string;
-  model: string | null;
-  modelBasis: 'requested-assumption' | 'provider-reported' | 'unknown';
-  requestedModel?: string;
-  providerId?: string;
-  responseRoute?: string | null;
-  outcome: string;
-  usage: Usage | null;
-  valuation: CostValuation;
-  /** Evidence reports, not an inferred list of distinct calls or summable deltas. */
-  observedUsageReports?: { location: string; usage: Usage[] }[];
-  judgeCallVersions?: JudgeCall[];
-  decisionReceipt?: DecisionRequestReceipt;
-  decisionReceiptVersions?: DecisionRequestReceipt[];
 }
 export interface CostGroup {
   role: CostEntry['role'];

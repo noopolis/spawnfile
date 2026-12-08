@@ -1,7 +1,7 @@
 import { canonicalWireId } from '../../contracts/index.js';
 import { createHash } from 'node:crypto';
 import { captureObservation } from '../../capture/index.js';
-import type { TrialReport } from '../trials/index.js';
+import type { TrialReport } from '../trials/types.js';
 import type { Replay, StoredEvaluation } from '../../storage/index.js';
 import { trialReportSchema } from './schema.js';
 

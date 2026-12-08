@@ -1,6 +1,6 @@
 import { testRepeatCount } from '../../contracts/training-config.js';
 import type { CandidateManifest } from '../../candidates/index.js';
-import type { TrialReport } from '../trials/index.js';
+import type { TrialReport } from '../trials/types.js';
 
 export interface HeldOutScore {
   candidateId: string;

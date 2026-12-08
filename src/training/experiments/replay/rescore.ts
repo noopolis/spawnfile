@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { combine, evaluatePlan, result } from '../../evaluation/index.js';
-import { freezeCriteria } from '../training/index.js';
+import { freezeCriteria } from '../training/criteria.js';
 import { capturedTrial } from './source.js';
-import type { TrialReport } from '../trials/index.js';
+import type { TrialReport } from '../trials/types.js';
 import type { RescoreOptions, RescoreReport } from './types.js';
 
 type CriteriaOptions = Pick<RescoreOptions, 'dataset' | 'evaluation' | 'registry' | 'signal' | 'id'> & { requireConfirmedClosure?: boolean };

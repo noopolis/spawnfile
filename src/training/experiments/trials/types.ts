@@ -1,5 +1,6 @@
 import type { TrialSlot } from '../../contracts/trial-slot.js';
 import type { CandidateManifest } from '../../candidates/index.js';
+import type { ExperimentStore } from '../../storage/index.js';
 import type { ResolvedRecord, TaskInput } from '../../contracts/dataset.js';
 import type { EvaluationContext, EvaluationRegistry, EvaluationResult, EvaluationSnapshot, PlanEvaluation, Verdict } from '../../contracts/evaluation.js';
 import type { DeclaredLimit, FixtureTool, Observation, StopReceipt, SubjectAdapter, SubjectStartupDiagnostic, SubjectTurnResult } from '../../contracts/execution.js';
@@ -94,3 +95,25 @@ export interface TrialReport {
 }
 export interface TurnInput { id: string; input: TaskInput }
 export interface BindingScope { events: readonly Observation[]; context: EvaluationSnapshot['context'] }
+
+/** Evaluator-owned preparation data; never implicitly delivered to the subject. */
+export interface NativePreparationContext {
+  slot?: TrialOptions['slot'];
+  id: string;
+  phase: TrialOptions['phase'];
+  record: TrialOptions['record'];
+  candidate: CandidateManifest;
+  resources: Record<string, string>;
+}
+
+export interface StoredTrialOptions extends Omit<TrialOptions, 'candidateId' | 'persist' | 'prepare'> {
+  datasetId: string;
+  candidate: CandidateManifest;
+  store: ExperimentStore;
+  storeRoot: string;
+  /** Called only after the event has reached the protected durable store. */
+  observeEvent?: (event: TrialEvent) => Promise<void>;
+  /** The environment may install tools/state; instructions come from declared candidate resources. */
+  prepareEnvironment?: (paths: Parameters<TrialOptions['prepare']>[0], signal: AbortSignal,
+    context: NativePreparationContext) => Promise<Omit<Awaited<ReturnType<TrialOptions['prepare']>>, 'instructions'>>;
+}

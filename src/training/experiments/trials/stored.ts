@@ -1,33 +1,14 @@
-import { evalContextEventId, publishStoredEval, trialEvalContext } from '../replay/index.js';
+import { evalContextEventId, publishStoredEval, trialEvalContext } from '../replay/portable.js';
 import { canonicalWireId } from '../../contracts/index.js';
 import { randomUUID } from 'node:crypto';
 import type { CandidateManifest } from '../../candidates/index.js';
 import { materializeCandidate, validateCandidate } from '../../candidates/index.js';
 import { trialEvalRelativePath, type ExperimentStore } from '../../storage/index.js';
-import type { TrialOptions, TrialReport, TrialEvent } from './types.js';
+import type { TrialOptions, TrialReport, TrialEvent, StoredTrialOptions } from './types.js';
 import { runTrial } from './trial.js';
 
-/** Evaluator-owned preparation data; never implicitly delivered to the subject. */
-export interface NativePreparationContext {
-  slot?: TrialOptions['slot'];
-  id: string;
-  phase: TrialOptions['phase'];
-  record: TrialOptions['record'];
-  candidate: CandidateManifest;
-  resources: Record<string, string>;
-}
+export type { NativePreparationContext, StoredTrialOptions } from './types.js';
 
-export interface StoredTrialOptions extends Omit<TrialOptions, 'candidateId' | 'persist' | 'prepare'> {
-  datasetId: string;
-  candidate: CandidateManifest;
-  store: ExperimentStore;
-  storeRoot: string;
-  /** Called only after the event has reached the protected durable store. */
-  observeEvent?: (event: TrialEvent) => Promise<void>;
-  /** The environment may install tools/state; instructions come from declared candidate resources. */
-  prepareEnvironment?: (paths: Parameters<TrialOptions['prepare']>[0], signal: AbortSignal,
-    context: NativePreparationContext) => Promise<Omit<Awaited<ReturnType<TrialOptions['prepare']>>, 'instructions'>>;
-}
 export async function runStoredTrial(options: StoredTrialOptions): Promise<TrialReport> {
   if ('schema' in options.record && canonicalWireId(options.record.schema) === 'spawnfile.training.cost-record.v1') throw new Error('Cost-only records cannot execute trials');
   options = { ...options, record: structuredClone(options.record) };

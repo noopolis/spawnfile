@@ -17,3 +17,9 @@ Owns isolated trial lifecycle, budgets, cancellation and phase access.
   continued work. Preserve late effects/usage and separate infrastructure outcomes.
 - Test failed preparation, partial capture, timeout, cancellation and cleanup as
   well as successful isolated trials. Never use mutable production fixtures.
+
+Layering is trials, then replay, then training, with costs and repair beside
+training. Folders import each other's defining files, not sibling `index.ts`
+barrels, and shared shapes (`trials/types.ts`, `training/types.ts`,
+`costs/types.ts`) sit below the code that uses them. `npm run check:deps`
+rejects any import cycle.

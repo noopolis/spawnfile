@@ -4,9 +4,9 @@ import { MutationQueue } from '../../platform/mutations/index.js';
 import { loadTrialSlots } from '../concurrency/index.js';
 import type { TrainingScoring, TrainingSelection } from '../../contracts/training-config.js';
 import type { TrialSlot } from '../../contracts/trial-slot.js';
-import { repairMeasurement } from '../repair/index.js';
+import { repairMeasurement } from '../repair/measurement.js';
 import { recoverMeasurement, recoverStoredReport } from './recovery.js';
-import type { RescoreReport } from '../replay/index.js';
+import type { RescoreReport } from '../replay/types.js';
 import { TrainingCheckpoint } from './checkpoint.js';
 import { randomUUID } from 'node:crypto';
 import type { CandidateManifest } from '../../candidates/index.js';
@@ -16,50 +16,24 @@ import type { ResolvedDataset } from '../../contracts/dataset.js';
 import type { InferenceProvider } from '../../contracts/execution.js';
 import { InferenceFailure } from '../../inference/index.js';
 import { createDspyGeneration, runDspyOptimization, readDspyCheckpointEvidence, type DspyOptimizationOptions, type DspyResult } from '../../optimization/index.js';
-import type { TrialReport } from '../trials/index.js';
+import type { TrialReport } from '../trials/types.js';
 import { resolveTrainingPartitions } from './partition.js';
-import { runStoredTrial, type StoredTrialOptions } from '../trials/index.js';
+import { runStoredTrial, type StoredTrialOptions } from '../trials/stored.js';
 import { trialScore } from './scoring.js';
-import { declaredScoring } from '../verifiers/index.js';
+import { declaredScoring } from '../verifiers/ladder.js';
 import { freezeCriteria } from './criteria.js';
 import { trainingFeedback } from './feedback.js';
 import type { CriticGateReport, TrainingCriticOptions } from '../../critic/index.js';
-import { meanOverRepeats, selectCandidate, validationRepeatKey, type GapGateReport } from '../verifiers/index.js';
+import { meanOverRepeats, validationRepeatKey } from '../verifiers/repeats.js';
+import { selectCandidate, type GapGateReport } from '../verifiers/selection.js';
 import type { CalibrationRun } from '../../questionnaire/index.js';
 import { evaluateHeldOut, type HeldOutScore } from './held-out.js';
-import type { CostReport, TrainingCostPlan } from '../costs/index.js';
+import type { CostReport } from '../costs/report.js';
+import type { TrainingCostPlan } from '../costs/planning.js';
+import type { TrainingOptions } from './types.js';
 
-export interface TrainingOptions {
-  trialRetries?: number;
-  testRepeats?: number;
-  /** Fresh trials per validation case and candidate; the search receives their mean. */
-  validationRepeats?: number;
-  scoring?: TrainingScoring;
-  concurrency?: number;
-  slotsFile?: string;
-  slots?: readonly TrialSlot[];
-  id: string;
-  baseline: CandidateManifest;
-  train: ResolvedDataset;
-  validation?: ResolvedDataset;
-  validationGroups?: readonly string[];
-  test: ResolvedDataset;
-  native: Omit<StoredTrialOptions, 'id' | 'phase' | 'record' | 'candidate' | 'datasetDigest' | 'datasetId' | 'planDigest'>;
-  inference: { provider: InferenceProvider; model: string };
-  bridge: DspyOptimizationOptions['bridge'];
-  budget: DspyOptimizationOptions['budget'];
-  proposal?: DspyOptimizationOptions['proposal'];
-  search?: DspyOptimizationOptions['search'];
-  checkpoint?: { directory: string; resume: boolean; identity: string; maxRecoveryAttempts?: number;
-    fork?: NonNullable<DspyOptimizationOptions['checkpoint']>['fork'] & { trainingDigest: string; trainingIdentity: string; receiptDigest: string } };
-  seed?: number;
-  /** The prompt critic gate; without it the search's own choice is selected. */
-  critic?: TrainingCriticOptions;
-  /** Declared thresholds on what the optimizer could not see; a candidate past them is removed from selection. */
-  selection?: TrainingSelection;
-  signal?: AbortSignal;
-  onProgress?: (event: { type: string; payload: unknown }) => Promise<void>;
-}
+export type { TrainingOptions } from './types.js';
+
 export interface TrainingReport {
   scoring?: TrainingScoring;
   schema: 'spawnfile.training.training.v1';

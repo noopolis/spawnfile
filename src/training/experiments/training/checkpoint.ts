@@ -2,16 +2,16 @@ import { COMPARISON_CHECKPOINT_DOMAIN, CANDIDATE_DIGEST_SCHEMA, DATASET_DIGEST_S
 import { MutationQueue } from '../../platform/mutations/index.js';
 import type { TrialRetry } from './retry.js';
 import { recoverStoredReport } from './recovery.js';
-import { declaredScoring } from '../verifiers/index.js';
+import { declaredScoring } from '../verifiers/ladder.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, open, readFile, readdir, rename, link, unlink } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { ResolvedDataset } from '../../contracts/dataset.js';
 import type { DspyResult } from '../../optimization/index.js';
-import type { RescoreReport } from '../replay/index.js';
-import type { TrialReport } from '../trials/index.js';
+import type { RescoreReport } from '../replay/types.js';
+import type { TrialReport } from '../trials/types.js';
 import type { CandidateManifest } from '../../candidates/index.js';
-import type { TrainingOptions } from './training.js';
+import type { TrainingOptions } from './types.js';
 import { externalizeEvaluationJson, hydrateEvaluationJson, type ExperimentStore } from '../../storage/index.js';
 
 interface Entry { id: string; retry?: Omit<TrialRetry, 'replacementTrialId'>; report?: TrialReport; rescores?: RescoreReport[]; pendingRescoreId?: string }

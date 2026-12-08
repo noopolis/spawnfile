@@ -66,3 +66,6 @@ sidecar. Freeze its mode digest and definition bytes. context:name binds protect
 record context; values-in-source file sources use the same frozen criterion loader.
 
 `eval: questionnaire` freezes its bank as a criterion sidecar and validates it at resolution: an invalid bank, an unbound or unknown context, or a judge the registry does not declare is refused before native work.
+
+`plan-resolution.ts` holds the `PlanResolution` context shape so the grader and
+questionnaire resolvers can name it without importing `plans.ts`, which calls them.

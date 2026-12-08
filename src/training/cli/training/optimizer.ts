@@ -6,7 +6,7 @@ import { testRepeatCount, validationRepeatCount, type TrainingOptimizer } from '
 import type { CliArguments } from '../arguments.js';
 import { count } from '../arguments.js';
 import type { SpawnfileCliIntegration } from '../types.js';
-import type { SpawnfileTrainingContext } from '../spawnfile/index.js';
+import type { SpawnfileTrainingContext } from '../spawnfile/context-schema.js';
 
 /** Merge only equal declarations, resolving a public model name to its explicit route. */
 export async function resolveTrainingOptimizer(args: CliArguments, integration?: SpawnfileCliIntegration,

@@ -1,8 +1,9 @@
 import type { CandidateManifest } from '../../candidates/index.js';
-import type { CostReport, TrainingCostPlan } from '../costs/index.js';
-import type { RescoreReport } from '../replay/index.js';
-import type { TrainingOptions } from '../training/index.js';
-import type { TrialReport } from '../trials/index.js';
+import type { CostReport } from '../costs/report.js';
+import type { TrainingCostPlan } from '../costs/planning.js';
+import type { RescoreReport } from '../replay/types.js';
+import type { TrainingOptions } from '../training/training.js';
+import type { TrialReport } from '../trials/types.js';
 
 export interface ComparisonOptions extends Pick<TrainingOptions,
   'id' | 'baseline' | 'train' | 'validation' | 'validationGroups' | 'test' | 'native' | 'checkpoint' | 'signal' | 'onProgress'> {

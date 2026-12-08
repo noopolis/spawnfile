@@ -7,7 +7,7 @@ import type { TrainingSelection } from '../../contracts/training-config.js';
 import { criticIdentity, criticSelection, rankedCandidates, type CriticGateReport, type CriticReview, type TrainingCriticOptions } from '../../critic/index.js';
 import type { DspyResult } from '../../optimization/index.js';
 import { summarizeQuestionnaire, type QuestionnaireResult } from '../../questionnaire/index.js';
-import type { TrialReport } from '../trials/index.js';
+import type { TrialReport } from '../trials/types.js';
 
 /** One candidate's questionnaire standing on validation: what the optimizer could see against what it could not. */
 export interface GapMeasurement {
