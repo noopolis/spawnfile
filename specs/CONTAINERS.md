@@ -347,7 +347,11 @@ Container startup must support Moltnet server and node artifacts emitted from `t
 - For `spawnfile build` / `spawnfile up` with `--context`, the compiler resolves the docker context architecture before staging Moltnet artifacts and selects `moltnet_linux_<architecture>.tar.gz` for that architecture. For manual compile without `--context`, you can force the target with `SPAWNFILE_MOLTNET_TARGET_ARCH=amd64|arm64` (or `x86_64`/`aarch64` aliases).
 - By default, a Moltnet-bearing compile downloads the exact architecture asset
   named by `moltnet-releases.json`, applies a bounded response limit, and checks
-  its SHA-256 digest before extraction. `SPAWNFILE_MOLTNET_RELEASE_DIR` is an
+  its SHA-256 digest before extraction. The verified bytes are cached under
+  `$SPAWNFILE_HOME/cache/release-assets` (override with
+  `SPAWNFILE_RELEASE_CACHE_DIR`), named by digest. Every read hashes the entry
+  again: a match needs no network access, and a missing, partial or altered
+  entry is downloaded again and replaced. `SPAWNFILE_MOLTNET_RELEASE_DIR` is an
   explicit offline/development override containing
   `moltnet_linux_<arch>.tar.gz` plus `moltnet_release_stamp_<arch>.json`. The
   strict local-development stamp binds the asset digest and source digest and
