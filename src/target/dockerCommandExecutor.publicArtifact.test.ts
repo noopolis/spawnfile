@@ -80,7 +80,7 @@ describe("Docker public-artifact command classification", () => {
 describe("terminal public artifact reader", () => {
   const runReader = async (file: string) => {
     try {
-      const result = await execFile(process.execPath, ["--input-type=module", "-e", PUBLIC_ARTIFACT_READER_PROGRAM, file]);
+      const result = await execFile(process.execPath, ["--input-type=module", "-e", PUBLIC_ARTIFACT_READER_PROGRAM, "spawnfile-public-artifact-read", file]);
       return { ...result, code: 0 };
     } catch (error) {
       const failure = error as { code?: number; stderr?: string; stdout?: string };

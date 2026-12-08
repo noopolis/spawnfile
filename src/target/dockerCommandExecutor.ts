@@ -39,7 +39,8 @@ const PUBLIC_ARTIFACT_NOT_PRESENT_EXIT = 42;
 // disclosure.  Only ENOENT from that open denotes the terminal absence state.
 export const PUBLIC_ARTIFACT_READER_PROGRAM = [
   "import fs from 'node:fs';",
-  "const path = process.argv[1];",
+  // `node -e <program> <label> <path>`: argv[1] is the label the command carries, argv[2] the path.
+  "const path = process.argv[2];",
   "let fd;",
   "try { fd = fs.openSync(path, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW); }",
   "catch (error) { process.exitCode = error?.code === 'ENOENT' ? 42 : 43; }",
