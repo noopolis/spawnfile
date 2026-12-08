@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import { resolveCanonicalAgentMemberId, resolveOrganizationIdentity } from "./organizationIdentity.js";
 import {
-  resolveCanonicalAgentMemberId,
   resolveMoltnetExternalParticipantIntents,
-  resolveOrganizationIdentity,
-  validateB31MoltnetAuth,
-} from "./organizationIdentity.js";
+  validateB31MoltnetAuth
+} from "./organizationExternalParticipants.js";
 import type { CompilePlan, ResolvedAgentNode, ResolvedTeamNode } from "./types.js";
 
 const createPlan = (): CompilePlan => ({

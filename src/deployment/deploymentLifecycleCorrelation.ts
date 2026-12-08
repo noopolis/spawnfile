@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { SpawnfileError } from "../shared/index.js";
-import type { DeploymentRecord } from "./record.js";
+import type { DeploymentRecord } from "./recordSchema.js";
 
 export interface DeploymentLifecycleCorrelation {
   compile_fingerprint: string;

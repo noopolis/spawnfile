@@ -1,6 +1,6 @@
 import type { ResolvedAuthProfile, SubscriptionRealmBinding } from "../auth/types.js";
 import type { TrainingContext } from "../compiler/training/contract.js";
-import type { TrialCacheMode } from "../compiler/training/trial/cache/store.js";
+import type { TrialCacheMode } from "../compiler/training/trial/cache/mode.js";
 import type {
   InferenceProviderDescriptor, Observation, ObservationCoverage, StopReceipt, SubjectAdapter, SubjectAdapterRegistration,
   SubjectOutput, SubjectStart, Usage

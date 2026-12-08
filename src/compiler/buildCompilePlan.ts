@@ -22,11 +22,11 @@ import {
   createCompilePlanTraversal,
   type InternalNode
 } from "./buildCompilePlanTraversal.js";
+import { resolveOrganizationIdentity } from "./organizationIdentity.js";
 import {
   resolveMoltnetExternalParticipantIntents,
-  resolveOrganizationIdentity,
   validateB31MoltnetAuth
-} from "./organizationIdentity.js";
+} from "./organizationExternalParticipants.js";
 
 export interface BuildCompilePlanOptions {
   /**

@@ -12,6 +12,13 @@ import {
   organizationIdentityFail,
   rootOrganizationTeam,
 } from "./organizationIdentityGraph.js";
+import type { ResolvedOrganizationAgentMember, ResolvedOrganizationIdentity } from "./resolvedTypes.js";
+
+export type {
+  ResolvedOrganizationAgentMember,
+  ResolvedExternalParticipant,
+  ResolvedOrganizationIdentity
+} from "./resolvedTypes.js";
 
 export {
   MAX_EXTERNAL_PARTICIPANTS,
@@ -21,29 +28,8 @@ export {
   ORGANIZATION_ID_SEGMENT_PATTERN_SOURCE,
   ORGANIZATION_MEMBER_ID_PATTERN_SOURCE,
 } from "./organizationIdentityGraph.js";
-export {
-  resolveMoltnetExternalParticipantIntents,
-  validateB31MoltnetAuth,
-} from "./organizationExternalParticipants.js";
 
 const memberIdPattern = new RegExp(ORGANIZATION_MEMBER_ID_PATTERN_SOURCE, "u");
-
-export interface ResolvedOrganizationAgentMember {
-  readonly authoredMemberKey: string;
-  readonly kind: "agent";
-  readonly memberId: string;
-  readonly principalId: string;
-}
-export interface ResolvedExternalParticipant {
-  readonly authoredParticipantKey: string;
-  readonly kind: "service";
-  readonly memberId: string;
-  readonly principalId: string;
-}
-export interface ResolvedOrganizationIdentity {
-  readonly agentMembers: readonly ResolvedOrganizationAgentMember[];
-  readonly externalParticipants: readonly ResolvedExternalParticipant[];
-}
 
 export const resolveCanonicalAgentMemberId = (
   plan: CompilePlan,

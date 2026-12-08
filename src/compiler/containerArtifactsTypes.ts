@@ -5,7 +5,7 @@ import type { EmittedFile, RuntimeContainerConfigEnvBinding, RuntimeContainerMet
 import type { ModelAuthMethod } from "../shared/index.js";
 
 import type { ResolvedAgentNode, ResolvedPackage, ResolvedTeamNode } from "./types.js";
-import type { MoltnetNodePlan, MoltnetServerPlan } from "./moltnetArtifacts.js";
+import type { MoltnetNodePlan, MoltnetServerPlan } from "./moltnetArtifactTypes.js";
 import type { WorkspaceResourcePlan } from "./workspaceResources.js";
 
 export interface ContainerEnvVariable {

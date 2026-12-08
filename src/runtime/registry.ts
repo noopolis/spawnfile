@@ -11,6 +11,9 @@ import { SpawnfileError } from "../shared/index.js";
 import { builtinRuntimeRegistrations, type LegacyCredentialUidOption } from "./builtinAdapters.generated.js";
 import { type RuntimeAdapterPlugin, validateRuntimeAdapterPlugin } from "./pluginDefinition.js";
 import type { RuntimeAdapter } from "./types.js";
+import type { RuntimeRegistryEntry } from "./registryTypes.js";
+
+export type { RuntimeRegistryInstall, RuntimeCapabilityReceipts, RuntimeRegistryEntry } from "./registryTypes.js";
 
 const runtimeAdapters = new Map(builtinRuntimeRegistrations.map(({ adapter }) => [adapter.name, adapter]));
 export type ImageCredentialUidOptions = Partial<Record<LegacyCredentialUidOption, number>> & {
@@ -94,45 +97,6 @@ const runtimeRegistrySchema = z
 const runtimeRegistryUrl = new URL("../../runtimes.yaml", import.meta.url);
 
 let runtimeRegistryPromise: Promise<RuntimeRegistryEntry[]> | undefined;
-
-export type RuntimeRegistryInstall =
-  | {
-      capabilityReceipt?: string;
-      /** Per-architecture receipts embedded in a multi-architecture image index. */
-      capabilityReceipts?: RuntimeCapabilityReceipts;
-      contractManifestSha256?: string;
-      digest?: string;
-      image: string;
-      kind: "container_image";
-      tag: string;
-    }
-  | {
-      kind: "github_release_archive";
-      assets: Record<string, string>;
-      binary: string;
-      repository: string;
-      tag: string;
-    }
-  | {
-      kind: "npm";
-      package: string;
-      version: string;
-    }
-  | {
-      kind: "source_repo";
-    };
-
-export type RuntimeCapabilityReceipts = Partial<Record<"amd64" | "arm64", string>>;
-
-export interface RuntimeRegistryEntry {
-  training?: RuntimeAdapter["training"];
-  defaultBranch: string;
-  install?: RuntimeRegistryInstall;
-  name: string;
-  ref: string;
-  remote: string;
-  status: RuntimeLifecycleStatus;
-}
 
 const trainingFor = (adapter?: RuntimeAdapter): Pick<RuntimeRegistryEntry, "training"> =>
   adapter?.training ? { training: adapter.training } : {};

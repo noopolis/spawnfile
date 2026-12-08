@@ -4,12 +4,10 @@ import path from "node:path";
 
 import type { TrialWake } from "../types.js";
 import { TRIAL_CACHE_VERSION } from "./digest.js";
+import type { TrialCacheMode } from "./mode.js";
 
-/**
- * `reuse` replays an identical earlier trial when one is unclaimed by this run, and records every fresh one;
- * `fresh` never replays but still records (repeats that measure one prompt's stability); `off` does neither.
- */
-export type TrialCacheMode = "reuse" | "fresh" | "off";
+export type { TrialCacheMode } from "./mode.js";
+
 export const TRIAL_CACHE_MODES: readonly TrialCacheMode[] = ["reuse", "fresh", "off"];
 
 /** One finished trial as its organization answered it: every wake in order, every output read after each. */

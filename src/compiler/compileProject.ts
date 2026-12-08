@@ -54,6 +54,9 @@ import {
   createOrganizationReadinessEvidence,
   type OrganizationReadinessEvidence
 } from "./organizationReadyEvidence.js";
+import type { CompileProjectResult } from "./compileProjectTypes.js";
+
+export type { CompileProjectResult } from "./compileProjectTypes.js";
 
 export {
   createOrganizationReadinessEvidence,
@@ -86,13 +89,6 @@ export interface CompileProjectOptions extends RuntimeRecordingOptions {
   worldBindingsPath?: string;
   /** In-memory manifests replacing files of the graph (see `BuildCompilePlanOptions`); training trials only. */
   manifestOverrides?: BuildCompilePlanOptions["manifestOverrides"];
-}
-
-export interface CompileProjectResult {
-  organizationReadinessEvidence: OrganizationReadinessEvidence;
-  outputDirectory: string;
-  report: CompileReport;
-  reportPath: string;
 }
 
 interface CompiledNodeResult {

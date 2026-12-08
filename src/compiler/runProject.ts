@@ -18,7 +18,8 @@ import {
   verifyDockerDeploymentTarget
 } from "../target/dockerTarget.js";
 import { normalizeDeploymentName, resolveDeploymentRecordPath } from "../deployment/names.js";
-import { readDeploymentRecordFromOutput, type DeploymentRecord } from "../deployment/record.js";
+import { readDeploymentRecordFromOutput } from "../deployment/record.js";
+import { type DeploymentRecord } from "../deployment/recordSchema.js";
 import { type DockerTargetExecFile } from "../target/dockerTargetTypes.js";
 import { DEFAULT_OUTPUT_DIRECTORY, SpawnfileError } from "../shared/index.js";
 import { ensureNoopolisRunId, resolveNoopolisRunId } from "../runtime/common.js";
