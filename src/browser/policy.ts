@@ -86,7 +86,9 @@ export const parseBrowserAgentPolicy = (source: string, agentIds: readonly strin
       const path = ["decisions", String(index), ...issue.path.map(String)].join(".");
       fail(`${path}: ${issue.message}`);
     }
-    decisions.push(parsed.data);
+    const parsedDecision = parsed.data;
+    if (parsedDecision === undefined) fail(`decisions.${index}: invalid decision`);
+    decisions.push(parsedDecision);
   });
   const seen = new Set<string>();
   for (const decision of decisions) {

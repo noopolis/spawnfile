@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { pilotPolicy, say, set } from "./pilot.test-helper.js";
-import { type BrowserAgentDecision, chooseAction, parseBrowserAgentPolicy } from "./policy.js";
+import { type BrowserScriptedDecision, chooseAction, parseBrowserAgentPolicy } from "./policy.js";
 
 const agents = ["kit", "mara", "Agent-7"];
 const parse = (decisions: unknown[]) => parseBrowserAgentPolicy(pilotPolicy(decisions), agents);
@@ -11,7 +11,9 @@ const decision = (overrides: Record<string, unknown> = {}): Record<string, unkno
 describe("browser agent policy", () => {
   it("parses set, say and wait decisions", () => {
     const policy = parse([decision({ choices: [set("printed", 1), say("floor", "hi", 2), { action: { type: "wait" }, weight: 0 }] })]);
-    expect(policy.decisions[0].choices.map((choice) => choice.action.type)).toEqual(["set", "say", "wait"]);
+    const first = policy.decisions[0];
+    if (first === undefined || !("choices" in first)) throw Error("expected a scripted decision");
+    expect(first.choices.map((choice) => choice.action.type)).toEqual(["set", "say", "wait"]);
   });
 
   it.each([
@@ -43,17 +45,17 @@ describe("browser agent policy", () => {
   });
 
   it("treats one positive weight as a script for every seed", () => {
-    const scripted = parse([decision({ choices: [set("x", 0, 0), set("x", 1, 5), { action: { type: "wait" }, weight: 0 }] })]).decisions[0];
+    const scripted = parse([decision({ choices: [set("x", 0, 0), set("x", 1, 5), { action: { type: "wait" }, weight: 0 }] })]).decisions[0] as BrowserScriptedDecision;
     for (const seed of ["a", "b", "c", "d", "e"]) {
       expect(chooseAction(scripted, seed)).toEqual({ type: "set", value: 1, variable: "x" });
     }
   });
 
   it("draws weighted choices once per seed and decision, close to their weights", () => {
-    const template = parse([decision({ choices: [set("x", 0, 1), set("x", 1, 3)] })]).decisions[0];
+    const template = parse([decision({ choices: [set("x", 0, 1), set("x", 1, 3)] })]).decisions[0] as BrowserScriptedDecision;
     let ones = 0;
     for (let index = 0; index < 2000; index += 1) {
-      const weighted: BrowserAgentDecision = { ...template, id: `d${index}` };
+      const weighted: BrowserScriptedDecision = { ...template, id: `d${index}` };
       const action = chooseAction(weighted, "seed");
       expect(chooseAction(weighted, "seed")).toEqual(action);
       if (action.type === "set" && action.value === 1) ones += 1;
