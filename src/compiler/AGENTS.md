@@ -50,7 +50,7 @@ src/compiler/
 ├── teamRoster.ts               # Context-scoped team roster generation and diagnostics
 ├── runProject.ts               # `spawnfile run` docker-run planning and execution
 ├── runProjectDocker.ts         # Docker run process runner and detached container metadata capture
-├── runProjectDockerTypes.ts    # Docker run invocation/result shapes shared with the reservation guard
+├── runProjectDockerTypes.ts    # Docker run invocation, options and result shapes shared with the reservation guard and training hosts
 ├── organizationReadyEvidenceTypes.ts # Readiness evidence version and shape, importable without the evidence builder
 ├── runProjectLifecycle.ts      # Generated run-env cleanup while preserving detached auth bind sources
 ├── initProject.ts              # `spawnfile init` orchestration around runtime-owned scaffolds

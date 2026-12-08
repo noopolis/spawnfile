@@ -1,4 +1,3 @@
-import type { loginSubscriptionRealm } from "../runtime/trainingSelection.js";
 import type {
   importClaudeCodeAuth,
   importCodexAuth,
@@ -51,6 +50,7 @@ import type {
   listHomeDeploymentRecords
 } from "../deployment/index.js";
 import type { listRuntimeAdapters } from "../runtime/index.js";
+import type { loginTrainingRealm } from "./trainingBooted.js";
 import type { runTraining } from "./trainingExecution.js";
 import type { runTrainingRegrade } from "./trainingRegrade.js";
 import type { CliRenderEnvironment, CliStreams } from "./cliTypes.js";
@@ -71,7 +71,7 @@ export interface CliHandlers {
   addProjectSurface: typeof addProjectSurface; addSubagentProject: typeof addSubagentProject;
   addTeamProject: typeof addTeamProject; clearProjectModelFallbacks: typeof clearProjectModelFallbacks;
   importClaudeCodeAuth: typeof importClaudeCodeAuth; importCodexAuth: typeof importCodexAuth;
-  importGrokAuth: typeof importGrokAuth; loginSubscriptionRealm: typeof loginSubscriptionRealm;
+  importGrokAuth: typeof importGrokAuth; loginSubscriptionRealm: typeof loginTrainingRealm;
   importEnvFile: typeof importEnvFile; initProject: typeof initProject;
   listInitTemplates: typeof listInitTemplates;
   initializeTargetSecretSourceLifecycle: typeof initializeTargetSecretSourceLifecycle;

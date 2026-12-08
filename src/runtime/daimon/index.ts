@@ -9,3 +9,5 @@ export { DAIMON_GATEWAY_PORT, daimonGatewayBootstrapMountPath, daimonGatewayedEn
 export { assertSafeDaimonSourceFile } from './runAuth.js';
 export { DAIMON_ORGANIZATION_UID } from './runtimeIdentity.js';
 export { DAIMON_PROFILE_UNLOCK_FILE } from './subscriptionRealms.js';
+export { parseUsageLedger, USAGE_TURN_RECORD_VERSION } from './usageLedger.js';
+export { parseUsageRequestLedger, type UsageRequestRecord } from './usageRequestLedger.js';

@@ -1,9 +1,9 @@
 import path from "node:path";
 
-import { requireAuthProfile, resolveSpawnfileHome } from "../../../../auth/index.js";
+import { requireAuthProfile, resolveSpawnfileHome } from "../../../../auth/training/index.js";
 import { createTrainingRealmLock, removeStaleRun } from "../../../../compiler/training/trial/index.js";
 import { openTrialCacheStore } from "../../../../compiler/training/trial/cache/index.js";
-import type { RuntimeTrainingJudgeOptions } from "../../../index.js";
+import type { RuntimeTrainingJudgeOptions } from "../../../support/index.js";
 import { bindBootedJudges, bindBootedJudgmentCache } from "../booted/index.js";
 import { createBootedTrialRun, type BootedTrialRun } from "./launcher.js";
 import { openDaimonJudgmentCacheStore } from "./judgmentCache.js";
@@ -37,7 +37,7 @@ export const openTrainingRun = async (options: OpenTrainingRunOptions): Promise<
     const root = options.cacheDir ?? path.join(resolveSpawnfileHome(), "training-cache");
     const scratchRoot = path.join(path.resolve(options.out), options.scratch);
     const run = createBootedTrialRun({
-      authProfile, scratchRoot, report, own: lock.own, judgeConcurrency: options.judgeConcurrency ?? DEFAULT_JUDGE_CONCURRENCY,
+      authProfile, host: options.host, scratchRoot, report, own: lock.own, judgeConcurrency: options.judgeConcurrency ?? DEFAULT_JUDGE_CONCURRENCY,
       ...(options.agentManifestPath ? { agentManifestPath: options.agentManifestPath } : {}),
       ...(options.projectManifestPath ? { projectManifestPath: options.projectManifestPath } : {}),
       ...(mode === "off" ? {} : { cache: { mode, store: openTrialCacheStore(path.join(root, "trials"), path.join(scratchRoot, "trial-cache-claims.jsonl")) } })

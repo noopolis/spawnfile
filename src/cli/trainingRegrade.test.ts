@@ -1,5 +1,6 @@
 import { expect, it, vi } from "vitest";
 
+import { runtimeTrainingHost } from "../runtime/trainingHost.js";
 import type { RuntimeTrainingRegistration } from "../runtime/trainingSelection.js";
 import type { RegradeTrainingOptions } from "../runtime/trainingRegrade.js";
 import { runTrainingRegrade } from "./trainingRegrade.js";
@@ -32,7 +33,7 @@ it("opens only the runtime that owns a declared judge provider, leaving neutral 
   expect(openJudges).not.toHaveBeenCalled();
   fixture.providers.push("fixture-judge");
   await expect(runTrainingRegrade(opts)).resolves.toBe(17);
-  expect(openJudges).toHaveBeenCalledExactlyOnceWith({ authProfile: "training", out: "results", streams: opts.streams, signal: undefined });
+  expect(openJudges).toHaveBeenCalledExactlyOnceWith({ authProfile: "training", out: "results", streams: opts.streams, signal: undefined, host: runtimeTrainingHost });
   expect(close).toHaveBeenCalledOnce();
 });
 

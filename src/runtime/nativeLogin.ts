@@ -1,8 +1,5 @@
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
-import os from "node:os";
-import path from "node:path";
 
 import { ensureAuthProfile, registerNativeLogin } from "../auth/profileStore.js";
 import type { ResolvedAuthProfile } from "../auth/types.js";
@@ -47,18 +44,6 @@ async function runDocker(args: readonly string[], interactive = false): Promise<
   });
 }
 
-async function buildLoginImage(runtime: string): Promise<string> {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "spawnfile-login-"));
-  try {
-    const { initProject } = await import("../compiler/initProject.js");
-    const { buildProject } = await import("../compiler/buildProject.js");
-    await initProject({ directory, runtime });
-    return (await buildProject(directory, { imageTag: `spawnfile-login-${runtime}` })).imageTag;
-  } finally {
-    await rm(directory, { recursive: true, force: true });
-  }
-}
-
 export function nativeLoginCapability(runtime: string, flows: Readonly<Record<string, NativeLoginFlow>>) {
   return {
     supportsEngine: (engine: string) => Object.hasOwn(flows, engine),
@@ -74,7 +59,7 @@ export function nativeLoginCapability(runtime: string, flows: Readonly<Record<st
       const key = keyFor(runtime, flow.provider, options.instance);
       const suffix = createHash("sha256").update(profile.profileDirectory + "\0" + key).digest("hex").slice(0, 20);
       const volume = `spawnfile-login-${runtime}-${suffix}`;
-      const image = options.image ?? await buildLoginImage(runtime);
+      const image = options.image ?? await options.host.buildRuntimeImage(runtime);
       await runDocker(["volume", "create", "--label", "spawnfile.native-login=1", volume]);
       const mount = `type=volume,source=${volume},target=/login,volume-nocopy`;
       await runDocker(["run", "--rm", "--network", "none", "--user", "root", "--mount", mount, "--entrypoint", "sh", image,

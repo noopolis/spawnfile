@@ -19,6 +19,7 @@ src/distribution/
 ├── imageHost.ts                 # Select runtime hooks before image replacement
 ├── imageRuntimeAuth.ts          # Shared import checks and image credential mounts
 ├── consumeImage.ts              # up <image-ref> orchestration
+├── consumeImageTypes.ts         # `ConsumeImageUpOptions`, shared with the support helpers
 ├── consumeImageSupport.ts       # Name/volume derivation and env resolution
 ├── projectImageView.ts          # DistributionReport to OrganizationView projection
 ├── renderImageInterface.ts      # Static status <image-ref> interface renderer

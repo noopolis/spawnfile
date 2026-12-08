@@ -118,6 +118,27 @@ OpenClaw reads session tool results. PicoClaw correlates tool start and end
 events. A request to use a tool alone never establishes its execution.
 [OpenClaw driver](../src/runtime/openclaw/training.ts) and [PicoClaw driver](../src/runtime/picoclaw/training.ts)
 
+### Spawnfile services in training hooks
+
+Every call to a training hook carries `options.host`, a `RuntimeTrainingHost`.
+That applies to `run`, `openJudges` and `login.run`. A hook that boots its own
+trials calls the host to compile, build and run the trial project. It never
+imports Spawnfile's compiler, because the compiler loads every registered
+adapter and the adapter would end up depending on itself.
+
+| Host service | What it does |
+|---|---|
+| `compileProject`, `buildCompiledProject` | Compile a trial project and build its image |
+| `createDockerRunInvocation`, `runDockerInvocation` | Prepare a `docker run` of that image and run it, removing its support files |
+| `buildRuntimeImage` | Build the image of a fresh one-runtime project, for a native login with no image given |
+| `invokeTrainingCore` | Run Spawnfile's training CLI in process |
+| `runNativeTraining` | Spawnfile's native trial runner, which `nativeTrainingCapability` delegates to |
+
+`nativeTrainingCapability` and `nativeLoginCapability` keep their signatures and
+use the host for you. A hand-written hook receives `host` as one more option
+field and can ignore it. Spawnfile itself is the only caller of these hooks, so
+no earlier call shape needs to keep working.
+
 ## Run the custom harness tests
 
 To try the two-harness case from a fresh Spawnfile checkout with Node 22.19 or newer, run the source CLI regression. It compiles the team on the first invocation in a fresh project and checks Word Count's output.

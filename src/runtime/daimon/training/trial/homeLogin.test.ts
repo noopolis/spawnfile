@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import type { RuntimeTrainingHost } from "../../../support/index.js";
 import type { ResolvedAuthProfile } from "../../../../auth/index.js";
 import { HOME_LOGIN_FILES, HOME_LOGIN_PROGRAM } from "./homeLogin.js";
 
@@ -19,8 +20,12 @@ const state = vi.hoisted(() => ({
   sightings: [] as Array<{ token: string | null; history: boolean }>
 }));
 vi.mock("../../../../compiler/training/trial/project.js", () => ({ writeTrialProject: async () => ({ manifestPath: "/nonexistent/Spawnfile", manifestOverrides: new Map() }) }));
-vi.mock("../../../../compiler/buildProject.js", () => ({ buildCompiledProject: async () => undefined }));
-vi.mock("../../../../compiler/compileProject.js", () => ({
+
+const { prepareTrial } = await import("./boot.js");
+
+/** Spawnfile's compile, build and run services, as this trial's organization sees them. */
+const host = {
+  buildCompiledProject: async () => undefined,
   compileProject: async () => {
     const mount = { id: "daimon-agy-runtime-home-subject", mount_path: HOME, volume_name: `trial-home-${state.compiled++}` };
     // The trial renames it to its own volume; the test follows the mount it handed out.
@@ -30,15 +35,10 @@ vi.mock("../../../../compiler/compileProject.js", () => ({
         agent_paths: { "agent:subject": { home_path: HOME } } }],
       persistent_mounts: [mount]
     } } };
-  }
-}));
-vi.mock("../../../../compiler/runProject.js", () => ({
-  runDockerContainer: async () => undefined,
-  createDockerRunInvocation: async () => ({ args: [], command: "docker", envFilePath: "/nonexistent", supportDirectory: path.join(state.root, "support") })
-}));
-// The organization: AGY probes its login in the home, works (writes history) and refreshes its token.
-vi.mock("../../../../compiler/runProjectLifecycle.js", () => ({
-  executeDockerRunWithSupportCleanup: async () => {
+  },
+  createDockerRunInvocation: async () => ({ args: [], command: "docker", envFilePath: "/nonexistent", supportDirectory: path.join(state.root, "support") }),
+  // The organization: AGY probes its login in the home, works (writes history) and refreshes its token.
+  runDockerInvocation: async () => {
     const home = path.join(state.root, "volumes", homes().at(-1)!);
     const token = await readFile(path.join(home, ".gemini/antigravity-cli/antigravity-oauth-token"), "utf8").catch(() => null);
     const history = await readFile(path.join(home, ".gemini/antigravity-cli/history.jsonl")).then(() => true, () => false);
@@ -46,9 +46,7 @@ vi.mock("../../../../compiler/runProjectLifecycle.js", () => ({
     await writeFile(path.join(home, ".gemini/antigravity-cli/history.jsonl"), "trial conversation\n");
     await writeFile(path.join(home, ".gemini/antigravity-cli/antigravity-oauth-token"), `refreshed-${state.sightings.length}`, { mode: 0o600 });
   }
-}));
-
-const { prepareTrial } = await import("./boot.js");
+} as unknown as RuntimeTrainingHost;
 const homes = (): string[] => state.mounts.map((mount) => mount.volume_name);
 
 /** Docker volumes as local directories; helper containers run the copy program on them for real. */
@@ -82,7 +80,7 @@ beforeEach(async () => {
 afterEach(async () => { await rm(state.root, { recursive: true, force: true }); });
 
 const bootOnce = async (trialId: string): Promise<void> => {
-  const prepared = await prepareTrial({ agentManifestPath: "/nonexistent/Spawnfile", directory: path.join(state.root, trialId), docker, instructions: "i", trialId, evidence: (async () => ({})) as never,
+  const prepared = await prepareTrial({ host, agentManifestPath: "/nonexistent/Spawnfile", directory: path.join(state.root, trialId), docker, instructions: "i", trialId, evidence: (async () => ({})) as never,
     control: async () => ({ status: 200, body: "{}" }) });
   const trial = await prepared.boot(null, { evidenceDirectory: path.join(state.root, "evidence"), realms: profile, readyTimeoutMs: 1_000 });
   await trial.teardown();
@@ -104,7 +102,7 @@ it("enrolls each fresh home from the profile and keeps the token AGY refreshed, 
 });
 
 it("keeps the login files of the throwaway login home on the profile", async () => {
-  const prepared = await prepareTrial({ agentManifestPath: "/nonexistent/Spawnfile", directory: path.join(state.root, "login"), docker, instructions: "i", trialId: "login" });
+  const prepared = await prepareTrial({ host, agentManifestPath: "/nonexistent/Spawnfile", directory: path.join(state.root, "login"), docker, instructions: "i", trialId: "login" });
   await mkdir(path.join(state.root, "volumes", homes()[0]!, ".gemini/antigravity-cli"), { recursive: true });
   await prepared.login(profile);
   expect(await readFile(path.join(state.root, "volumes", "profile-home", TOKEN), "utf8")).toBe("refreshed-1");

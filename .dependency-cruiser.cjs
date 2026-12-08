@@ -1,10 +1,8 @@
 /**
- * Architecture gates for Spawnfile. Run with `npm run check:deps`.
+ * Architecture gate for Spawnfile. Run with `npm run check:deps`.
  *
- * - No circular imports, type-only imports included: the source is a strict
- *   downward graph. Cycles that predate this gate are recorded in
- *   .dependency-cruiser-known-violations.json and ignored with --ignore-known;
- *   any new cycle fails. Shrink that file, never grow it.
+ * No circular imports, type-only and dynamic imports included: the source is
+ * a strict downward graph, and any cycle fails the gate.
  *
  * Tests may reach internals and are left out of the graph.
  */

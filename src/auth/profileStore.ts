@@ -18,7 +18,7 @@ import {
   resolveProfilePath,
   resolveProfilesRoot
 } from "./paths.js";
-import { acquireTrainingGrokWritebackLock } from "./training/index.js";
+import { acquireTrainingGrokWritebackLock } from "./training/writebackLock.js";
 import type { AuthProfile, ImportedAuthKind, ResolvedAuthProfile, SubscriptionRealmBinding } from "./types.js";
 
 const importedAuthEntrySchema = z.object({

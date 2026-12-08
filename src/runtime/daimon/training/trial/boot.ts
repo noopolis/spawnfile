@@ -2,13 +2,11 @@ import { createHash, randomBytes } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { ResolvedAuthProfile } from "../../../../auth/index.js";
-import { buildCompiledProject, compileProject, createDockerRunInvocation, runDockerContainer, executeDockerRunWithSupportCleanup, resolveDeploymentLineage, slugify } from "../../../../compiler/index.js";
-import { trainingMomentSchema } from "../../../../compiler/training/index.js";
-import { captureTrialEvidence, type TrialEvidenceCaptureCall, createTrialDocker, waitFor, type TrialDocker, isolateTrainingVolumes, TRIAL_VOLUME_PREFIX, writeTrialProject, type BootedTrial } from "../../../../compiler/training/trial/index.js";
+import type { ResolvedAuthProfile } from "../../../../auth/training/index.js";
+import { captureTrialEvidence, resolveDeploymentLineage, slugify, trainingMomentSchema, type TrialEvidenceCaptureCall, createTrialDocker, waitFor, type TrialDocker, isolateTrainingVolumes, TRIAL_VOLUME_PREFIX, writeTrialProject, type BootedTrial } from "../../../../compiler/training/trial/index.js";
 import { compiledAgentDigest } from "../../../../compiler/training/trial/cache/index.js";
 import { maskSecrets, SpawnfileError } from "../../../../shared/index.js";
-import { RUNTIME_INSTALL_ROOT } from "../../../index.js";
+import { RUNTIME_INSTALL_ROOT, type RuntimeTrainingHost } from "../../../support/index.js";
 import {
   DAIMON_GATEWAY_KEY_ENV, DAIMON_GATEWAY_URL_ENV, daimonHelperControlCall, daimonProfileRealmVolume,
   getDaimonEngineDescriptor, isDaimonGatewayRealmMountId, type DaimonControlCall, type DaimonControlTarget
@@ -36,6 +34,8 @@ export const isolateTrialVolumes = (container: Parameters<typeof isolateTraining
   isolateTrainingVolumes(container, slug, isDaimonGatewayRealmMountId);
 
 export interface TrialOptions {
+  /** Spawnfile's compile, build and run services. */
+  host: RuntimeTrainingHost;
   agentManifestPath: string;
   /** The subject's project root manifest (default: the agent's own); its team context compiles with the subject. */
   projectManifestPath?: string;
@@ -134,6 +134,15 @@ export interface PreparedTrial {
 export const trialSlug = (trialId: string): string =>
   `${slugify(trialId).slice(0, 32).replace(/-+$/u, "") || "trial"}-${createHash("sha256").update(trialId).digest("hex").slice(0, 8)}`;
 
+/** Prepares one trial; tests substitute their own. */
+export type TrialPreparer = (options: Omit<TrialOptions, "host">) => Promise<PreparedTrial>;
+
+/** `prepareTrial` on Spawnfile's training host, which every production caller passes in. */
+export const hostTrialPreparer = (host: RuntimeTrainingHost | undefined): TrialPreparer => (options) => {
+  if (!host) throw new SpawnfileError("runtime_error", "Booting a training trial needs Spawnfile's training host");
+  return prepareTrial({ ...options, host });
+};
+
 /** Compiles the trial's one-agent organization under its own lineage, as production does; builds it on first boot. */
 export const prepareTrial = async (options: TrialOptions): Promise<PreparedTrial> => {
   const docker = options.docker ?? createTrialDocker();
@@ -142,7 +151,7 @@ export const prepareTrial = async (options: TrialOptions): Promise<PreparedTrial
     const project = await writeTrialProject(options.projectManifestPath ?? options.agentManifestPath, options.agentManifestPath,
       options.instructions, path.join(options.directory, "project"));
     const outputDirectory = path.join(options.directory, "out");
-    const compiled = await compileProject(project.manifestPath, {
+    const compiled = await options.host.compileProject(project.manifestPath, {
       deploymentLineage: resolveDeploymentLineage(slug, TRAINING_TRIAL_LINEAGE_NAMESPACE),
       manifestOverrides: project.manifestOverrides,
       outputDirectory
@@ -153,7 +162,7 @@ export const prepareTrial = async (options: TrialOptions): Promise<PreparedTrial
     await rm(options.directory, { recursive: true, force: true });
     throw error;
   });
-  const buildAs = (tag: string): Promise<void> => timed(options.phase, "image-build", () => buildCompiledProject(manifestPath, compiled, { imageTag: tag }).then(() => undefined));
+  const buildAs = (tag: string): Promise<void> => timed(options.phase, "image-build", () => options.host.buildCompiledProject(manifestPath, compiled, { imageTag: tag }).then(() => undefined));
   const shared = options.images?.image(digest, buildAs);
   const image = shared?.tag ?? `spawnfile-training-trial:${slug}`;
   let built: Promise<void> | undefined;
@@ -206,7 +215,7 @@ export const prepareTrial = async (options: TrialOptions): Promise<PreparedTrial
     login: async (realms, loginOptions = {}) => {
       const homeLogin = homeLoginFor(realms);
       await build();
-      const invocation = await createDockerRunInvocation(compiled, image, {
+      const invocation = await options.host.createDockerRunInvocation(compiled, image, {
         authProfile: realms, command: ["auth", engine, "login", "--config", instance.config_path],
         containerName: `spawnfile-login-${slug}`, interactive: true
       });
@@ -215,7 +224,7 @@ export const prepareTrial = async (options: TrialOptions): Promise<PreparedTrial
         return [invocation.command, ...invocation.args];
       }
       try {
-        await executeDockerRunWithSupportCleanup(invocation, runDockerContainer);
+        await options.host.runDockerInvocation(invocation);
         if (homeLogin) await saveHomeLogin(docker, image, homeLogin);
       } finally { await removeVolumes(lineageVolumes(realms)); }
       return [invocation.command, ...invocation.args];
@@ -230,7 +239,7 @@ export const prepareTrial = async (options: TrialOptions): Promise<PreparedTrial
       // gatewayed realm; only a volume-held login of the selected profile is mounted.
       const gatewayEnv = gateway ? `${DAIMON_GATEWAY_URL_ENV}=${gateway.url}\n${DAIMON_GATEWAY_KEY_ENV}=${gateway.key}\n` : "";
       await writeFile(envFilePath, `${CONTROL_TOKEN_ENV}=${token}\n${gatewayEnv}`, { mode: 0o600 });
-      const invocation = await createDockerRunInvocation(compiled, image, {
+      const invocation = await options.host.createDockerRunInvocation(compiled, image, {
         authProfile: bootOptions.realms ?? null, containerName: container, deploymentName: slug, detach: true, envFilePath,
         ...(gateway ? { network: gateway.network } : {})
       });
@@ -262,7 +271,7 @@ export const prepareTrial = async (options: TrialOptions): Promise<PreparedTrial
       try {
         if (homeLogin) await seedHomeLogin(docker, image, homeLogin);
         if (moment) await timed(options.phase, "moment-fill", () => fillMomentVolumes(docker, image, momentVolumesFor(moment, compiled.report.container ?? {})));
-        await timed(options.phase, "start", () => executeDockerRunWithSupportCleanup(invocation, runDockerContainer));
+        await timed(options.phase, "start", () => options.host.runDockerInvocation(invocation));
         await rm(envFilePath, { force: true });
         await timed(options.phase, "ready", () => waitFor(async () => {
           // A restart means the organization already exited once (`--restart unless-stopped` hides it).

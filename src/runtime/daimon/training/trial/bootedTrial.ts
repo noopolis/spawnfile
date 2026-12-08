@@ -12,7 +12,7 @@ import {
   requestUsage
 } from "./trialReads.js";
 import { wakeToolEvidence } from "./nativeToolEvidence.js";
-import { renderMomentWake, type TrainingMoment } from "../../../../compiler/training/index.js";
+import { renderMomentWake, type TrainingMoment } from "../../../../compiler/training/trial/index.js";
 
 const WAKE_VERSION = "noopolis.daimon.wake.v2";
 const TERMINAL = new Set(["completed", "failed", "stopped"]);

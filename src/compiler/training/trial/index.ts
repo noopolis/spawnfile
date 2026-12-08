@@ -15,3 +15,7 @@ export {
 } from "./realmLock.js";
 export type { BootedTrial, TrialWake } from "./types.js";
 export { momentPreparation } from "./momentPreparation.js";
+// Moment and naming helpers adapter trials use, without the compiler and training barrels that load every adapter.
+export { renderMomentWake, TRAINING_MOMENT_PROFILE, trainingMomentSchema, type TrainingMoment } from "../moments.js";
+export { resolveDeploymentLineage } from "../../deploymentLineage.js";
+export { slugify } from "../../helpers.js";

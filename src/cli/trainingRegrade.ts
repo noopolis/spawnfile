@@ -1,4 +1,5 @@
 import { regradeTraining } from "../runtime/trainingRegrade.js";
+import { runtimeTrainingHost } from "../runtime/trainingHost.js";
 import { SpawnfileError } from "../shared/index.js";
 import type { CliStreams } from "./cliTypes.js";
 import type { TrainingRunControls } from "../runtime/trainingTypes.js";
@@ -34,7 +35,7 @@ export const runTrainingRegrade = async (options: RunTrainingRegradeOptions): Pr
       if (!runtimes.size) return undefined;
       if (!authProfile) throw new SpawnfileError("validation_error", "Selected subscription judge requires --auth-profile");
       return runtimes.values().next().value?.openJudges?.({ ...options.controls, authProfile, out: options.out,
-        streams: options.streams, signal: options.signal });
+        streams: options.streams, signal: options.signal, host: runtimeTrainingHost });
     }
   });
 };

@@ -1,15 +1,15 @@
 import { appendFile, mkdir, mkdtemp } from "node:fs/promises";
 import path from "node:path";
 
-import type { ResolvedAuthProfile } from "../../../../auth/index.js";
+import type { ResolvedAuthProfile } from "../../../../auth/training/index.js";
 import { createJudgePool, createRealmTurns, type RealmTurns, createTrialDocker, type TrialDocker } from "../../../../compiler/training/trial/index.js";
 import { cachedTrial, trialBaseKey, type TrialCacheMode, type TrialCacheStore } from "../../../../compiler/training/trial/cache/index.js";
 import { SpawnfileError } from "../../../../shared/index.js";
-import { ensureNoopolisRunId } from "../../../index.js";
+import { ensureNoopolisRunId, type RuntimeTrainingHost } from "../../../support/index.js";
 import { daimonGatewayedEngines, getDaimonEngineDescriptor } from "../../index.js";
 
 import {
-  createTrialImages, prepareTrial, timed, type BootedTrial, type PreparedTrial, type TrialPhaseSink, type TrialWake
+  createTrialImages, hostTrialPreparer, timed, type BootedTrial, type PreparedTrial, type TrialPhaseSink, type TrialPreparer, type TrialWake
 } from "./boot.js";
 import { startTrainingGateway, trainingGatewayLogins, type TrainingGateway } from "./gateway.js";
 import { HOME_LOGIN_FILES } from "./homeLogin.js";
@@ -25,8 +25,10 @@ export interface BootedTrialLauncherOptions {
   scratchRoot: string;
   docker?: TrialDocker;
   turns?: RealmTurns;
+  /** Spawnfile's compile, build and run services; required unless `prepare` is given. */
+  host?: RuntimeTrainingHost;
   /** Compiles and builds one organization (tests only). */
-  prepare?: typeof prepareTrial;
+  prepare?: TrialPreparer;
   /** Bound on a judge's wait for a volume-held login another container holds (default 30 minutes). */
   judgeRealmWaitMs?: number;
   /** Reuse of identical earlier trials (`cache/`); absent: every trial boots. */
@@ -62,7 +64,7 @@ export interface BootedTrialRun {
 export const createBootedTrialRun = (options: BootedTrialLauncherOptions): BootedTrialRun => {
   const docker = options.docker ?? createTrialDocker();
   const turns = options.turns ?? createRealmTurns();
-  const prepare = options.prepare ?? prepareTrial;
+  const prepare = options.prepare ?? hostTrialPreparer(options.host);
   const runId = ensureNoopolisRunId();
   const logins = trainingGatewayLogins(options.authProfile);
   let gateway: Promise<{ gateway: TrainingGateway; image: string }> | undefined;

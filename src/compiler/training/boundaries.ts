@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
 import { SpawnfileError } from "../../shared/index.js";
-import type { TrainingPlan } from "./plan/index.js";
+import type { TrainingPlan } from "./plan/contract.js";
 
 /** The training CLI's component key for a whole-file editable resource (`training/cli/native.ts`). */
 export const editableComponentKey = (path: string): string =>

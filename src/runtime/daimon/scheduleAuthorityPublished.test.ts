@@ -5,8 +5,9 @@ import { DAIMON_CONTRACT_MANIFEST_SHA256, DAIMON_PRE_DREAM_MANIFEST_SHA256 } fro
 const digest = (character: string): string => `sha256:${character.repeat(64)}`;
 const selection = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 
-vi.mock("../install.js", () => ({
-  resolveRuntimeInstallSelection: async () => selection.current
+vi.mock("../runtimeCatalog.js", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../runtimeCatalog.js")>(),
+  readRuntimeInstall: async () => selection.current
 }));
 
 const { hasDaimonScheduleAuthority, hasDaimonDreamScheduleAuthority, assertDaimonScheduleAuthority } = await import("./scheduleAuthority.js");

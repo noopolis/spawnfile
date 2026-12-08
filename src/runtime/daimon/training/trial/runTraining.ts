@@ -1,7 +1,6 @@
-import { TRAINING_MOMENT_PROFILE } from "../../../../compiler/training/index.js";
-import { momentPreparation } from "../../../../compiler/training/trial/index.js";
+import { momentPreparation, TRAINING_MOMENT_PROFILE } from "../../../../compiler/training/trial/index.js";
 import { SpawnfileError } from "../../../../shared/index.js";
-import { invokeTrainingCore, type RuntimeTrainingRunOptions } from "../../../index.js";
+import type { RuntimeTrainingRunOptions } from "../../../support/index.js";
 import { createDaimonBootedAdapter } from "../booted/index.js";
 import { openTrainingRun } from "./run.js";
 
@@ -27,12 +26,12 @@ export const runDaimonTraining = async (options: RuntimeTrainingRunOptions): Pro
     : [];
   const { run, close } = await openTrainingRun({ ...options.controls, authProfile: options.authProfile, out, scratch: "booted-trials",
     agentManifestPath: options.context.agent.source, projectManifestPath: options.context.project.manifest,
-    streams: options.streams, ...(options.signal ? { signal: options.signal } : {}) });
+    streams: options.streams, host: options.host, ...(options.signal ? { signal: options.signal } : {}) });
   try {
     // The subject's own model labels its trials; an engine that pins no model is labelled by the engine.
     const agent = options.context.agent;
     const model = flag(options.args, "model") === undefined ? ["--model", agent.model?.name ?? agent.engine ?? agent.runtime] : [];
-    return await invokeTrainingCore(["train", ...options.args, ...(requestedRuntime ? [] : ["--runtime", runtime]), ...model, ...instructions], {
+    return await options.host.invokeTrainingCore(["train", ...options.args, ...(requestedRuntime ? [] : ["--runtime", runtime]), ...model, ...instructions], {
       cwd: process.cwd(), signal: options.signal, stdout: options.streams.stdout, stderr: options.streams.stderr
     }, { adapter: (_runtime, adapter) => createDaimonBootedAdapter({ launcher: run, timeoutMs: adapter.timeoutMs }),
       preparations: { [TRAINING_MOMENT_PROFILE]: momentPreparation }, unlockedSetupPaths: ["moment"],
