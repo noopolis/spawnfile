@@ -11,7 +11,7 @@ import {
   writeUtf8File
 } from "../filesystem/index.js";
 import { createTeamScaffoldManifest, renderSpawnfile } from "../manifest/index.js";
-import { defaultScaffoldRuntimeName, getRuntimeAdapter } from "../runtime/index.js";
+import { defaultScaffoldRuntimeName, getRuntimeAdapter } from "../runtime/registry.js";
 import { DEFAULT_OUTPUT_DIRECTORY, SpawnfileError } from "../shared/index.js";
 
 export interface InitProjectOptions {

@@ -3,16 +3,21 @@ import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { createLoginVolumeReservation } from "../runtime/nativeLogin.js";
 
-import { parseEnvFile } from "../auth/index.js";
-import type { ImportedAuthKind, ResolvedAuthProfile } from "../auth/index.js";
+import { parseEnvFile } from "../auth/importers.js";
+import type { ImportedAuthKind, ResolvedAuthProfile } from "../auth/types.js";
 import {
   fileExists,
   readUtf8File
 } from "../filesystem/index.js";
 import type { ContainerReport } from "../report/index.js";
 import { SpawnfileError } from "../shared/index.js";
-import { getRuntimeAdapter } from "../runtime/index.js";
-import { prepareRuntimeHomeImports, requestsRuntimeHomeImport, resolveRuntimeHomeImports, type RuntimeHomeImport } from "../runtime/runtimeHomeImports.js";
+import { getRuntimeAdapter } from "../runtime/registry.js";
+import {
+  prepareRuntimeHomeImports,
+  requestsRuntimeHomeImport,
+  resolveRuntimeHomeImports,
+  type RuntimeHomeImport
+} from "../runtime/runtimeHomeImports.js";
 import { adapterManagedAuthMethods, selectRuntimeGeneratedSecrets } from "../runtime/hostSelection.js";
 import type { RuntimeAuthPreparationResult, RuntimeHomeAuthMethod } from "../runtime/types.js";
 import {

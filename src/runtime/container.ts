@@ -4,27 +4,11 @@ import { NOOPOLIS_RUN_ID_ENV, resolveNoopolisRunId } from "./common.js";
 import type { RuntimeContainerPackageOverrides } from "./containerPackageOverrides.js";
 import { resolveRuntimeInstallSelection } from "./install.js";
 import { getRuntimeAdapter } from "./registry.js";
+import { RUNTIME_INSTALL_ROOT, type RuntimeInstallRecipe } from "./containerTypes.js";
 
-export const RUNTIME_INSTALL_ROOT = "/opt/spawnfile/runtime-installs";
+export type { RuntimeInstallRecipe } from "./containerTypes.js";
+export { RUNTIME_INSTALL_ROOT } from "./containerTypes.js";
 
-export interface RuntimeInstallRecipe {
-  /** Preferred image when composing a compatible container. */
-  baseImage?: string;
-  /** An installation that depends on the image's system libraries must use this base. */
-  requiredBaseImage?: string;
-  commands: string[];
-  copyCommands: string[];
-  /**
-   * Container environment variables this recipe's container must be
-   * started with. Always includes NOOPOLIS_RUN_ID (see
-   * src/runtime/common.ts) when a run id is available, so every authority
-   * container stamps causal events with the same run_id — never a value
-   * read from model output.
-   */
-  env: Record<string, string>;
-  runtimeName: string;
-  runtimeRoot: string;
-}
 
 /**
  * Builds the shared container env assembly injected into every generated

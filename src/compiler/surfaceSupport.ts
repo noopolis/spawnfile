@@ -1,4 +1,5 @@
-import { getRuntimeAdapter, requireMoltnetWiring } from "../runtime/index.js";
+import { getRuntimeAdapter } from "../runtime/registry.js";
+import { requireMoltnetWiring } from "../runtime/wiringSelection.js";
 
 import type { ResolvedAgentSurfaces } from "./types.js";
 

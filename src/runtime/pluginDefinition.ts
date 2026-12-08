@@ -3,7 +3,7 @@ import { modelAuthMethodSchema } from "../manifest/executionSchemas.js";
 import { RUNTIME_ADAPTER_NAME_PATTERN } from "../manifest/adapterSchemas.js";
 import { parseImageReference } from "../distribution/imageRef.js";
 import { SpawnfileError } from "../shared/index.js";
-import type { RuntimeRegistryInstall } from "./registry.js";
+import type { RuntimeRegistryInstall } from "./registryTypes.js";
 import type { RuntimeAdapter } from "./types.js";
 
 export const RUNTIME_ADAPTER_API_VERSION = 1;

@@ -8,53 +8,9 @@ import {
   loadRuntimeRegistry,
   type RuntimeCapabilityReceipts
 } from "./registry.js";
+import type { RuntimeInstallSelection } from "./containerTypes.js";
 
-export type RuntimeInstallSelection =
-  | {
-      ecosystem: "go" | "node";
-      capabilityReceipt?: string;
-      capabilityReceipts?: RuntimeCapabilityReceipts;
-      contractManifestSha256?: string;
-      digest?: string;
-      image: string;
-      installHint: string;
-      kind: "container_image";
-      runtimeName: string;
-      runtimeRef: string;
-      selectionSource: "runtime_registry_install";
-      tag: string;
-    }
-  | {
-      binaryName: string;
-      ecosystem: "go";
-      installHint: string;
-      kind: "github_release_archive";
-      repository: string;
-      runtimeName: string;
-      runtimeRef: string;
-      selectionSource: "runtime_registry_install";
-      tag: string;
-      versionedAssets: Record<string, string>;
-    }
-  | {
-      ecosystem: "node";
-      installHint: string;
-      kind: "npm";
-      packageName: string;
-      runtimeName: string;
-      runtimeRef: string;
-      selectionSource: "runtime_registry_install";
-      version: string;
-    }
-  | {
-      ecosystem: "go" | "node";
-      installHint: string;
-      kind: "source_repo";
-      remote: string;
-      runtimeName: string;
-      runtimeRef: string;
-      selectionSource: "runtime_registry_ref";
-    };
+export type { RuntimeInstallSelection } from "./containerTypes.js";
 
 const GITHUB_SSH_REMOTE_PATTERN = /^git@github\.com:(.+)$/;
 

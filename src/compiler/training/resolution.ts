@@ -3,30 +3,9 @@ import path from "node:path";
 import type { TrainingDeclaration, TrainingTarget } from "../../manifest/index.js";
 import { SpawnfileError } from "../../shared/index.js";
 import type { CompilePlanNode } from "../types.js";
+import type { ResolvedTraining } from "../resolvedTypes.js";
 
-export interface ResolvedTrainingGrader {
-  sourcePath: string;
-  /** A source key during traversal; a stable node ID in the finished compile plan. */
-  declaredBy: string;
-}
-
-export interface ResolvedTraining {
-  deadlines?: TrainingDeclaration["deadlines"];
-  preparation?: { hook: string; history?: string };
-  record?: TrainingDeclaration["record"];
-  optimizer?: TrainingDeclaration["optimizer"];
-  judges?: NonNullable<TrainingDeclaration["judges"]>;
-  /** Guide documents as absolute paths. */
-  critic?: NonNullable<TrainingDeclaration["critic"]>;
-  budget?: NonNullable<TrainingDeclaration["budget"]>;
-  selection?: NonNullable<TrainingDeclaration["selection"]>;
-  scoring?: NonNullable<TrainingDeclaration["scoring"]>;
-  /** Calibration set files as absolute paths. */
-  calibration?: string[];
-  graders: Record<string, ResolvedTrainingGrader>;
-  /** Only this node's targets, with absolute file and dataset paths. */
-  targets: TrainingTarget[];
-}
+export type { ResolvedTrainingGrader, ResolvedTraining } from "../resolvedTypes.js";
 
 /** Resolve declaration-relative paths before any inheritance or shadowing. */
 export const resolveTrainingDeclaration = (

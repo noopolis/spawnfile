@@ -1,7 +1,6 @@
 import path from "node:path";
 import { z } from "zod";
 
-import type { History } from "../../compiler/training/rewind/history.js";
 import { safeSegment } from "../../compiler/training/rewind/historyIdentity.js";
 import { trainingInstantSchema } from "../../manifest/index.js";
 import { DAIMON_WAKE_MOMENTS } from "./wakeMoments.js";
@@ -37,7 +36,13 @@ export type SnapshotManifest = z.infer<typeof snapshotManifestSchema>;
 export const snapshotHistoryPath = (agentSlug: string, id: string, snapshot: string): string =>
   `recording/${safeSegment(agentSlug)}/${DAIMON_WAKE_MOMENTS.snapshotsDirectory}/${safeSegment(id === "." || id === ".." ? id.replaceAll(".", "%2E") : id)}/${safeSegment(snapshot)}`;
 
-export const readSnapshotManifest = async (history: History, relative: string, id: string, snapshot: string): Promise<SnapshotManifest | null> => {
+/** The two reads a snapshot manifest needs from a rewind history. */
+export interface SnapshotHistoryReader {
+  bytes(relative: string): Promise<Buffer | null>;
+  text(relative: string): Promise<string | null>;
+}
+
+export const readSnapshotManifest = async (history: SnapshotHistoryReader, relative: string, id: string, snapshot: string): Promise<SnapshotManifest | null> => {
   // Daimon publishes this marker only after the tree and manifest are durable.
   if (await history.bytes(`${relative}${DAIMON_WAKE_MOMENTS.completionSuffix}`) === null) return null;
   const bytes = await history.text(`${relative}.manifest.json`);

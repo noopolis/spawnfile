@@ -1,8 +1,8 @@
 import path from "node:path";
 import { readdir } from "node:fs/promises";
 
-import { resolveSpawnfileHome } from "../auth/index.js";
-import type { DistributionReport } from "../distribution/index.js";
+import { resolveSpawnfileHome } from "../auth/paths.js";
+import type { DistributionReport } from "../distribution/types.js";
 import { ensureDirectory, readUtf8File, writeDurableFile } from "../filesystem/index.js";
 import { SpawnfileError } from "../shared/index.js";
 

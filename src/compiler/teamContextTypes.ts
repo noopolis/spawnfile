@@ -1,7 +1,7 @@
 /* v8 ignore file -- type-only module */
 import type { CapabilityReport, DiagnosticReport } from "../report/index.js";
-import type { ActiveEnvironmentsIndex } from "./teamContextActiveEnvironments.js";
-import type { EmittedFile } from "../runtime/index.js";
+import type { CompileReportActiveEnvironments as ActiveEnvironmentsIndex } from "../report/types.js";
+import type { EmittedFile } from "../runtime/types.js";
 
 import type {
   ResolvedMemberRef,

@@ -1,11 +1,7 @@
 import { execFile as execFileCallback } from "node:child_process";
 import { promisify } from "node:util";
 
-import type {
-  RuntimeProbeExecResult,
-  RuntimeProbeGateway,
-  RuntimeProbeHttpResult
-} from "../runtime/index.js";
+import type { RuntimeProbeExecResult, RuntimeProbeGateway, RuntimeProbeHttpResult } from "../runtime/types.js";
 
 import type { DeploymentRecord } from "./record.js";
 import type { DockerUnitInspection } from "./dockerInspect.js";

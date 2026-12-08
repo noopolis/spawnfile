@@ -13,12 +13,12 @@ import {
   type ExternalParticipantService
 } from "../manifest/index.js";
 import { ModelAuthMethod, StringMap } from "../shared/index.js";
-import type { ResolvedWorkspaceResource } from "./workspaceResources.js";
-import type { ResolvedTraining } from "./training/resolution.js";
 import type {
+  ResolvedWorkspaceResource,
+  ResolvedTraining,
   ResolvedExternalParticipant,
   ResolvedOrganizationIdentity
-} from "./organizationIdentity.js";
+} from "./resolvedTypes.js";
 
 export interface ResolvedDocument {
   content: string;

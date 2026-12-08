@@ -4,19 +4,9 @@ import type { TeamWorkspaceResource, WorkspaceBundleBuild } from "../manifest/in
 import { SpawnfileError } from "../shared/index.js";
 
 import { createShortHash, slugify } from "./helpers.js";
+import type { WorkspaceResourceSharing, WorkspaceResourceScope, ResolvedWorkspaceResource } from "./resolvedTypes.js";
 
-export type WorkspaceResourceSharing = "per_agent" | "team";
-
-export interface WorkspaceResourceScope {
-  kind: "agent" | "team";
-  key: string;
-  name: string;
-}
-
-export type ResolvedWorkspaceResource = TeamWorkspaceResource & {
-  scope: WorkspaceResourceScope;
-  sharing: WorkspaceResourceSharing;
-};
+export type { WorkspaceResourceSharing, WorkspaceResourceScope, ResolvedWorkspaceResource } from "./resolvedTypes.js";
 
 export interface WorkspaceResourcePlan {
   archivePath?: string;

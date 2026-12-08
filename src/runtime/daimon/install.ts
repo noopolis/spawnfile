@@ -1,10 +1,10 @@
 import { SpawnfileError } from "../../shared/index.js";
 
-import type { RuntimeInstallRecipe } from "../container.js";
+import type { RuntimeInstallRecipe } from "../containerTypes.js";
 import type { NativeInstallRecipeInput, NativeInstallHintProfile } from "../containerRecipe.js";
 import { createRuntimeImageCopyCommand } from "../containerRecipe.js";
-import type { RuntimeInstallSelection } from "../install.js";
-import type { RuntimeCapabilityReceipts } from "../registry.js";
+import type { RuntimeInstallSelection } from "../containerTypes.js";
+import type { RuntimeCapabilityReceipts } from "../registryTypes.js";
 import { DAIMON_WAKE_FUSE_DIRECTORY, DAIMON_WAKE_FUSE_DIRECTORY_ENV } from "./config.js";
 import { isSupportedDaimonManifestDigest, type DaimonManifestDigest } from "./contractManifest.js";
 import { createDaimonInstallCommands } from "./daimonInstall.js";

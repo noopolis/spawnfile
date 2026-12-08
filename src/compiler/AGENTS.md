@@ -9,6 +9,7 @@ src/compiler/
 ├── training/                 # Canonical source context and authoring plans; resolution.ts owns direct-member training inheritance
 ├── index.ts                    # Barrel for compiler-facing exports
 ├── types.ts                    # Internal compiler plan and resolved-node types
+├── resolvedTypes.ts            # Resolved organization, training and workspace-resource shapes, kept below types.ts
 ├── helpers.ts                  # Deterministic helper utilities
 ├── compilePlanHelpers.ts       # Fingerprints and shared validation used by graph resolution
 ├── agentSurfaces.ts            # Portable agent-surface resolution helpers
@@ -24,6 +25,7 @@ src/compiler/
 ├── buildCompilePlanTraversal.ts # Graph traversal + recursion by manifest kind
 ├── buildCompilePlanTraversalHelpers.ts # Shared traversal helper primitives
 ├── compileProject.ts           # Adapter execution and output/report emission
+├── compileProjectTypes.ts      # CompileProjectResult, shared with release and runtimes without loading the compiler
 ├── cleanCompileOutput.ts       # Clean generated output while retaining deployment records/history
 ├── compileProjectReports.ts    # Node report augmentation derived from compile support
 ├── recordingReport.ts          # Effective recording keep and accessible memory mount projection
@@ -37,6 +39,7 @@ src/compiler/
 ├── containerTargetResources.ts # Per-runtime workspace resource placement for container targets
 ├── containerConfigEnvRender.ts # Generic JSON config-env command and entrypoint materialization rendering
 ├── containerEntrypointRender.ts # Generated container entrypoint orchestration
+├── containerEntrypointTypes.ts # EntrypointOptions shared by the entrypoint renderer and runtime host contracts
 ├── containerRuntimeReadinessRender.ts # Per-runtime /healthz readiness wait rendered into the entrypoint
 ├── containerBackedMountRender.ts # Fail-closed `require_backed_mount` guard for durable mount paths
 ├── containerPersistentMounts.ts # Durable-mount merge across sources + volume-name uniqueness
@@ -48,6 +51,7 @@ src/compiler/
 ├── runProject.ts               # `spawnfile run` docker-run planning and execution
 ├── runProjectDocker.ts         # Docker run process runner and detached container metadata capture
 ├── runProjectDockerTypes.ts    # Docker run invocation/result shapes shared with the reservation guard
+├── organizationReadyEvidenceTypes.ts # Readiness evidence version and shape, importable without the evidence builder
 ├── runProjectLifecycle.ts      # Generated run-env cleanup while preserving detached auth bind sources
 ├── initProject.ts              # `spawnfile init` orchestration around runtime-owned scaffolds
 ├── addProjectNode.ts           # `spawnfile add ...` graph-editing helpers

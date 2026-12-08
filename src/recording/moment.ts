@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { trainingInstantSchema } from "../manifest/index.js";
-import { MOMENT_RECORD_VERSION } from "./types.js";
+
+export const MOMENT_RECORD_VERSION = "spawnfile.moment-record.v1";
 
 const text = z.string().min(1);
 const count = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);

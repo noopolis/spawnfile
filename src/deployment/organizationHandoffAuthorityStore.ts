@@ -3,7 +3,7 @@ import { constants } from "node:fs";
 import { lstat, mkdir, open, type FileHandle } from "node:fs/promises";
 import path from "node:path";
 
-import { resolveSpawnfileHome } from "../auth/index.js";
+import { resolveSpawnfileHome } from "../auth/paths.js";
 import { parseOpaqueTargetHandle } from "../target/index.js";
 import {
   ORGANIZATION_HANDOFF_AUTHORITY_ERROR, createOrganizationHandoffCapabilityPending,
@@ -15,7 +15,11 @@ import {
   type OrganizationHandoffDockerObservation
 } from "./organizationHandoffAuthorityTypes.js";
 import { parseOrganizationHandoff, type OrganizationHandoff } from "./organizationHandoffTypes.js";
-import { initializeOrganizationHandoffAuthorityFsClient, type OrganizationHandoffAuthorityFsClient, type OrganizationHandoffAuthorityFsClientOptions } from "./organizationHandoffAuthorityFsClient.js";
+import {
+  initializeOrganizationHandoffAuthorityFsClient,
+  type OrganizationHandoffAuthorityFsClient,
+  type OrganizationHandoffAuthorityFsClientOptions
+} from "./organizationHandoffAuthorityFsClient.js";
 
 const owner = typeof process.getuid === "function" ? process.getuid() : undefined;
 /**

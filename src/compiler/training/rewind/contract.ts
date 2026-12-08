@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { recordedSha256Schema } from "../../../recording/index.js";
+import { recordedSha256Schema } from "../../../recording/moment.js";
 import { trainingInstantSchema } from "../../../manifest/index.js";
 
 const text = z.string().min(1);

@@ -1,10 +1,3 @@
-import os from "node:os";
-import path from "node:path";
-import { mkdtemp } from "node:fs/promises";
-
-import { requireAuthProfile, type ResolvedAuthProfile } from "../auth/index.js";
-import { ensureDirectory, fileExists, removeDirectory, writeUtf8File } from "../filesystem/index.js";
-import type { ContainerReport } from "../report/index.js";
 import {
   appendDockerLabelArgs,
   createDockerDeploymentLabels,
@@ -20,8 +13,17 @@ import {
   verifyDockerDeploymentTarget,
   writeDockerDeploymentRecordForRun
 } from "../deployment/index.js";
+import os from "node:os";
+import path from "node:path";
+import { mkdtemp } from "node:fs/promises";
+
+import { requireAuthProfile } from "../auth/profileStore.js";
+import { type ResolvedAuthProfile } from "../auth/types.js";
+import { ensureDirectory, fileExists, removeDirectory, writeUtf8File } from "../filesystem/index.js";
+import type { ContainerReport } from "../report/index.js";
 import { DEFAULT_OUTPUT_DIRECTORY, SpawnfileError } from "../shared/index.js";
-import { ensureNoopolisRunId, isBundledRuntimeAdapter, listRuntimeAdapters, resolveNoopolisRunId } from "../runtime/index.js";
+import { ensureNoopolisRunId, resolveNoopolisRunId } from "../runtime/common.js";
+import { isBundledRuntimeAdapter, listRuntimeAdapters } from "../runtime/registry.js";
 import { runtimeHost, selectedRuntimeHosts } from "../runtime/hostSelection.js";
 
 import { compileProject, type CompileProjectOptions, type CompileProjectResult } from "./compileProject.js";

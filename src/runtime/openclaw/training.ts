@@ -1,6 +1,6 @@
 import { posix } from "node:path";
 import type { Observation } from "../trainingTypes.js";
-import { RUNTIME_INSTALL_ROOT } from "../container.js";
+import { RUNTIME_INSTALL_ROOT } from "../containerTypes.js";
 import type {
   NativeTrainingDriver,
   NativeTrainingInstance,

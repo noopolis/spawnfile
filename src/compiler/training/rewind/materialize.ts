@@ -2,7 +2,7 @@ import { lstat, mkdir, mkdtemp, readdir, realpath, rename, rm, utimes, writeFile
 import path from "node:path";
 import type { LoadedTrainingProject, TrainingPlan } from "../plan/index.js";
 import { materializedMomentSchema, type MaterializedInput, type MaterializedMoment } from "./contract.js";
-import { type MomentRecord } from "../../../recording/index.js";
+import { type MomentRecord } from "../../../recording/moment.js";
 import { materializeFeed } from "./feed.js";
 import { materializeGit } from "./git.js";
 import { historyKey, inside, openHistory, type History } from "./history.js";

@@ -4,7 +4,7 @@ import { readFile, rename, writeFile } from "node:fs/promises";
 import { PublishedFileSyncError, syncFile, writeDurableFile } from "../filesystem/index.js";
 import { SpawnfileError } from "../shared/index.js";
 import { acquirePidLock } from "./pidLock.js";
-import { parseDeploymentRecord, type DeploymentRecord } from "./record.js";
+import { parseDeploymentRecord, type DeploymentRecord } from "./recordSchema.js";
 import { createDeployResources, ensureDeployResources, type DeployResourceReport } from "./resourceLog.js";
 
 /** Publication succeeded: callers must not roll back its named container. */

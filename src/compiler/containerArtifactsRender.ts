@@ -1,26 +1,23 @@
-import { runtimeHost, selectRuntimeEntrypoint } from "../runtime/hostSelection.js";
-import path from "node:path";
-
-import { assertOutputRelativePath } from "../filesystem/index.js";
-
-import {
-  DISTRIBUTION_REPORT_IMAGE_PATH,
-  WORLD_BINDINGS_IMAGE_PATH
-} from "../distribution/index.js";
 import { createRuntimeInstallRecipe } from "../runtime/index.js";
 import type {
   EmittedFile,
   RuntimeContainerPackageOverrides
 } from "../runtime/index.js";
+import { runtimeHost, selectRuntimeEntrypoint } from "../runtime/hostSelection.js";
+import path from "node:path";
+
+import { assertOutputRelativePath } from "../filesystem/index.js";
+
+import { DISTRIBUTION_REPORT_IMAGE_PATH, WORLD_BINDINGS_IMAGE_PATH } from "../distribution/types.js";
 import { SpawnfileError } from "../shared/index.js";
 
 import type {
   ContainerEnvVariable,
   RuntimeTargetPlan
 } from "./containerArtifactsTypes.js";
-import type { EntrypointOptions } from "./containerEntrypointRender.js";
+import type { EntrypointOptions } from "./containerEntrypointTypes.js";
 export { renderEntrypoint } from "./containerEntrypointRender.js";
-export type { EntrypointOptions } from "./containerEntrypointRender.js";
+export type { EntrypointOptions } from "./containerEntrypointTypes.js";
 import { selectContainerBaseImage } from "./containerBaseImage.js";
 import { createStateOwnershipCommand } from "./containerStateOwnershipRender.js";
 import type { BackedMountRequirement } from "./containerBackedMountRender.js";

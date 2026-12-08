@@ -2,10 +2,8 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 
-import {
-  DISTRIBUTION_REPORT_OUTPUT_FILE,
-  verifyDistributionReport
-} from "../distribution/index.js";
+import { DISTRIBUTION_REPORT_OUTPUT_FILE } from "../distribution/types.js";
+import { verifyDistributionReport } from "../distribution/verifyDistributionReport.js";
 import { SpawnfileError } from "../shared/index.js";
 
 import {

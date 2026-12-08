@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import type { TrainingMomentResource } from "../../manifest/index.js";
 import { SpawnfileError } from "../../shared/index.js";
-import { fetchFeedSource, resolveFeedSource, type FeedProvenance, type FeedSourceSpec } from "../../volume/index.js";
+import { fetchFeedSource, resolveFeedSource, type FeedProvenance, type FeedSourceSpec } from "../../volume/feedSource.js";
 import type { LoadedTrainingProject, TrainingPlan } from "./plan/index.js";
 import { instantNanos } from "./rewind/instant.js";
 import { lowerBoundaries } from "./boundaries.js";

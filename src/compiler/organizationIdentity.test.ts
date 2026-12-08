@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { resolveOrganizationIdentity } from "./organizationIdentity.js";
 import {
   resolveMoltnetExternalParticipantIntents,
-  resolveOrganizationIdentity,
   validateB31MoltnetAuth
-} from "./organizationIdentity.js";
+} from "./organizationExternalParticipants.js";
 import { resolveMoltnetRoomMemberships } from "./moltnetRoomMemberships.js";
 import type { CompilePlan, ResolvedAgentNode, ResolvedTeamNode } from "./types.js";
 

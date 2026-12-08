@@ -1,6 +1,3 @@
-import path from "node:path";
-import { readFile, rm } from "node:fs/promises";
-
 import {
   createOrganizationReadinessPending,
   createDockerDeploymentRecord,
@@ -14,6 +11,11 @@ import {
   publishProjectDeploymentRecord,
   writeDockerDeploymentRecordForRun,
 } from "../deployment/index.js";
+import { requireAuthProfile } from "../auth/index.js";
+import { fileExists } from "../filesystem/index.js";
+import path from "node:path";
+import { readFile, rm } from "node:fs/promises";
+
 import type { UpLifecycleRecovery } from "../deployment/upLifecycleRecoveryState.js";
 import {
   buildProject,
@@ -28,15 +30,13 @@ import {
   type DockerRunRunner
 } from "./runProject.js";
 import { executeDockerRunWithSupportCleanup } from "./runProjectLifecycle.js";
-import { requireAuthProfile } from "../auth/index.js";
 import { CompileProjectOptions } from "./compileProject.js";
 import { DEFAULT_OUTPUT_DIRECTORY, SpawnfileError } from "../shared/index.js";
 import {
   assertNoDeclaredVolumeNames,
   resolveDeploymentLineage
 } from "./deploymentLineage.js";
-import { ensureNoopolisRunId, resolveNoopolisRunId } from "../runtime/index.js";
-import { fileExists } from "../filesystem/index.js";
+import { ensureNoopolisRunId, resolveNoopolisRunId } from "../runtime/common.js";
 import { resolveHostCliCredential } from "./runProjectAuth.js";
 import { defaultDockerTargetExecFile } from "../target/dockerTargetExecFile.js";
 import {

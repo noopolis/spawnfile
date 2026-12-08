@@ -1,6 +1,6 @@
-import type { RuntimeInstallRecipe } from "./container.js";
+import type { RuntimeInstallRecipe } from "./containerTypes.js";
 import type { RuntimeContainerPackageOverrides } from "./containerPackageOverrides.js";
-import type { RuntimeInstallSelection } from "./install.js";
+import type { RuntimeInstallSelection } from "./containerTypes.js";
 
 export type NativeInstallHintProfile = Record<
   RuntimeInstallSelection["kind"],

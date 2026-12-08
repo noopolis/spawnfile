@@ -1,5 +1,5 @@
-import type { RuntimeCapabilityReceipts } from "../registry.js";
-export type { RuntimeCapabilityReceipts as DaimonCapabilityReceipts } from "../registry.js";
+import type { RuntimeCapabilityReceipts } from "../registryTypes.js";
+export type { RuntimeCapabilityReceipts as DaimonCapabilityReceipts } from "../registryTypes.js";
 import { DAIMON_CONTRACT_MANIFEST_SHA256, DAIMON_GROK_ENGINE_BROKER, type DaimonManifestDigest } from "./contractManifest.js";
 
 /**

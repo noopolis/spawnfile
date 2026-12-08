@@ -5,7 +5,8 @@ import path from "node:path";
 import { promisify } from "node:util";
 
 import { SpawnfileError } from "../../../shared/index.js";
-import { digestDirectory, FEED_IDENTITY_VERSION } from "../../../volume/index.js";
+import { digestDirectory } from "../../../volume/feedSource.js";
+import { FEED_IDENTITY_VERSION } from "../../../volume/feedRecord.js";
 import { normalizeBundleMode, ustarHeader } from "../../workspaceBundleTar.js";
 import type { TrainingMoment, TrainingMomentFill } from "../moments.js";
 import type { TrialDocker } from "./docker.js";

@@ -1,4 +1,6 @@
-import { requireMoltnetWiring, type EmittedFile, type RuntimeMoltnetWorkspace } from "../runtime/index.js";
+import { requireMoltnetWiring } from "../runtime/wiringSelection.js";
+import { type EmittedFile } from "../runtime/types.js";
+import { type RuntimeMoltnetWorkspace } from "../runtime/wiringTypes.js";
 import { SpawnfileError } from "../shared/index.js";
 
 import { resolveMoltnetClientAuth } from "./moltnetConfigLowering.js";

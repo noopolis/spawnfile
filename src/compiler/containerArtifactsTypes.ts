@@ -1,16 +1,13 @@
 /* v8 ignore file -- type-only module */
-import type { DistributionReport } from "../distribution/index.js";
-import type { ContainerReport } from "../report/index.js";
-import type { ContainerPersistentMountReport } from "../report/index.js";
+import type { DistributionReport } from "../distribution/types.js";
+import type { ContainerReport, ContainerPersistentMountReport } from "../report/index.js";
 import type {
-  EmittedFile,
-  RuntimeContainerConfigEnvBinding,
-  RuntimeContainerMeta
-} from "../runtime/index.js";
+  ContainerTargetAgentPaths, EmittedFile, RuntimeContainerConfigEnvBinding, RuntimeContainerMeta
+} from "../runtime/containerMetaTypes.js";
 import type { ModelAuthMethod } from "../shared/index.js";
 
 import type { ResolvedAgentNode, ResolvedPackage, ResolvedTeamNode } from "./types.js";
-import type { MoltnetNodePlan, MoltnetServerPlan } from "./moltnetArtifacts.js";
+import type { MoltnetNodePlan, MoltnetServerPlan } from "./moltnetArtifactTypes.js";
 import type { WorkspaceResourcePlan } from "./workspaceResources.js";
 
 export interface ContainerEnvVariable {
@@ -22,7 +19,7 @@ export interface ContainerEnvVariable {
 }
 
 export interface RuntimeTargetPlan {
-  agentPathsByNodeId?: import("../runtime/types.js").ContainerTarget["agentPathsByNodeId"];
+  agentPathsByNodeId?: Record<string, ContainerTargetAgentPaths>;
   configEnvBindings?: RuntimeContainerConfigEnvBinding[];
   /** Passthrough of `ContainerTarget.engineByNodeId` (see `runtime/types.ts`), for
    * `containerArtifacts.ts` to stamp onto `ContainerRuntimeInstanceReport.engine_by_node_id`. */

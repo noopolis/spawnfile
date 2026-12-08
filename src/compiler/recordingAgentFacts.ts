@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { WAKE_MOMENT_VERSION } from "../recording/types.js";
 import type { CompileReportWorkspaceGitResource, RecordingAgentReport } from "../report/index.js";
-import { findRuntimeWiring } from "../runtime/index.js";
+import { findRuntimeWiring } from "../runtime/wiringSelection.js";
 import { recordingOperationFor } from "./recordingCapability.js";
 import { recordingKeepMs, SpawnfileError } from "../shared/index.js";
 import type { CompilePlan } from "./types.js";

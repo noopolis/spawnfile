@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { z } from "zod";
 
-import { resolveSpawnfileHome } from "../auth/index.js";
+import { resolveSpawnfileHome } from "../auth/paths.js";
 import { ensureDirectory } from "../filesystem/index.js";
 
 export const BUILD_IMAGE_CACHE_VERSION = "spawnfile.build-image-cache.v1" as const;

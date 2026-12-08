@@ -6,7 +6,12 @@ export {
   fillMomentVolumes, isolateTrainingVolumes, MOMENT_FILL_PROGRAM, momentVolumesFor, tarOf, TRIAL_VOLUME_PREFIX, type MomentVolume
 } from "./volumes.js";
 export { createRealmTurns, type RealmTurnOptions, type RealmTurns, type ReleaseRealmTurn } from "./realmTurns.js";
-export { openTrialCacheStore, TRIAL_CACHE_MODES, type TrialCacheMode } from "./cache/index.js";
-export { createTrainingRealmLock, removeStaleRun, type TrainingRealmLock, type TrainingRealmLockOptions } from "./realmLock.js";
+export { openTrialCacheStore, TRIAL_CACHE_MODES, type TrialCacheMode } from "./cache/store.js";
+export {
+  createTrainingRealmLock,
+  removeStaleRun,
+  type TrainingRealmLock,
+  type TrainingRealmLockOptions
+} from "./realmLock.js";
 export type { BootedTrial, TrialWake } from "./types.js";
 export { momentPreparation } from "./momentPreparation.js";

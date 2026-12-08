@@ -11,7 +11,8 @@ import {
   resolveOutputFilePaths,
   writeUtf8File
 } from "../filesystem/index.js";
-import type { EmittedFile, RuntimeMoltnetWorkspace } from "../runtime/index.js";
+import type { EmittedFile } from "../runtime/types.js";
+import type { RuntimeMoltnetWorkspace } from "../runtime/wiringTypes.js";
 import { SpawnfileError } from "../shared/index.js";
 
 const execFile = promisify(execFileCallback);

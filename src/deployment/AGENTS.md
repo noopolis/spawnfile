@@ -37,7 +37,10 @@ src/deployment/
 ├── dockerProbeGateway.ts # Manager-mediated artifact reads and ephemeral same-image network-namespace health probes
 ├── dockerRecover.ts # Docker label recovery for context-backed remote status
 ├── buildImageCacheStore.ts # Strict, atomic Spawnfile-home cache for verified Docker image builds
-├── record.ts        # Deployment record schema, parser, reader, and writer
+├── record.ts        # Deployment record reader, lister, writer, and publisher; re-exports the schema
+├── recordSchema.ts  # Deployment record schema and parser, kept free of the store so lower layers can parse records
+├── organizationReady.ts # Organization readiness reconciliation against deployed runtimes
+├── organizationReadiness.ts # Readiness record schema, parser and pending record, free of the runtime registry
 ├── homeStore.ts     # Home deployment record/report publication; logs resources after success
 ├── resourceLog.ts   # Owned pins and agent recording facts, record-path-scoped activation history
 ├── recordPublication.ts # Reconcile predecessor snapshots, durable publication, then log

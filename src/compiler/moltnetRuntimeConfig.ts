@@ -1,8 +1,6 @@
-import {
-  getRuntimeAdapter,
-  requireMoltnetWiring,
-  type RuntimeMoltnetBridgeConfig
-} from "../runtime/index.js";
+import { getRuntimeAdapter } from "../runtime/registry.js";
+import { requireMoltnetWiring } from "../runtime/wiringSelection.js";
+import { type RuntimeMoltnetBridgeConfig } from "../runtime/wiringTypes.js";
 import { SpawnfileError } from "../shared/index.js";
 
 import { resolveInstancePaths } from "./containerTargetPlanResolution.js";

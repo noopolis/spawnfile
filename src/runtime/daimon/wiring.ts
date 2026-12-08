@@ -3,8 +3,9 @@ import { DAIMON_SKILL_ROOTS } from "./grokSkillsSupport.js";
 import { createMoltnetWorkspace } from "../portableMoltnetWiring.js";
 import type { RuntimeWiring } from "../wiringTypes.js";
 import { resolveDaimonMemoryWiring } from "./memory.js";
+import { DAIMON_CONTROL_TOKEN_ENV } from "./controlConstants.js";
 
-export const DAIMON_CONTROL_TOKEN_ENV = "SPAWNFILE_DAIMON_CONTROL_TOKEN";
+export { DAIMON_CONTROL_TOKEN_ENV };
 
 export const createMoltnetDaimonReceiptStorePath = (
   networkId: string, memberId: string, networkStateDirectory: string

@@ -1,5 +1,5 @@
 import type { TeamNetworkServer } from "../manifest/index.js";
-import type { RuntimeMoltnetBridgeConfig } from "../runtime/index.js";
+import type { RuntimeMoltnetBridgeConfig } from "../runtime/wiringTypes.js";
 
 import { resolveMoltnetClientAuth, type MoltnetClientAuthPlan } from "./moltnetConfigLowering.js";
 import { resolveRuntimeConfig } from "./moltnetRuntimeConfig.js";

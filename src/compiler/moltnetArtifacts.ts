@@ -1,6 +1,7 @@
 import { MOLTNET_ACP_BRIDGE_CAPABILITIES } from "../shared/bridgeCapabilities.js";
-import type { EmittedFile } from "../runtime/index.js";
-import { requireMoltnetWiring, resolveNoopolisRunId } from "../runtime/index.js";
+import type { EmittedFile } from "../runtime/types.js";
+import { requireMoltnetWiring } from "../runtime/wiringSelection.js";
+import { resolveNoopolisRunId } from "../runtime/common.js";
 import { createExclusiveReattachVolumeName, SpawnfileError } from "../shared/index.js";
 
 import {
@@ -13,7 +14,12 @@ import {
   resolveMoltnetClientAuth,
   resolveMoltnetStorePersistenceMountPath
 } from "./moltnetConfigLowering.js";
-import type { MoltnetArtifacts, MoltnetNodePlan, MoltnetPersistentMount, MoltnetServerPlan } from "./moltnetArtifactTypes.js";
+import type {
+  MoltnetArtifacts,
+  MoltnetNodePlan,
+  MoltnetPersistentMount,
+  MoltnetServerPlan
+} from "./moltnetArtifactTypes.js";
 import type { CompilePlan, ResolvedAgentNode, ResolvedTeamNode } from "./types.js";
 import { assertNetworkBindingEnvUniqueness } from "./networkBinding.js";
 import { createMoltnetNodeConfigContent } from "./moltnetNodeConfig.js";

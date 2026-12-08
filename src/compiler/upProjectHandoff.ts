@@ -1,6 +1,3 @@
-import { createHash } from "node:crypto";
-import { rm } from "node:fs/promises";
-
 import {
   createDockerOrganizationHandoffSession,
   initializeOrganizationHandoffAuthorityStore,
@@ -8,6 +5,9 @@ import {
   type DockerTargetExecFile,
   type OrganizationHandoffInput,
 } from "../deployment/index.js";
+import { createHash } from "node:crypto";
+import { rm } from "node:fs/promises";
+
 import {
   createCanonicalSelectedTargetReceiptBytes,
   parseOpaqueTargetHandle,

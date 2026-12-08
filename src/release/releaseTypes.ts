@@ -1,8 +1,8 @@
-import type { ResolvedAuthProfile } from "../auth/index.js";
-import type { CompileProjectResult } from "../compiler/compileProject.js";
-import type { DockerDeploymentTarget } from "../deployment/index.js";
+import type { ResolvedAuthProfile } from "../auth/types.js";
+import type { CompileProjectResult } from "../compiler/compileProjectTypes.js";
+import type { DockerDeploymentTarget } from "../target/dockerTargetTypes.js";
 
-import type { Availability, DrainWait, RuntimeControlTarget, WaitForDrainedOptions } from "./drainControl.js";
+import type { RuntimeAvailability as Availability, RuntimeDrainTarget as RuntimeControlTarget } from "../runtime/operations.js";
 import type { NotifierConfig, NotifyResult, ReleaseNotification } from "./notify.js";
 import type { PostDeployContext, PostDeployHook, PostDeployResult } from "./postDeploy.js";
 import type { PruneResult, RunningUnit, SettleOptions } from "./releaseDocker.js";
@@ -100,3 +100,14 @@ export interface ReleaseDependencies {
   settle(request: ReleaseRequest, containerRef: string): Promise<RunningUnit>;
   waitForDrained(target: RuntimeControlTarget, options: WaitForDrainedOptions): Promise<DrainWait>;
 }
+
+export interface WaitForDrainedOptions {
+  now?: () => number;
+  pollMs: number;
+  signal?: AbortSignal;
+  sleep?: (ms: number) => Promise<void>;
+  timeoutMs: number;
+}
+
+export type DrainWait = { drained: true; waitedMs: number } |
+  { drained: false; reason: "interrupted" | "timeout"; waitedMs: number };

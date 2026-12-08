@@ -1,4 +1,4 @@
-import { findRuntimeWiring } from "../runtime/index.js";
+import { findRuntimeWiring } from "../runtime/wiringSelection.js";
 
 import type { RuntimeTargetPlan } from "./containerArtifactsTypes.js";
 import { shellQuote } from "./containerEntrypointShell.js";

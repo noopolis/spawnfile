@@ -1,7 +1,7 @@
 import YAML from "yaml";
 
 import type { CapabilityReport, DiagnosticReport } from "../report/index.js";
-import type { EmittedFile } from "../runtime/index.js";
+import type { EmittedFile } from "../runtime/types.js";
 
 import {
   buildContextOrientation,

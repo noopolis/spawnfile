@@ -1,14 +1,14 @@
-import type { ResolvedAuthProfile } from "../auth/index.js";
+import type { ResolvedAuthProfile } from "../auth/types.js";
 import type { BackedMountRequirement } from "../compiler/containerBackedMountRender.js";
 import type { RuntimeTargetPlan } from "../compiler/containerArtifactsTypes.js";
-import type { EntrypointOptions } from "../compiler/containerEntrypointRender.js";
-import type { CompileProjectResult } from "../compiler/compileProject.js";
+import type { EntrypointOptions } from "../compiler/containerEntrypointTypes.js";
+import type { CompileProjectResult } from "../compiler/compileProjectTypes.js";
 import type { DockerRunInvocation } from "../compiler/runProjectDocker.js";
 import type { DockerCommandRunner } from "../distribution/dockerRunner.js";
 import type { DistributionRuntimeInstance } from "../distribution/types.js";
 import type { ModelAuthMethod } from "../shared/types.js";
 import type { ContainerLocalRuntimeIdentity } from "../report/types.js";
-import type { EmittedFile } from "./types.js";
+import type { EmittedFile } from "./containerMetaTypes.js";
 
 export interface RuntimeHostBuildInput {
   runtimePlans: RuntimeTargetPlan[];

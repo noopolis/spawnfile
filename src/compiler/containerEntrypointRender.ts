@@ -26,6 +26,9 @@ import {
   createBackedMountGuard,
   type BackedMountRequirement
 } from "./containerBackedMountRender.js";
+import type { EntrypointOptions } from "./containerEntrypointTypes.js";
+
+export type { EntrypointOptions } from "./containerEntrypointTypes.js";
 
 const MOLTNET_SERVER_DATA_DIRECTORY = "/var/lib/spawnfile/moltnet/servers";
 
@@ -81,24 +84,6 @@ const resolveStartCommand = (plan: RuntimeTargetPlan): string[] =>
         .replaceAll("<port>", plan.port ? String(plan.port) : "")
     )
     .filter((token) => token.length > 0);
-
-export interface EntrypointOptions {
-  hasMoltnet?: boolean;
-  hasStagedMoltnetBinaries?: boolean;
-  hasWorkspaceBundles?: boolean;
-  moltnet?: {
-    externalParticipantArtifacts?: NonNullable<MoltnetArtifacts["externalParticipantArtifacts"]>;
-    nodePlans: MoltnetArtifacts["nodePlans"];
-    serverPlans: MoltnetArtifacts["serverPlans"];
-  };
-  moltnetPublishedPorts?: number[];
-  /**
-   * Durable mounts this image requires a launcher to attach. Drives the
-   * fail-closed `require_backed_mount` guard; see containerBackedMountRender.ts.
-   */
-  persistentMounts?: readonly BackedMountRequirement[];
-  persistentMountPaths?: string[];
-}
 
 export const renderEntrypoint = (
   runtimePlans: RuntimeTargetPlan[],

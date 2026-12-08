@@ -9,9 +9,11 @@ import { fileURLToPath } from "node:url";
  * dependency-cruiser's own known-violations file matches a cycle by its exact
  * member list, so removing one edge can surface a "new" cycle for an edge that
  * was already known. This gate records the edges that sit inside a strongly
- * connected component instead: any edge outside the baseline fails, and so
- * does any baseline edge that no longer forms a cycle, so the file can only
- * shrink. `--update` drops stale edges and never adds one.
+ * connected component instead. It fails when a module joins a cycle, when the
+ * number of cycle edges grows, or when the baseline is out of date. An edge
+ * between two modules that were already cyclic, such as a barrel import
+ * repointed to its leaf, is accepted as moved while the total shrinks.
+ * `--update` rewrites the baseline only when nothing was added.
  */
 
 export type CruiseDependency = {
@@ -124,12 +126,25 @@ export const findRuleViolations = (modules: CruiseModule[]): string[] => {
   return [...new Set(violations)].sort();
 };
 
+export type BaselineComparison = {
+  /** Edges that pull a module into a cycle it was not part of. */
+  added: string[];
+  /** Edges new to the baseline whose ends were both already cyclic. */
+  moved: string[];
+  stale: string[];
+};
+
+const endpoints = (edge: string): string[] => edge.split(" -> ");
+
 /** Compares current cycle edges with the recorded baseline. */
-export const compareBaseline = (current: string[], known: string[]): { added: string[]; stale: string[] } => {
+export const compareBaseline = (current: string[], known: string[]): BaselineComparison => {
   const now = new Set(current);
   const before = new Set(known);
+  const knownModules = new Set(known.flatMap(endpoints));
+  const fresh = current.filter((edge) => !before.has(edge));
   return {
-    added: current.filter((edge) => !before.has(edge)),
+    added: fresh.filter((edge) => endpoints(edge).some((module) => !knownModules.has(module))),
+    moved: fresh.filter((edge) => endpoints(edge).every((module) => knownModules.has(module))),
     stale: known.filter((edge) => !now.has(edge)),
   };
 };
@@ -165,18 +180,21 @@ const main = (): number => {
   }
   const report = findCycles(modules);
   const known = parseBaseline(readFileSync(BASELINE, "utf8"));
-  const { added, stale } = compareBaseline(report.edges, known);
+  const { added, moved, stale } = compareBaseline(report.edges, known);
+  const grew = report.edges.length > known.length;
   const ruleViolations = findRuleViolations(modules);
   console.log(`cycles: ${report.modules} modules in ${report.clusters.length} clusters, ${report.edges.length} edges (baseline ${known.length})`);
-  if (update && added.length === 0 && stale.length > 0) {
+  if (update && added.length === 0 && !grew && (stale.length > 0 || moved.length > 0)) {
     writeFileSync(BASELINE, formatBaseline(report.edges));
-    console.log(`baseline: removed ${stale.length} stale edges`);
+    console.log(`baseline: removed ${stale.length} stale edges, recorded ${moved.length} moved edges`);
     return ruleViolations.length > 0 ? 1 : 0;
   }
   for (const violation of ruleViolations) console.error(violation);
   for (const edge of added) console.error(`new cycle edge: ${edge}`);
-  if (stale.length > 0) console.error(`${stale.length} baseline edges no longer form a cycle; run npm run check:deps -- --update`);
-  return ruleViolations.length > 0 || added.length > 0 || stale.length > 0 ? 1 : 0;
+  if (grew) console.error(`cycle edges grew from ${known.length} to ${report.edges.length}`);
+  const outdated = stale.length + moved.length;
+  if (outdated > 0) console.error(`${outdated} baseline edges are out of date; run npm run check:deps -- --update`);
+  return ruleViolations.length > 0 || added.length > 0 || grew || outdated > 0 ? 1 : 0;
 };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

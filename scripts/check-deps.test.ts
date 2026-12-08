@@ -30,8 +30,16 @@ test("findCycles reports only edges inside strongly connected components", () =>
   assert.equal(report.modules, 4);
 });
 
-test("compareBaseline flags new and stale edges", () => {
-  assert.deepEqual(compareBaseline(["x", "y"], ["y", "z"]), { added: ["x"], stale: ["z"] });
+test("compareBaseline flags edges that pull a module into a cycle", () => {
+  assert.deepEqual(compareBaseline(["a -> new", "a -> b"], ["a -> b", "b -> a"]), {
+    added: ["a -> new"], moved: [], stale: ["b -> a"],
+  });
+});
+
+test("compareBaseline accepts an edge repointed between modules already in a cycle", () => {
+  assert.deepEqual(compareBaseline(["a -> c", "c -> a"], ["a -> b", "b -> c", "c -> a"]), {
+    added: [], moved: ["a -> c"], stale: ["a -> b", "b -> c"],
+  });
 });
 
 test("baseline text round-trips without comments", () => {

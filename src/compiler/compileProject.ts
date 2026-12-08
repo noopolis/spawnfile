@@ -14,13 +14,9 @@ import {
   NodeReport
 } from "../report/index.js";
 import { DEFAULT_OUTPUT_DIRECTORY } from "../shared/index.js";
-import {
-  assertRuntimeCanCompile,
-  createRuntimeLifecycleDiagnostics,
-  getRuntimeAdapter,
-  resolveNoopolisRunId,
-  type RuntimeRecordingOptions
-} from "../runtime/index.js";
+import { assertRuntimeCanCompile, createRuntimeLifecycleDiagnostics, getRuntimeAdapter } from "../runtime/registry.js";
+import { resolveNoopolisRunId } from "../runtime/common.js";
+import { type RuntimeRecordingOptions } from "../runtime/operations.js";
 
 import { buildCompilePlan, type BuildCompilePlanOptions } from "./buildCompilePlan.js";
 import { createContainerArtifacts } from "./containerArtifacts.js";
@@ -58,6 +54,9 @@ import {
   createOrganizationReadinessEvidence,
   type OrganizationReadinessEvidence
 } from "./organizationReadyEvidence.js";
+import type { CompileProjectResult } from "./compileProjectTypes.js";
+
+export type { CompileProjectResult } from "./compileProjectTypes.js";
 
 export {
   createOrganizationReadinessEvidence,
@@ -90,13 +89,6 @@ export interface CompileProjectOptions extends RuntimeRecordingOptions {
   worldBindingsPath?: string;
   /** In-memory manifests replacing files of the graph (see `BuildCompilePlanOptions`); training trials only. */
   manifestOverrides?: BuildCompilePlanOptions["manifestOverrides"];
-}
-
-export interface CompileProjectResult {
-  organizationReadinessEvidence: OrganizationReadinessEvidence;
-  outputDirectory: string;
-  report: CompileReport;
-  reportPath: string;
 }
 
 interface CompiledNodeResult {

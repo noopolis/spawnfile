@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { digestDirectory, resolveFeedSource, type FeedExec, type FeedIdentity } from "../../../volume/index.js";
+import { digestDirectory, resolveFeedSource, type FeedExec } from "../../../volume/feedSource.js";
+import { type FeedIdentity } from "../../../volume/feedRecord.js";
 import { exportFeedGitTree } from "./gitArchive.js";
 import { rewindGitSync } from "./gitProcess.js";
 

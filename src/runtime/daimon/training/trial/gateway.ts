@@ -9,9 +9,7 @@ import {
   DAIMON_GATEWAY_TEST_FORCE_REFRESH_ENV, renderDaimonGatewaySidecarScript
 } from "../../host/index.js";
 import { slugify } from "../../../../compiler/index.js";
-import {
-  captureTrialEvidence, createTrialDocker, waitFor, type TrialDocker, type TrialEvidenceCaptureCall
-} from "../../../../compiler/training/trial/index.js";
+import { captureTrialEvidence, type TrialEvidenceCaptureCall, createTrialDocker, waitFor, type TrialDocker } from "../../../../compiler/training/trial/index.js";
 import { SpawnfileError } from "../../../../shared/index.js";
 import { parseOpaqueTargetHandle } from "../../../../target/index.js";
 import {
