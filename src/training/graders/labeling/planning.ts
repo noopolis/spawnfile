@@ -1,4 +1,5 @@
-import { LABEL_PROMPT_VERSION, ADJUDICATION_SEED, graderProvider } from '../../contracts/index.js';
+import { LABEL_PROMPT_VERSION, ADJUDICATION_SEED } from '../../../shared/trainingLegacy/index.js';
+import { graderProvider } from '../../contracts/grader-providers.js';
 import { parseDocument } from 'yaml';
 import { questionDefinitionDigest, allQuestions, optionsFor, stableDigest, type Grader, type DecisionQuestion, type Labels, type Label, type Option } from '../format/index.js';
 import { expandInstances, type QuestionInstance } from '../instances.js';

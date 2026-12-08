@@ -1,6 +1,6 @@
 import { COUNCIL_WINDOW_OPTION_KEY } from '../../../shared/trainingLegacy/index.js';
-import type { ProviderAvailabilityWindow } from '../../contracts/index.js';
-import type { InferenceProvider, Usage, InferenceAttempt, InferenceFailureKind, InferenceDiagnostic } from '../../contracts/index.js';
+import type { ProviderAvailabilityWindow } from '../../contracts/grader-providers.js';
+import type { InferenceProvider, Usage, InferenceAttempt, InferenceFailureKind, InferenceDiagnostic } from '../../contracts/execution.js';
 import type { CheckInstance } from '../decomposition/index.js';
 
 export interface CouncilTeacher { id: string; provider: string; model: string; effort?: string }

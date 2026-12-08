@@ -2,6 +2,9 @@
 
 Owns strict grader/label schemas, YAML and content-addressed file loading, and
 canonical digests. Public seam: index.ts. No provider calls or runtime imports.
+Every zod schema and its inferred type live in `schema.ts`; `grader.ts`,
+`labels.ts`, `questions.ts` and `rows.ts` hold behavior and import shapes from
+it, never from each other's schemas, so the folder has no import cycle.
 Gate check objects remain opaque except artifact-binding restrictions; callers
 validate their evaluator semantics. YAML duplicate keys and unsafe map keys fail.
 Sequence gates require a positive argument-to-binding equality conjunct in the

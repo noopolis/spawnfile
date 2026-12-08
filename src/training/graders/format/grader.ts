@@ -1,48 +1,14 @@
 import { checkTrainingFilename } from '../../platform/index.js';
-import { compatibleWireLiteral } from '../../contracts/index.js';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { z } from 'zod';
-import { labelsSchema, parseLabels } from './labels.js';
-import { identifier, probability, provider, parseSchema, parseYaml, rememberSourceDirectory } from './common.js';
-import { questionSchema, gateQuestionSchema, validateQuestion, allQuestions } from './questions.js';
-import { rowsSchema } from './rows.js';
+import { parseLabels } from './labels.js';
+import { parseSchema, parseYaml, rememberSourceDirectory } from './common.js';
+import { validateQuestion, allQuestions } from './questions.js';
+import { graderSchema, type DecisionModel, type Grader, type NamedDecisionModel } from './schema.js';
 import { requiresArgumentBinding } from './binding.js';
 
-const between = z.tuple([probability, probability]).refine(([lo, hi]) => lo < hi, 'requires lo < hi');
-const escalation = z.union([
-  z.strictObject({ to: identifier, between, max_calls_per_trial: z.number().int().positive().optional() }),
-  z.strictObject({ to: identifier, target_accuracy: z.number().gt(0.5).max(1), max_calls_per_trial: z.number().int().positive().optional() }),
-]);
-const localModel = z.strictObject({ backend: z.literal('jev-http'), endpoint: z.url(), name: z.string().min(1) });
-const ollamaModel = localModel.extend({ backend: z.literal('ollama-logprobs'),
-  context_tokens: z.number().int().min(2048).max(131072).default(16384) });
-const teacherModel = z.strictObject({ backend: z.literal('teacher'), teacher: identifier });
-const typeSafeModel = z.strictObject({ backend: z.literal('typesafe'), name: z.string().regex(/^jev-\d+\.\d+\.\d+$/),
-  endpoint: z.url({ protocol: /^https$/ }).default('https://api.typesafe.ai/v1/systemone'),
-  price_per_mtok_usd: z.number().finite().positive().optional(), concurrency: z.number().int().min(1).max(32).default(8) });
-const modelSchema = z.union([localModel, ollamaModel, teacherModel, typeSafeModel]);
-const namedModelSchema = z.union([localModel.extend({ id: identifier }), ollamaModel.extend({ id: identifier }), teacherModel.extend({ id: identifier }), typeSafeModel.extend({ id: identifier })]);
-export type DecisionModel = z.infer<typeof modelSchema>;
-export type NamedDecisionModel = z.infer<typeof namedModelSchema>;
-export const graderSchema = z.strictObject({
-  schema: compatibleWireLiteral('spawnfile.training.grader.v1'), id: identifier,
-  golden: z.union([z.string().min(1), labelsSchema.extend({ grader: identifier.optional() })]), calibration: z.string().min(1),
-  context: z.record(identifier, z.strictObject({ description: z.string(), rows: rowsSchema.optional() })).default({}),
-  teachers: z.array(z.strictObject({ id: identifier, provider, model: z.string().min(1), effort: z.string().min(1).optional() })),
-  model: modelSchema.optional(),
-  max_spend_usd: z.number().finite().nonnegative().optional(),
-  models: z.array(namedModelSchema).min(1).max(4).optional(),
-  escalate: escalation,
-  uncalibrated: z.enum(['refuse', 'teacher']).default('refuse'),
-  gates: z.array(z.union([z.strictObject({ id: identifier, check: z.record(z.string(), z.unknown()) }), gateQuestionSchema])).default([]),
-  questions: z.array(questionSchema).min(1),
-  score: z.strictObject({ method: z.enum(['weighted', 'fitted-weights']), pass_at: probability.default(0) }),
-}).refine(value => (value.model === undefined) !== (value.models === undefined), {
-  path: ['models'], message: 'exactly one of model or models is required',
-});
-export type Grader = z.infer<typeof graderSchema>;
-export type Gate = Grader['gates'][number];
+export { graderSchema, type DecisionModel, type Gate, type Grader, type NamedDecisionModel } from './schema.js';
+
 
 /** Check parameters remain opaque; inspect only logical children for gate binding. */
 export function checkBinding(check: Record<string, unknown>, location: string): void {

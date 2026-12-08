@@ -2,7 +2,7 @@ import type { InferenceProviderDescriptor, InferenceProviderRegistry } from '../
 import { INFERENCE_POLICY_VERSIONS, LEGACY_DEFAULT_JUDGE_VERSION } from '../../shared/trainingLegacy/index.js';
 import { createClaudeInference } from '../inference/claude/index.js';
 import { createOllamaInference } from '../inference/ollama/index.js';
-import { fail, fields, number, string } from '../cases/index.js';
+import { fail, fields, number, string } from '../cases/validation.js';
 
 const baseFields = ['provider', 'model', 'endpoint', 'reasoning_effort', 'think', 'keep_alive_seconds', 'max_output_tokens', 'context_window'];
 

@@ -1,4 +1,4 @@
-import type { JudgeCall } from './evaluation.js';
+import type { JudgeCall } from './judging.js';
 
 /** Runtime-neutral option scoring; expectedOptions is bounds metadata, never prompt data. */
 export interface DecisionRequest {

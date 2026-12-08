@@ -1,4 +1,4 @@
-import type { JudgeCall } from '../../contracts/evaluation.js';
+import type { JudgeCall } from '../../contracts/judging.js';
 import type { DecisionBackend, DecisionRequestReceipt, DecisionResult } from '../../contracts/grading.js';
 import type { Decomposition, DecompositionInputs, CheckTemplates, CheckInstance } from '../decomposition/index.js';
 import type { AtomicGrader } from './format.js';

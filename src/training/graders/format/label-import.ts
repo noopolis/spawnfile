@@ -1,4 +1,4 @@
-import { compatibleWireLiteral } from '../../contracts/index.js';
+import { compatibleWireLiteral } from '../../../shared/trainingLegacy/index.js';
 import { z } from 'zod';
 import { identifier, parseSchema, parseYaml } from './common.js';
 import { labelsSchema } from './labels.js';

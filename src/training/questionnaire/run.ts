@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
-import type { JudgeCall, JudgeRoute } from '../contracts/evaluation.js';
+import type { JudgeCall, JudgeRoute } from '../contracts/judging.js';
 import { combineAnswers, judgeAnswer, scoreQuestionnaire } from './answers.js';
 import { groupSchema, questionnaireSystem, renderGroupPrompt, type QuestionnaireMaterial } from './prompt.js';
 import type { AnswerRecord, QuestionBank, QuestionnaireScore, ScoredAnswer } from './types.js';

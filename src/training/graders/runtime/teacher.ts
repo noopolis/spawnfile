@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { JudgeCall } from '../../contracts/evaluation.js';
+import type { JudgeCall } from '../../contracts/judging.js';
 import { buildLabelPrompt, decodeLabelVotes, type LabelGroup } from '../labeling/index.js';
 import type { GraderTeacher } from './types.js';
 

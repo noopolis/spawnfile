@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { JudgeCall } from '../../contracts/evaluation.js';
+import type { JudgeCall } from '../../contracts/judging.js';
 import { calibrationIdentitySchema } from '../identity.js';
 import type { GradeResult } from './types.js';
 

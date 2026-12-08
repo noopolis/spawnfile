@@ -1,36 +1,15 @@
-import { LABELS_DIGEST_SCHEMA } from '../../contracts/index.js';
+import { LABELS_DIGEST_SCHEMA } from '../../../shared/trainingLegacy/index.js';
 import { checkTrainingFilename } from '../../platform/index.js';
-import { compatibleWireLiteral } from '../../contracts/index.js';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import { identifier, provider, parseSchema, parseYaml, sha256, stableDigest, rejectUnsafeKeys, sourceDirectory } from './common.js';
-import type { Grader } from './grader.js';
+import { parseSchema, parseYaml, sha256, stableDigest, rejectUnsafeKeys, sourceDirectory } from './common.js';
+import { labelsSchema, type Grader, type Label, type Labels } from './schema.js';
 import { optionsFor, allQuestions } from './questions.js';
 
+export { labelsSchema, type Label, type Labeler, type Labels } from './schema.js';
+
 const referenceSchema = z.strictObject({ from: z.string().min(1), sha256: z.string().regex(/^[a-f0-9]{64}$/) });
-const labelerSchema = z.union([
-  z.strictObject({ kind: z.literal('model'), provider, model: z.string().min(1) }),
-  z.strictObject({ kind: z.literal('signal'), name: z.string().min(1), source: z.string().min(1) }),
-  z.strictObject({ kind: z.literal('human'), name: z.string().min(1) }),
-  z.strictObject({ kind: z.literal('editor'), name: z.string().min(1), source: z.string().min(1).optional() }),
-]);
-export const labelsSchema = z.strictObject({
-  schema: compatibleWireLiteral('spawnfile.training.labels.v1'), grader: identifier,
-  labelers: z.record(identifier, labelerSchema),
-  labels: z.array(z.strictObject({
-    id: identifier, lineage: identifier,
-    example: z.strictObject({ dataset: identifier, id: identifier }).optional(),
-    output: z.json(), context: z.record(identifier, z.json()),
-    asked: z.array(identifier).optional(),
-    askedByInstance: z.record(identifier, z.array(identifier)).optional(),
-    votes: z.record(identifier, z.record(identifier, z.union([z.string(), z.number().int()]))),
-    provenance: z.record(identifier, z.record(z.string(), z.json())),
-  })),
-});
-export type Labels = z.infer<typeof labelsSchema>;
-export type Label = Labels['labels'][number];
-export type Labeler = Labels['labelers'][string];
 
 function validateReference(value: unknown, location: string): void {
   if (value !== null && typeof value === 'object' && !Array.isArray(value) && 'from' in value) {

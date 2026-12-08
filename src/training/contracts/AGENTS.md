@@ -13,6 +13,11 @@ Owns versioned IDs, capabilities, interfaces and shared result schemas.
 - Tests should reject malformed, ambiguous and incompatible values while accepting
   the supported public contract. Shared contracts must work without installed runtimes.
 
+Judge calls, routes and the judge failure vocabulary live in `judging.ts`, below
+`evaluation.ts`. Graders and questionnaires import `judging.ts`, `grading.ts` or
+the other leaf contract files directly, never `index.ts` or `evaluation.ts`:
+`evaluation.ts` aggregates grader result types and sits above them.
+
 Evaluation contexts may carry injected neutral grader runtimes. Nested gate
 execution and the graded artifact are engine-owned capabilities; grader results
 retain calibration identity and coverage. Judge calls distinguish local billing
