@@ -21,7 +21,8 @@ import {
 } from "../status/index.js";
 
 import { resolveCommandInput } from "./resolveCommandInput.js";
-import type { CliHandlers, CliStreams } from "./runCli.js";
+import type { CliHandlers } from "./cliHandlers.js";
+import type { CliStreams } from "./cliTypes.js";
 import {
   inspectDeployments,
   recoverContextDeployments,

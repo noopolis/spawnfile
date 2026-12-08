@@ -10,7 +10,7 @@ import { resolveSpawnfileHome } from "../auth/index.js";
 import path from "node:path";
 
 import { STANDARD_WORLD_BASE_IMAGE } from "./targetConfigResolver.js";
-import type { CliStreams } from "./runCli.js";
+import type { CliStreams } from "./cliTypes.js";
 
 interface CommandOptions {
   readonly baseImage: string;

@@ -15,7 +15,7 @@ import { DEFAULT_OUTPUT_DIRECTORY, SpawnfileError } from "../shared/index.js";
 import { canonicalLifecycleJson } from "../deployment/lifecycleCompletionContracts.js";
 
 import { runMachineLifecycle } from "./lifecycleMachine.js";
-import type { CliStreams } from "./runCli.js";
+import type { CliStreams } from "./cliTypes.js";
 
 export interface ArtifactsExportCommandOptions {
   compiled?: string;

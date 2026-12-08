@@ -18,7 +18,8 @@ import {
   MAX_TARGET_SECRET_SOURCE_SECRET_BYTES,
   TARGET_SECRET_SOURCE_ERROR
 } from "../auth/targetSecretSourceRecordCommon.js";
-import type { CliHandlers, CliStreams } from "./runCli.js";
+import type { CliHandlers } from "./cliHandlers.js";
+import type { CliStreams } from "./cliTypes.js";
 import {
   createTargetSecretSourceReceiptBytes,
   readBoundedTargetSecretStdin,

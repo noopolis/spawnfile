@@ -3,7 +3,7 @@ import type { Command } from "commander";
 import { resolveProjectOutputDirectory } from "../filesystem/index.js";
 import { syncDeploymentMoments, type RecordingDeploymentHandlers } from "../recording/index.js";
 import { DEFAULT_OUTPUT_DIRECTORY, errorExitCode } from "../shared/index.js";
-import type { CliStreams } from "./runCli.js";
+import type { CliStreams } from "./cliTypes.js";
 import { selectUsageDeployment, type UsageCommandLiveHandlers } from "./usageCommandLive.js";
 import { resolveUsageDeploymentSource } from "./usageDeploymentSource.js";
 

@@ -19,7 +19,8 @@ import {
   requireMachineLifecycle,
   runMachineLifecycle,
 } from "./lifecycleMachine.js";
-import type { CliHandlers, CliStreams } from "./runCli.js";
+import type { CliHandlers } from "./cliHandlers.js";
+import type { CliStreams } from "./cliTypes.js";
 
 export interface DownOptions {
   compiled?: string;

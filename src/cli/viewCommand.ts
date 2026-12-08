@@ -10,7 +10,8 @@ import {
 } from "../compiler/index.js";
 import { SpawnfileError } from "../shared/index.js";
 
-import type { CliHandlers, CliRenderEnvironment, CliStreams } from "./runCli.js";
+import type { CliHandlers } from "./cliHandlers.js";
+import type { CliRenderEnvironment, CliStreams } from "./cliTypes.js";
 
 const VIEW_MODES = ["tree", "networks"] as const;
 const VIEW_SHOW_OPTIONS = ["paths", "declared"] as const;

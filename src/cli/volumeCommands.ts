@@ -3,7 +3,7 @@ import { Command, InvalidArgumentError } from "commander";
 import {
   feedResultClean, refreshVolumeFeed, resolveFeedTarget, verifyVolumeFeed, type FeedRefreshResult, type FeedTargetOptions
 } from "../volume/index.js";
-import type { CliStreams } from "./runCli.js";
+import type { CliStreams } from "./cliTypes.js";
 
 interface VolumeCommandOptions { healLimit?: number; fetch?: boolean; json?: boolean; stateDir?: string; volumePath?: string }
 

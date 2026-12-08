@@ -9,6 +9,8 @@ src/cli/
 ├── index.ts        # Executable Node entrypoint
 ├── runCli.ts       # Dedicated command routing and per-invocation adapter loading
 ├── cliProgram.ts   # Commander setup and command handlers
+├── cliHandlers.ts  # Injectable handler table and runCli option shapes (types only)
+├── cliTypes.ts     # Output stream and render-environment shapes every command writes through
 ├── adapterOptions.ts # Explicit global --adapter parsing
 ├── projectAdapterCommands.ts # Loads root-declared adapters before each project command
 ├── capabilitiesCommand.ts # Read-only public capability command registration
@@ -61,7 +63,7 @@ src/cli/
 └── runCli.test.ts  # General CLI behavior tests
 ```
 
-`index.ts` should stay minimal. `runCli.ts` dispatches commands and `cliProgram.ts` builds the Commander program. Compiler modules own compilation.
+`index.ts` should stay minimal. Command modules import shared shapes from `cliTypes.ts` and `cliHandlers.ts`, never from `runCli.ts` or `cliProgram.ts`, so the program root stays at the top of the import graph. `runCli.ts` dispatches commands and `cliProgram.ts` builds the Commander program. Compiler modules own compilation.
 
 ## Rules
 

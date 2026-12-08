@@ -17,7 +17,8 @@ import { SpawnfileError } from "../shared/index.js";
 
 import { requireMachineLifecycle, runMachineLifecycle } from "./lifecycleMachine.js";
 import { resolveCommandInput } from "./resolveCommandInput.js";
-import type { CliHandlers, CliStreams } from "./runCli.js";
+import type { CliHandlers } from "./cliHandlers.js";
+import type { CliStreams } from "./cliTypes.js";
 import { runImageUpCommand } from "./upImageCommand.js";
 import { createUpLifecycleInvocation, createUpProjectOptions } from "./upLifecycleInvocation.js";
 import { reconcileUpLifecycle } from "./upLifecycleRecovery.js";

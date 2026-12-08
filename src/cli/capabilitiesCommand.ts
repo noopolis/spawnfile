@@ -6,7 +6,7 @@ import {
   createCapabilitiesReceipt,
   createCapabilitiesReceiptBytes,
 } from "./capabilitiesReceipt.js";
-import type { CliStreams } from "./runCli.js";
+import type { CliStreams } from "./cliTypes.js";
 
 export const registerCapabilitiesCommand = (
   program: Command,
