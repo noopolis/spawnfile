@@ -2,7 +2,7 @@ import { chmod, lstat, mkdir, readFile, readdir, readlink, realpath, symlink, wr
 import path from "node:path";
 import type { z } from "zod";
 import { momentRecordSchema, parseMomentRecord, type MomentRecord } from "../../../recording/moment.js";
-import { parseWakeMoments } from "../../../runtime/daimon/recordingIo.js";
+import { parseWakeMoments } from "../../../recording/parse.js";
 import { type WakeMomentRow } from "../../../recording/types.js";
 import {
   deployResourceLogPath,

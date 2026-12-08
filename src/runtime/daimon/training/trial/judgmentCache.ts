@@ -1,7 +1,7 @@
 import {
   openJudgmentCacheStore,
   type JudgmentCacheStore
-} from "../../../../compiler/training/trial/cache/judgments.js";
+} from "../../../../compiler/training/trial/cache/index.js";
 
 import { JUDGE_INSTRUCTIONS } from "./judge.js";
 

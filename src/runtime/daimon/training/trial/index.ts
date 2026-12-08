@@ -1,5 +1,5 @@
 export { TRAINING_TRIAL_LINEAGE_NAMESPACE, prepareTrial, type PreparedTrial, type TrialOptions } from "./boot.js";
-export type { BootedTrial, TrialWake } from "../../../../compiler/training/trial/types.js";
+export type { BootedTrial, TrialWake } from "../../../../compiler/training/trial/index.js";
 export {
   startTrainingGateway,
   trainingGatewayLogins,

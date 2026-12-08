@@ -1,10 +1,9 @@
 import path from "node:path";
 
-import { requireAuthProfile } from "../../../../auth/profileStore.js";
-import { resolveSpawnfileHome } from "../../../../auth/paths.js";
-import { createTrainingRealmLock, removeStaleRun } from "../../../../compiler/training/trial/realmLock.js";
-import { openTrialCacheStore } from "../../../../compiler/training/trial/cache/store.js";
-import type { RuntimeTrainingJudgeOptions } from "../../../trainingTypes.js";
+import { requireAuthProfile, resolveSpawnfileHome } from "../../../../auth/index.js";
+import { createTrainingRealmLock, removeStaleRun } from "../../../../compiler/training/trial/index.js";
+import { openTrialCacheStore } from "../../../../compiler/training/trial/cache/index.js";
+import type { RuntimeTrainingJudgeOptions } from "../../../index.js";
 import { bindBootedJudges, bindBootedJudgmentCache } from "../booted/index.js";
 import { createBootedTrialRun, type BootedTrialRun } from "./launcher.js";
 import { openDaimonJudgmentCacheStore } from "./judgmentCache.js";
