@@ -56,6 +56,13 @@ const docker = () => {
         Architecture: "arm64", Config: image.helper ? helperConfig : {}, Id: image.config, Os: "linux",
       } : { Architecture: "arm64", Id: image.config, Os: "linux" }]) };
     }
+    if (command[0] === "tag") {
+      const image = images.get(command[1]!)
+        ?? [...images.values()].find((item) => item.config === command[1]);
+      if (!image) throw new Error(`unexpected tag source ${command[1]}`);
+      images.set(command[2]!, image);
+      return { stderr: "", stdout: "" };
+    }
     if (command[0] === "build") {
       images.set(helper, { config: helper, helper: true });
       expect(command).not.toContain("--tag");
