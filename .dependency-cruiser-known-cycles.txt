@@ -143,7 +143,6 @@ src/compiler/training/moments.ts -> src/compiler/training/boundaries.ts
 src/compiler/training/moments.ts -> src/compiler/training/plan/index.ts
 src/compiler/training/plan/index.ts -> src/compiler/training/plan/load.ts
 src/compiler/training/plan/load.ts -> src/compiler/buildCompilePlan.ts
-src/compiler/training/rewind/history.ts -> src/recording/parse.ts
 src/compiler/training/rewind/index.ts -> src/compiler/training/rewind/inputs.ts
 src/compiler/training/rewind/index.ts -> src/compiler/training/rewind/leakCheck.ts
 src/compiler/training/rewind/index.ts -> src/compiler/training/rewind/materialize.ts
@@ -212,7 +211,6 @@ src/distribution/index.ts -> src/distribution/imageRuntimeAuth.ts
 src/distribution/index.ts -> src/distribution/preflight.ts
 src/distribution/preflight.ts -> src/runtime/hostSelection.ts
 src/distribution/preflight.ts -> src/runtime/runtimeHomeImports.ts
-src/recording/parse.ts -> src/runtime/legacyRecording.generated.ts
 src/runtime/builtinAdapters.generated.ts -> src/runtime/daimon/registration.ts
 src/runtime/builtinAdapters.generated.ts -> src/runtime/hermes-agent/registration.ts
 src/runtime/builtinAdapters.generated.ts -> src/runtime/openclaw/registration.ts
@@ -248,7 +246,6 @@ src/runtime/daimon/host/uidEntrypointRender.ts -> src/runtime/daimon/host/grokWo
 src/runtime/daimon/install.ts -> src/runtime/daimon/config.ts
 src/runtime/daimon/memory.ts -> src/runtime/daimon/scheduleAuthority.ts
 src/runtime/daimon/operations.ts -> src/runtime/daimon/artifactEvidence.ts
-src/runtime/daimon/recordingSnapshot.ts -> src/compiler/training/rewind/history.ts
 src/runtime/daimon/registration.ts -> src/runtime/daimon/adapter.ts
 src/runtime/daimon/scheduleAuthority.ts -> src/runtime/install.ts
 src/runtime/daimon/training/trial/boot.ts -> src/auth/index.ts
@@ -335,7 +332,6 @@ src/runtime/index.ts -> src/runtime/registry.ts
 src/runtime/index.ts -> src/runtime/trainingCoreInvoker.ts
 src/runtime/index.ts -> src/runtime/wiringSelection.ts
 src/runtime/install.ts -> src/runtime/registry.ts
-src/runtime/legacyRecording.generated.ts -> src/runtime/daimon/recordingSnapshot.ts
 src/runtime/nativeLogin.ts -> src/compiler/buildProject.ts
 src/runtime/nativeLogin.ts -> src/compiler/initProject.ts
 src/runtime/nativeTraining.ts -> src/runtime/nativeTrainingRun.ts
