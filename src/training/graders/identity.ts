@@ -1,5 +1,4 @@
-import { LABELS_DIGEST_SCHEMA } from '../contracts/index.js';
-import { compatibleWireLiteral } from '../contracts/index.js';
+import { LABELS_DIGEST_SCHEMA, compatibleWireLiteral } from '../../shared/trainingLegacy/index.js';
 import { z } from 'zod';
 import { teacherAccuracyFailures } from './calibration/index.js';
 import { teacherPolicyDigest } from './labeling/index.js';

@@ -1,4 +1,4 @@
-import { GRADING_POLICY_VERSION, CALIBRATION_DIGEST_SCHEMA } from '../../contracts/index.js';
+import { GRADING_POLICY_VERSION, CALIBRATION_DIGEST_SCHEMA } from '../../../shared/trainingLegacy/index.js';
 import type { DecisionRequest, DecisionResult, DecisionRequestReceipt } from '../../contracts/grading.js';
 import { allQuestions, decisionModels, expectedOptions, optionsFor, stableDigest, type DecisionQuestion } from '../format/index.js';
 import { planCallAdmission } from '../admission.js';

@@ -1,4 +1,5 @@
-import { hasSubjectBehavior, hasUnadmittedExecution, type TrialReport } from '../trials/index.js';
+import { hasSubjectBehavior, hasUnadmittedExecution } from '../trials/index.js';
+import { type TrialReport } from '../trials/index.js';
 
 export interface TrialRetry {
   failedTrialId: string;

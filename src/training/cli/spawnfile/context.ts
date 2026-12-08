@@ -1,26 +1,10 @@
 import { createHash } from 'node:crypto';
 import { realpathSync } from 'node:fs';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
-import { z } from 'zod';
 import { readCliBytes, readCliText } from '../datasets.js';
+import { spawnfileTrainingContextSchema, type SpawnfileTrainingContext } from '../types.js';
 
-const digest = z.string().regex(/^sha256:[a-f0-9]{64}$/);
-const text = z.string().min(1);
-const source = z.object({ sourcePath: text, destinationPath: text, sha256: digest }).strict();
-const schema = z.object({ version: z.literal('spawnfile.training-context.v1'),
-  producer: z.object({ package: z.literal('spawnfile'), version: text }).strict(),
-  project: z.object({ root: text, manifest: text, sourceDigest: digest }).strict(),
-  agent: z.object({ id: text, name: text, source: text, runtime: text, engine: text.nullable(),
-    model: z.object({ provider: text, name: text, authMethod: text }).strict().nullable() }).strict(),
-  sources: z.array(source).min(1).max(10000),
-  documents: z.array(source.extend({ role: text }).strict()).max(128),
-  skills: z.array(source.extend({ name: text, ref: text, requiresMcp: z.array(text) }).strict()).max(1000),
-  resources: z.array(z.object({ id: text, kind: z.enum(['bundle', 'git', 'volume']), mount: text,
-    mode: z.enum(['mutable', 'readonly']), sharing: z.enum(['per_agent', 'team']),
-    definitionDigest: digest, pin: text.nullable() }).strict()).max(1000),
-  requirements: z.object({ nativeCompilation: z.literal(true), isolatedPreparation: z.literal(true) }).strict(),
-}).strict();
-export type SpawnfileTrainingContext = z.infer<typeof schema>;
+export type { SpawnfileTrainingContext } from '../types.js';
 
 /** Container receipt reader; host composition passes the same context directly. */
 export function readSpawnfileContext(path: string): SpawnfileTrainingContext {
@@ -29,7 +13,7 @@ export function readSpawnfileContext(path: string): SpawnfileTrainingContext {
 
 /** Recheck canonical source bytes for either a container receipt or an in-process context. */
 export function validateSpawnfileContext(value: unknown): SpawnfileTrainingContext {
-  const context = schema.parse(value);
+  const context = spawnfileTrainingContextSchema.parse(value);
   const root = context.project.root;
   if (!isAbsolute(root) || realpathSync(root) !== root) throw new Error('Spawnfile project root must be canonical and absolute');
   const entries = new Map<string, typeof context.sources[number]>();

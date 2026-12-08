@@ -1,28 +1,9 @@
-import { z } from 'zod';
-import type { Grader, Gate } from './grader.js';
-import { identifier, probability, stableDigest } from './common.js';
+import type { Gate, GateQuestion, Grader, Question } from './schema.js';
+import { stableDigest } from './common.js';
 import { sentenceCitationPolicy } from './rows.js';
 
-const predicate = z.union([
-  z.strictObject({ field: z.string().min(1), equals: z.json() }),
-  z.strictObject({ field: z.string().min(1), in: z.array(z.json()).min(1) }),
-]);
-const fields = {
-  id: identifier,
-  level: z.enum(['article', 'paragraph', 'sentence']).default('article'),
-  ask: z.string().min(1).optional(),
-  type: z.enum(['yes-no', 'choice', 'score']),
-  expected: z.union([z.string(), z.number(), z.array(z.string()), z.array(z.number())]),
-  options: z.array(identifier).min(2).max(16).optional(),
-  scale: z.tuple([z.number().int(), z.number().int()]).optional(),
-  reads: z.array(z.string().min(1)),
-  when: z.union([z.string().min(1), predicate]).optional(),
-  not_applicable: probability.default(1),
-};
-export const questionSchema = z.strictObject({ ...fields, weight: z.number().nonnegative().default(1) });
-export const gateQuestionSchema = z.strictObject(fields);
-export type Question = z.infer<typeof questionSchema>;
-export type GateQuestion = z.infer<typeof gateQuestionSchema>;
+export { gateQuestionSchema, questionSchema, type GateQuestion, type Question } from './schema.js';
+
 export type DecisionQuestion = Question | GateQuestion;
 export type Option = string | number;
 

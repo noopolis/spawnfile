@@ -1,4 +1,4 @@
-import { graderProviderRegistry } from '../../contracts/index.js';
+import { graderProviderRegistry } from '../../contracts/grader-providers.js';
 import { createHash } from 'node:crypto';
 import { isAlias, isMap, isScalar, isSeq, parseDocument, type Node } from 'yaml';
 import { z } from 'zod';

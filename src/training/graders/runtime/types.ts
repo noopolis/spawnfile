@@ -1,6 +1,6 @@
 import type { DecisionAccounting, DecisionBackend } from '../../contracts/grading.js';
 import type { InferenceProvider } from '../../contracts/execution.js';
-import type { JudgeCall } from '../../contracts/evaluation.js';
+import type { JudgeCall } from '../../contracts/judging.js';
 import type { Grader } from '../format/index.js';
 import type { CalibrationFile } from '../identity.js';
 import type { GraderResult, GateOutcome } from '../aggregation.js';

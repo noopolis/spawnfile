@@ -4,9 +4,10 @@ import { isDeepStrictEqual } from 'node:util';
 import type { CheckNode, Stage } from '../../contracts/dataset.js';
 import type { EvaluationResult } from '../../contracts/evaluation.js';
 import { combine, evaluatePlan, result, validateMeasurementRepair } from '../../evaluation/index.js';
-import { freezeCriteria } from '../training/index.js';
-import type { recoverMeasurement } from '../training/index.js';
-import { capturedTrial, type RescoreReport } from '../replay/index.js';
+import { freezeCriteria } from '../criteria.js';
+import type { recoverMeasurement } from '../recovery.js';
+import { capturedTrial } from '../replay/index.js';
+import { type RescoreReport } from '../replay/index.js';
 
 type RecoveryInput = Parameters<typeof recoverMeasurement>[0];
 export interface RepairedMeasurement extends RescoreReport {

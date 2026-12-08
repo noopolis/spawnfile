@@ -1,4 +1,5 @@
-import { compatibleWireLiteral, graderProvider, graderProviderRegistry } from '../../contracts/index.js';
+import { compatibleWireLiteral } from '../../../shared/trainingLegacy/index.js';
+import { graderProvider, graderProviderRegistry } from '../../contracts/grader-providers.js';
 import { z } from 'zod';
 import { checkBinding, identifier, parseSchema, parseYaml, probability } from '../format/index.js';
 import type { CheckTemplates } from '../decomposition/index.js';

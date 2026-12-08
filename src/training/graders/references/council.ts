@@ -1,6 +1,6 @@
-import { COUNCIL_WINDOW_OPTION_KEY } from '../../../shared/trainingLegacy/index.js';
-import { COUNCIL_SEED, graderProviderRegistry } from '../../contracts/index.js';
-import type { InferenceFailureKind } from '../../contracts/index.js';
+import { COUNCIL_WINDOW_OPTION_KEY, COUNCIL_SEED } from '../../../shared/trainingLegacy/index.js';
+import { graderProviderRegistry } from '../../contracts/grader-providers.js';
+import type { InferenceFailureKind } from '../../contracts/execution.js';
 import { randomBytes } from 'node:crypto';
 import { stableDigest } from '../format/index.js';
 import type { CheckInstance } from '../decomposition/index.js';

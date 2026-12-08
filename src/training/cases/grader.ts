@@ -5,7 +5,7 @@ import { allQuestions, parseCalibrationJson, parseGraderYaml, sha256, validateGr
 import { checkBinding, parseYaml } from '../graders/format/index.js';
 import { parseAtomicGrader, validateAtomicTemplates } from '../graders/atomic/index.js';
 import { parseCheckTemplatesYaml } from '../graders/decomposition/index.js';
-import type { PlanResolution } from './plans.js';
+import type { PlanResolution } from './plan-resolution.js';
 import { fail, fields, object, safePath, string } from './validation.js';
 
 export interface GraderBinding {

@@ -14,3 +14,7 @@ Test mutations, ambiguous mappings, unsupported execution and canonical identity
 Population trial sizing belongs to the shared training budget resolver after
 datasets are loaded. Integration optimizer settings must reach the same resolver
 in dry-run and execution; test a complete declared search with a fake native host.
+
+`../types.ts` owns the training-context receipt schema and its type, so the
+CLI's shared shapes stay below every command module. `context.ts` reads and
+verifies receipts.

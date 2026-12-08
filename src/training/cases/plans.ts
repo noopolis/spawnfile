@@ -2,24 +2,16 @@ import { isTextSelector, textSelectors } from './text-checks.js';
 import { resolveGraderCheck } from './grader.js';
 import { resolveQuestionnaire } from './questionnaire.js';
 import { createHash } from 'node:crypto';
-import { checkFeedbackLevels, type CheckNode, type Dataset, type DatasetRegistry, type LiveCheck, type Stage } from '../contracts/dataset.js';
+import { checkFeedbackLevels, type CheckNode, type Dataset, type LiveCheck, type Stage } from '../contracts/dataset.js';
 import { builtinEvaluatorDefinitions } from './builtin-evaluators.js';
 import { compileJsonSchema } from './json-schema.js';
 import { validateBindingReferences } from './turn-bindings.js';
 import { checkShape } from './check-schema.js';
 import { fail, object, oneOf, string } from './validation.js';
+import type { PlanResolution } from './plan-resolution.js';
 
-export interface PlanResolution {
-  registry: DatasetRegistry;
-  sourceName?: string;
-  resolvingGrader?: boolean;
-  versions: Record<string, string>;
-  artifacts?: ReadonlySet<string>;
-  criterionFileDigests?: Record<string, string>;
-  criterionFiles?: Map<string, Uint8Array>;
-  questionnaireCalls?: Record<string, Record<string, number>>;
-  readCriterionFile?: (path: string) => string | Uint8Array;
-}
+export type { PlanResolution } from './plan-resolution.js';
+
 interface Nature { mechanical: boolean; incremental: boolean; stopProof: boolean }
 interface Expanded { node: CheckNode; nature: Nature }
 function combine(values: Nature[]): Nature {

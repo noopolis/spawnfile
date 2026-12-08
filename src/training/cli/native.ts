@@ -1,5 +1,7 @@
 import type { InferenceProviderRegistry } from '../contracts/index.js';
-import { judgeVersions, createTrainingInference, prepareJudgeCaches } from './training/index.js';
+import { judgeVersions } from './configuration.js';
+import { createTrainingInference } from './training/inference.js';
+import { prepareJudgeCaches } from './training/cache.js';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { resolveSubjectAdapter } from '../subjects/index.js';

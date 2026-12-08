@@ -1,3 +1,5 @@
+import type { JudgeCall } from '../../contracts/judging.js';
+import type { DecisionRequestReceipt } from '../../contracts/grading.js';
 import type { Usage } from '../../contracts/execution.js';
 
 export interface Range { low: number; high: number }
@@ -44,4 +46,24 @@ export interface CostAssumptions {
   optimizer: TokenAssumption;
   /** Named routes can override broad defaults. */
   judges?: Record<string, TokenAssumption>;
+}
+
+export interface CostEntry {
+  id: string;
+  role: 'subject' | 'judge' | 'optimizer' | 'unattributed';
+  name: string;
+  trialId?: string;
+  model: string | null;
+  modelBasis: 'requested-assumption' | 'provider-reported' | 'unknown';
+  requestedModel?: string;
+  providerId?: string;
+  responseRoute?: string | null;
+  outcome: string;
+  usage: Usage | null;
+  valuation: CostValuation;
+  /** Evidence reports, not an inferred list of distinct calls or summable deltas. */
+  observedUsageReports?: { location: string; usage: Usage[] }[];
+  judgeCallVersions?: JudgeCall[];
+  decisionReceipt?: DecisionRequestReceipt;
+  decisionReceiptVersions?: DecisionRequestReceipt[];
 }

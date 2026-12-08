@@ -1,6 +1,6 @@
 import type { CheckNode } from '../contracts/dataset.js';
 import { bankContexts, bankJudges, parseBank } from '../questionnaire/index.js';
-import type { PlanResolution } from './plans.js';
+import type { PlanResolution } from './plan-resolution.js';
 import { fail, object } from './validation.js';
 
 /** A bank is validated where it is frozen: every judge it names must be a declared route, every context bound. */

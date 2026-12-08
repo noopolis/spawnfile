@@ -1,6 +1,7 @@
 import type { EvaluationResult, PlanEvaluation } from '../../contracts/evaluation.js';
 import type { DataMap, ResolvedRecord } from '../../contracts/dataset.js';
-import { criteriaFeedback, feedbackLevels, ladderFeedback, type Levels } from '../verifiers/index.js';
+import { criteriaFeedback, feedbackLevels, type Levels } from '../verifiers/index.js';
+import { ladderFeedback } from '../verifiers/index.js';
 import type { TrialReport } from '../trials/index.js';
 import type { AtomicFeedback } from '../../graders/atomic/index.js';
 import { createHash } from 'node:crypto';

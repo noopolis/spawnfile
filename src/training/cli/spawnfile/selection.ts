@@ -1,5 +1,5 @@
 import type { InferenceProviderRegistry } from '../../contracts/index.js';
-import { judgeVersions } from '../training/index.js';
+import { judgeVersions } from '../configuration.js';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { snapshotCandidate, type ResourceMapping } from '../../candidates/index.js';

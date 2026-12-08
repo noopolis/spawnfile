@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { combine, evaluatePlan, result } from '../../evaluation/index.js';
-import { freezeCriteria } from '../training/index.js';
+import { freezeCriteria } from '../criteria.js';
 import { capturedTrial } from './source.js';
 import type { TrialReport } from '../trials/index.js';
 import type { RescoreOptions, RescoreReport } from './types.js';

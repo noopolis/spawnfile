@@ -6,7 +6,8 @@ import { capturedTrial } from './source.js';
 import { createHash } from 'node:crypto';
 import { parseDatasetYaml, resolveDataset, projectDatasetCost, type CostDataset } from '../../cases/index.js';
 import { planTrainingCost } from '../costs/index.js';
-import { runStoredTrial, type StoredTrialOptions } from '../trials/index.js';
+import { type StoredTrialOptions } from '../trials/index.js';
+import { runStoredTrial } from '../stored.js';
 import { validateCandidate, deriveAuthoredCandidate, type CandidateManifest } from '../../candidates/index.js';
 
 const digestBytes = (bytes: string) => `sha256:${createHash('sha256').update(bytes).digest('hex')}`;

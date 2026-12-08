@@ -2,7 +2,7 @@ import { canonicalWireId } from '../../contracts/index.js';
 import { testRepeatCount, validationRepeatCount } from '../../contracts/training-config.js';
 import type { CheckNode, ResolvedDataset } from '../../contracts/dataset.js';
 import { builtinEvaluatorDefinitions, validateCostDatasetSplit, projectDatasetCost, type CostDataset, type CostRecord } from '../../cases/index.js';
-import { resolveTrainingPartitions } from '../training/index.js';
+import { resolveTrainingPartitions } from '../partition.js';
 import { resolveCostAssumptions } from './assumptions.js';
 import { valueUsage } from './valuation.js';
 import type { CostAssumptions, ModelPrice, Range, TokenAssumption } from './types.js';

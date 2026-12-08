@@ -7,7 +7,7 @@ import { candidateComponents, deriveCandidate } from '../../candidates/index.js'
 import type { ResolvedDataset } from '../../contracts/dataset.js';
 import { hydrateEvaluationJson, openExperimentStore, type ExperimentStore } from '../../storage/index.js';
 import { capturedTrial } from '../replay/index.js';
-import { trainingDigest } from '../training/index.js';
+import { trainingDigest } from '../digest.js';
 import type { TrialReport } from '../trials/index.js';
 import type { MeasurementRepairReceipt } from './receipt.js';
 import { repairDigest } from './receipt.js';

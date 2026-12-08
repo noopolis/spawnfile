@@ -1,4 +1,4 @@
-import { COUNCIL_PROMPT_VERSION } from '../../contracts/index.js';
+import { COUNCIL_PROMPT_VERSION } from '../../../shared/trainingLegacy/index.js';
 import { parseDocument } from 'yaml';
 import { stableDigest } from '../format/index.js';
 import type { CheckInstance } from '../decomposition/index.js';

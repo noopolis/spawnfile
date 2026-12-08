@@ -3,7 +3,7 @@ import type { EvaluationResult, PlanEvaluation } from '../../contracts/evaluatio
 import type { DecisionRequestReceipt } from '../../contracts/grading.js';
 import type { TrialReport } from '../trials/index.js';
 import type { RescoreReport } from '../replay/index.js';
-import type { CostEntry } from './report.js';
+import type { CostEntry } from './types.js';
 
 /** Originating request identity survives check aliases and selective measurement repair. */
 export function decisionCostEntries(trials: readonly TrialReport[], rescores: readonly RescoreReport[] = []): CostEntry[] {

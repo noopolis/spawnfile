@@ -1,6 +1,6 @@
-import { compatibleWireLiteral } from '../../contracts/index.js';
+import { compatibleWireLiteral } from '../../../shared/trainingLegacy/index.js';
 import { z } from 'zod';
-import type { JudgeCall } from '../../contracts/evaluation.js';
+import type { JudgeCall } from '../../contracts/judging.js';
 import { decompositionSchema } from '../decomposition/index.js';
 import type { AtomicGradeResult } from './types.js';
 

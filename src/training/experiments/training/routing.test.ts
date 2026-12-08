@@ -216,7 +216,7 @@ it.each(['quota', 'invalid-response'] as const)('resumes real DSPy after %s usin
   expect(report.rescores![0]).toMatchObject({ schema: 'spawnfile.training.rescore.v1', runId: report.trials[0]!.id, status: 'pass' });
   expect(report.optimizer.provenance.captures).toEqual([{ caseId: 'validation', split: 'validation', captureId: report.trials[0]!.id }]);
   expect(report.heldOut[0]!.meanScore).toBe(1);
-  const { recoverMeasurement } = await import('./recovery.js');
+  const { recoverMeasurement } = await import('../recovery.js');
   const recovery = { options, dataset: options.validation!, report: report.trials[0]!, evaluation: options.native.evaluation,
     reserve: async (): Promise<string> => { throw new Error('must not reserve settled rescore'); } };
   expect((await recoverMeasurement({ ...recovery, pendingRescoreId: report.rescores![0]!.id }))!.id).toBe(report.rescores![0]!.id);
@@ -237,7 +237,7 @@ it.each(['quota', 'invalid-response'] as const)('resumes real DSPy after %s usin
 
 it('bounds recovery reservations cumulatively and cannot mutate a frozen selection or trust missing shutdown', async () => {
   const { TrainingCheckpoint } = await import('./checkpoint.js');
-  const { recoverStoredReport, recoverMeasurement } = await import('./recovery.js');
+  const { recoverStoredReport, recoverMeasurement } = await import('../recovery.js');
   const { options } = await fixture(provider('judge', async () => judgment()));
   baselineOptimizer();
   const report = await trainAgent(options);

@@ -2,11 +2,11 @@ import { expect, it, vi } from 'vitest';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { snapshotCandidate } from '../../candidates/index.js';
-import { openExperimentStore } from '../../storage/index.js';
-import { parseDatasetYaml, resolveDataset, resolveDatasetForCost } from '../../cases/index.js';
-import { createEvaluationRegistry } from '../../evaluation/index.js';
-import type { SubjectAdapter } from '../../contracts/execution.js';
+import { snapshotCandidate } from '../candidates/index.js';
+import { openExperimentStore } from '../storage/index.js';
+import { parseDatasetYaml, resolveDataset, resolveDatasetForCost } from '../cases/index.js';
+import { createEvaluationRegistry } from '../evaluation/index.js';
+import type { SubjectAdapter } from '../contracts/execution.js';
 import { runStoredTrial, type StoredTrialOptions } from './stored.js';
 
 it('runs candidate bytes in a native workspace and persists a protected replayable report', async () => {
