@@ -9,7 +9,7 @@ director:
   model: opus
   style: [keep scenes short, let small talk carry the tension, end on a choice]
 judge: { model: opus }
-limits: { episode_turns: 16, quiet_ticks: 3 }
+limits: { episode_turns: 20, quiet_ticks: 3 }
 places:
   desks:
     description: Long shared desks under the hall's steel roof trusses.

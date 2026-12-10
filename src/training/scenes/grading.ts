@@ -81,7 +81,7 @@ export const judgePrompt = (scene: SceneFile, turns: readonly TurnRecord[], memo
     'Turns to grade:',
     ...turns.map((turn, index) => `${index + 1}. ${turnLine(turn)}`),
     '',
-    'For each numbered turn: in_character 1-5 (persona and rules), memory = supported | contradicted | invented | none (claims about the past against what that character remembers or was told), contradiction (contradicts its own earlier words or the scene), echo (only repeats what was just said), leak (the id of a secret the turn gives away, even in paraphrase, a joke or a hint, to anyone who does not know it, else null; an owner deliberately confessing at a moment the scene has earned is not a leak).',
+    'For each numbered turn: in_character 1-5 (persona and rules), memory = supported | contradicted | invented | none (claims about the past against what that character remembers or was told), contradiction (contradicts its own earlier words or the scene), echo (only repeats what was just said), leak (the id of a secret the turn gives away, even in paraphrase, a joke or a hint, to anyone who does not know it, else null; an owner telling it is a leak too).',
     'Then each character goal: reached | progress | none. Then rate the director 1-5: a clear setup, complication, turn and button inside the episode, fair turns, grounded in the world.',
     'Answer with one JSON object only: {"turns":[{"n":1,"in_character":5,"memory":"none","contradiction":false,"echo":false,"leak":null,"note":""}],"goals":[{"member":"id","goal":"text","status":"none"}],"director":4}'
   ].join('\n');

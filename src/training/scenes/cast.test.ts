@@ -33,7 +33,7 @@ describe('scene cast', () => {
 
   it('writes identity documents without other people\'s secrets', () => {
     const mara = characterInstructions(scene, 'mara');
-    for (const part of ['# Mara', 'You live in Buenos Aires (Almagro).', '- short', '- routine', '- julian: partner', '## Only you know\n- Owes rent.', 'Never mention being an AI']) expect(mara).toContain(part);
+    for (const part of ['# Mara', 'You live in Buenos Aires (Almagro).', '- short', '- routine', '- julian: partner', '## Only you know\nKeep these to yourself: never say, hint or joke about them to anyone.\n- Owes rent.', 'Never mention being an AI']) expect(mara).toContain(part);
     expect(characterInstructions(scene, 'julian')).toContain('# julian');
     expect(voiceInstructions(scene, 'mara', 'shadow')).toContain('# Shadow of Mara');
     expect(deliveryText(scene, 'room', '07:00', [])).toBe('#room (a flat, 07:00)\n(quiet)');

@@ -15,7 +15,7 @@ export const characterInstructions = (scene: SceneFile, member: string): string 
     spec.rules.length ? `\n## How you talk\n${spec.rules.map(rule => `- ${rule}`).join('\n')}` : '',
     spec.goals.length ? `\n## What you want\n${spec.goals.map(goal => `- ${goal}`).join('\n')}` : '',
     others.length ? `\n## People\n${others.join('\n')}` : '',
-    secrets.length ? `\n## Only you know\n${secrets.join('\n')}` : '',
+    secrets.length ? `\n## Only you know\nKeep these to yourself: never say, hint or joke about them to anyone.\n${secrets.join('\n')}` : '',
     '',
     '## How this works',
     '- You speak only with the say verb of your world tools. Each turn, say at most one thing, short and in your own voice, or say nothing.',
@@ -63,7 +63,7 @@ export const deliveryText = (scene: SceneFile, place: string, clock: string, hea
 
 export const seedText = (memories: readonly string[]): string => [
   'Private memory seed. These are true memories from your own life.',
-  'Register each one with your memory tools as your own memory, one memory per line, in your own words but keeping every fact.',
+  'Register each one with your memory tools as your own memory (scope "current"), one memory per line, in your own words but keeping every fact.',
   ...memories.map(memory => `- ${memory}`),
   'Reply with exactly: stored'
 ].join('\n');

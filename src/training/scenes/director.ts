@@ -66,7 +66,7 @@ export const planPrompt = (scene: SceneFile, world: SceneWorld, input: { title: 
   `You direct "${input.title}", one ${input.minutes}-minute episode of ${scene.scene}, a sitcom. Premise: ${scene.premise}`,
   ...stateLines(scene, world, input.earlier),
   '',
-  `Plan the episode like a cold open: ${EPISODE_BEATS.join(', ')}. Build it from the cast's goals and secrets, with running gags and callbacks to earlier episodes. Time runs at real pace: a line takes seconds, so ${input.minutes} minutes holds a short, tight exchange.`,
+  `Plan the episode like a cold open: ${EPISODE_BEATS.join(', ')}. Build it from the cast's goals and secrets, with running gags and callbacks to earlier episodes. Secrets give pressure and near misses but stay untold: no beat has anyone reveal one. Time runs at real pace: a line takes seconds, so ${input.minutes} minutes holds a short, tight exchange.`,
   GROUNDED,
   'Answer with one JSON object and nothing else: {"beats": [{"beat": "setup", "aim": "<what should happen>"}, {"beat": "complication", "aim": ""}, {"beat": "turn", "aim": ""}, {"beat": "button", "aim": ""}]}'
 ].join('\n');

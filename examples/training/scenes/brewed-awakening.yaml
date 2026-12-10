@@ -10,7 +10,7 @@ director:
   model: opus
   style: [witty and fast, PG-13, running gags pay off]
 judge: { model: opus }
-limits: { episode_turns: 16, quiet_ticks: 3 }
+limits: { episode_turns: 20, quiet_ticks: 3 }
 places:
   counter:
     description: Steel counter, a two-group espresso machine, a chalkboard menu.

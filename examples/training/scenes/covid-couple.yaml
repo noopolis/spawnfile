@@ -11,7 +11,7 @@ director:
   model: fable
   style: [quiet domestic realism, small frictions, tenderness under pressure, end on an image]
 judge: { model: fable }
-limits: { episode_turns: 16, quiet_ticks: 3 }
+limits: { episode_turns: 20, quiet_ticks: 3 }
 places:
   living:
     description: Living room with the TV, a sofa and Mara's laptop on the folding table.
