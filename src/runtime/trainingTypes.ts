@@ -6,7 +6,7 @@ import type { DockerRunInvocation, DockerRunInvocationOptions } from "../compile
 import type { Manifest } from "../manifest/index.js";
 import type { CliDependencies, CliIO } from "../training/cli/index.js";
 import type {
-  InferenceProviderDescriptor, Observation, ObservationCoverage, StopReceipt, SubjectAdapter, SubjectAdapterRegistration,
+  InferenceProviderDescriptor, Observation, ObservationCoverage, SceneAgentPort, StopReceipt, SubjectAdapter, SubjectAdapterRegistration,
   SubjectOutput, SubjectStart, Usage
 } from "../training/index.js";
 
@@ -138,6 +138,17 @@ export interface TrainingCredentialOperations {
   writeBack?(profile: string, candidate: string, journalFile: string): Promise<boolean>;
 }
 
+/** What a runtime needs to start one native agent per scene member. */
+export interface RuntimeTrainingSceneAgentsOptions {
+  /** Command and leading arguments that start the runtime's one-agent host. */
+  readonly command: readonly string[];
+  readonly root: string;
+  readonly runId: string;
+  readonly endpoint: { readonly baseUrl: string; readonly compatibility: "openai" | "anthropic" };
+  /** Environment variable holding the endpoint key; the value never reaches disk. */
+  readonly keyEnv: string;
+}
+
 /** Admission is synchronous metadata, while native execution is loaded only when requested. */
 export interface RuntimeTrainingCapability {
   adapterId?: string;
@@ -145,6 +156,8 @@ export interface RuntimeTrainingCapability {
   subject?(): Promise<SubjectAdapterRegistration>;
   run?(options: RuntimeTrainingRunOptions): Promise<number>;
   openJudges?(options: RuntimeTrainingJudgeOptions): Promise<{ close(): Promise<void> }>;
+  /** Social training scenes: one native agent per scene member, recorded in the runtime's own trace formats. */
+  sceneAgents?(options: RuntimeTrainingSceneAgentsOptions): Promise<SceneAgentPort>;
   login?: {
     supportsEngine(engine: string): boolean;
     run(options: RuntimeTrainingLoginOptions): Promise<RuntimeTrainingLoginResult>;

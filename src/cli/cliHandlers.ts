@@ -53,6 +53,7 @@ import type { listRuntimeAdapters } from "../runtime/index.js";
 import type { loginTrainingRealm } from "./trainingBooted.js";
 import type { runTraining } from "./trainingExecution.js";
 import type { runTrainingRegrade } from "./trainingRegrade.js";
+import type { runTrainingScene } from "./trainingScene.js";
 import type { CliRenderEnvironment, CliStreams } from "./cliTypes.js";
 
 /** Every injectable command implementation and the options `runCli` normalizes. */
@@ -64,6 +65,7 @@ export interface CliHandlers {
   materializeTrainingMoment: typeof materializeTrainingMoment;
   runTraining: typeof runTraining;
   runTrainingRegrade: typeof runTrainingRegrade;
+  runTrainingScene: typeof runTrainingScene;
   buildCompilePlan: typeof buildCompilePlan; buildOrganizationView: typeof buildOrganizationView;
   buildProject: typeof buildProject; compileProject: typeof compileProject;
   publishProject: typeof publishProject;

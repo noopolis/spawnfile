@@ -19,3 +19,7 @@ refuses. No host engine CLI and no personal login is ever used.
 the existing council policy. The adapter registers them through
 `../trainingCapability.ts` and loads them when training composition asks.
 The trial hosts implement live runs, judge sessions and volume-held login.
+
+`scenes/` runs social training scenes outside that rule: each scene agent is a
+Daimon native one-agent host process (see `scenes/AGENTS.md`), because only the
+native Pi path writes the raw capture, turn trace and world trajectory formats.

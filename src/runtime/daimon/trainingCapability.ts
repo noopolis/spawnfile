@@ -6,6 +6,7 @@ export const daimonTraining: RuntimeTrainingCapability = {
   subject: async () => (await import("./training/index.js")).daimonTrainingSubject,
   run: async (options) => (await import("./training/trial/runTraining.js")).runDaimonTraining(options),
   openJudges: async (options) => (await import("./training/trial/run.js")).openTrainingRun({ ...options, scratch: "booted-judges" }),
+  sceneAgents: async (options) => new (await import("./training/scenes/index.js")).NativeSceneAgents(options),
   login: {
     supportsEngine: (engine) => getDaimonEngineDescriptor(engine)?.auth.staging === "secret-service",
     run: async (options) => (await import("./training/trial/index.js")).loginSubscriptionRealm(options)
