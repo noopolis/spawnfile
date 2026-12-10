@@ -20,3 +20,4 @@ export { renderQuestionnaireMarkdown, parseBank, summarizeQuestionnaire } from '
 export type { QuestionBank, QuestionnaireResult, QuestionnaireSummary } from './questionnaire/index.js';
 export type { CriticReview, CriticGateReport } from './critic/index.js';
 export { regradeWithDataset } from './cli/index.js';
+export * from './scenes/index.js';

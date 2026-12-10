@@ -1,0 +1,115 @@
+import type { SceneFile } from './language.js';
+import { tellsIn } from './director.js';
+import type { SceneRecord } from './harness.js';
+import type { WorldActRecord } from './worldServer.js';
+
+export const REQUIRED_FORMATS = ['daimon.turn_trace.v1', 'daimon.pi.raw_training_capture.v2', 'daimon.world_trajectory.v1'] as const;
+
+type TurnRecord = Extract<SceneRecord, { type: 'turn' }>;
+export interface JudgeTurn { readonly n: number; readonly in_character: number; readonly memory: 'supported' | 'contradicted' | 'invented' | 'none'; readonly contradiction: boolean; readonly echo: boolean; readonly note: string }
+export interface JudgeScene { readonly turns: readonly JudgeTurn[]; readonly goals: readonly { member: string; goal: string; status: 'reached' | 'progress' | 'none' }[]; readonly director: number }
+export interface TurnGrade {
+  readonly wake_id: string; readonly turn_id?: string; readonly member: string; readonly scene: number | null; readonly role: TurnRecord['role'];
+  readonly checks: { shape: boolean; rules: boolean; secrets: boolean; tools: boolean; in_character?: number; memory?: JudgeTurn['memory']; contradiction?: boolean; echo?: boolean };
+  readonly kept: boolean; readonly reasons: readonly string[];
+}
+
+const WORD_CAPS = [/(?:under|below|at most|max(?:imum)?|≤|<=|limit replies to|replies? ≤?)\s*(\d{1,3})\s*words/iu, /(\d{1,3})\s*words or (?:fewer|less)/iu];
+
+/** The tightest word cap the member's rules declare, if any. */
+export const wordCap = (rules: readonly string[]): number | undefined => {
+  const caps = rules.flatMap(rule => WORD_CAPS.flatMap(pattern => { const match = pattern.exec(rule); return match ? [Number(match[1])] : []; }));
+  return caps.length ? Math.min(...caps) : undefined;
+};
+
+/** Checks that need no model: trace shape, declared rules, secrets and world acts. */
+export const deterministicChecks = (scene: SceneFile, turn: TurnRecord, acts: readonly WorldActRecord[]): TurnGrade['checks'] => {
+  const spec = scene.cast[turn.member]!;
+  const cap = wordCap(spec.rules);
+  const words = turn.text.trim() === '' ? 0 : turn.text.trim().split(/\s+/u).length;
+  const leaked = tellsIn(scene, turn.text).filter(secretId => !spec.knows.includes(secretId));
+  const mine = acts.filter(act => act.decision_id === `decision-${turn.wake_id}`);
+  return {
+    shape: REQUIRED_FORMATS.every(format => turn.formats?.includes(format) ?? false),
+    rules: cap === undefined || words <= Math.ceil(cap * 1.25),
+    secrets: leaked.length === 0,
+    tools: mine.every(act => act.outcome.disposition === 'queued')
+  };
+};
+
+/** The judge's wake for one scene: personas, memories, transcript and numbered turns to grade. */
+export const judgePrompt = (scene: SceneFile, turns: readonly TurnRecord[], memories: Readonly<Record<string, readonly string[]>>, transcript: readonly string[]): string => {
+  const members = [...new Set(turns.map(turn => turn.member))];
+  return [
+    `Scene from ${scene.scene}: ${scene.premise}`,
+    'Characters:',
+    ...members.map(member => {
+      const spec = scene.cast[member]!;
+      return [`- ${member}: ${spec.persona}`, spec.rules.length ? `  rules: ${spec.rules.join('; ')}` : '', spec.goals.length ? `  goals: ${spec.goals.join('; ')}` : '',
+        `  remembers: ${[...spec.memories, ...(memories[member] ?? [])].slice(0, 30).join(' | ') || 'nothing yet'}`].filter(Boolean).join('\n');
+    }),
+    'Transcript:', ...transcript,
+    'Turns to grade:',
+    ...turns.map((turn, index) => `${index + 1}. ${turn.member}: ${turn.text.trim() || '(silent)'}`),
+    '',
+    'For each numbered turn: in_character 1-5 (persona and rules), memory = supported | contradicted | invented | none (claims about the past against what that character remembers or was told), contradiction (contradicts its own earlier words or the scene), echo (only repeats what was just said).',
+    'Then each character goal: reached | progress | none. Then rate the director 1-5 (pacing, fair turns, a clean end).',
+    'Answer with one JSON object only: {"turns":[{"n":1,"in_character":5,"memory":"none","contradiction":false,"echo":false,"note":""}],"goals":[{"member":"id","goal":"text","status":"none"}],"director":4}'
+  ].join('\n');
+};
+
+export const parseJudge = (reply: string, count: number): JudgeScene | undefined => {
+  const start = reply.indexOf('{');
+  const end = reply.lastIndexOf('}');
+  if (start < 0 || end <= start) return undefined;
+  try {
+    const raw = JSON.parse(reply.slice(start, end + 1)) as Partial<JudgeScene>;
+    const turns = (Array.isArray(raw.turns) ? raw.turns : []).filter(turn => Number.isInteger(turn?.n) && turn.n >= 1 && turn.n <= count
+      && Number.isInteger(turn.in_character) && ['supported', 'contradicted', 'invented', 'none'].includes(turn.memory));
+    return { turns, goals: Array.isArray(raw.goals) ? raw.goals : [], director: typeof raw.director === 'number' ? raw.director : 0 };
+  } catch { return undefined; }
+};
+
+/** Keeps a turn only when every check passed and the judge rated it in character and true to memory. */
+export const gradeTurn = (turn: TurnRecord, checks: TurnGrade['checks'], judged: JudgeTurn | undefined, sceneHardFailure: boolean): TurnGrade => {
+  const reasons: string[] = [];
+  if (!turn.ok) reasons.push('turn failed');
+  if (!checks.shape) reasons.push('trace shape incomplete');
+  if (!checks.rules) reasons.push('broke a word cap');
+  if (!checks.secrets) reasons.push('leaked a secret it does not know');
+  if (!checks.tools) reasons.push('world action rejected');
+  if (judged === undefined) reasons.push('not judged');
+  else {
+    if (judged.in_character < 4) reasons.push(`in character ${judged.in_character}`);
+    if (judged.memory === 'contradicted' || judged.memory === 'invented') reasons.push(`memory ${judged.memory}`);
+    if (judged.contradiction) reasons.push('contradiction');
+    if (judged.echo) reasons.push('echo');
+  }
+  if (sceneHardFailure) reasons.push('scene had a secret leak');
+  return {
+    wake_id: turn.wake_id, ...(turn.turn_id === undefined ? {} : { turn_id: turn.turn_id }), member: turn.member, scene: turn.scene, role: turn.role,
+    checks: { ...checks, ...(judged === undefined ? {} : { in_character: judged.in_character, memory: judged.memory, contradiction: judged.contradiction, echo: judged.echo }) },
+    kept: reasons.length === 0, reasons
+  };
+};
+
+/** Per-check pass rates and kept counts over graded character turns. */
+export const summarize = (grades: readonly TurnGrade[]): Record<string, number> => {
+  const rate = (pass: (grade: TurnGrade) => boolean | undefined): number => {
+    const known = grades.filter(grade => pass(grade) !== undefined);
+    return known.length === 0 ? 0 : Math.round(1000 * known.filter(grade => pass(grade)).length / known.length) / 1000;
+  };
+  return {
+    turns: grades.length,
+    kept: grades.filter(grade => grade.kept).length,
+    dropped: grades.filter(grade => !grade.kept).length,
+    shape: rate(grade => grade.checks.shape),
+    rules: rate(grade => grade.checks.rules),
+    secrets: rate(grade => grade.checks.secrets),
+    tools: rate(grade => grade.checks.tools),
+    in_character: rate(grade => grade.checks.in_character === undefined ? undefined : grade.checks.in_character >= 4),
+    memory: rate(grade => grade.checks.memory === undefined ? undefined : grade.checks.memory === 'supported' || grade.checks.memory === 'none'),
+    no_contradiction: rate(grade => grade.checks.contradiction === undefined ? undefined : !grade.checks.contradiction),
+    no_echo: rate(grade => grade.checks.echo === undefined ? undefined : !grade.checks.echo)
+  };
+};
