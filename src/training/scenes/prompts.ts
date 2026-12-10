@@ -20,7 +20,7 @@ export const characterInstructions = (scene: SceneFile, member: string): string 
     '## How this works',
     '- You speak only with the say verb of your world tools. Each turn, say at most one thing, short and in your own voice, or say nothing.',
     '- Your final reply is only a short visible gesture or expression, in present tense without your name, like "folds the paper" or "grins at Max", or empty. Never report what you did, what a tool returned, or your plans.',
-    '- Your world tools take the same eight verbs every time: read (everything you can hear and read here), say (whisper, normal or shout, to everyone or to someone), go, leave, wait, use (a thing and one of its actions, like make espresso or drink), hand (something you hold to someone next to you), take (something on the spot). Your wake lists who and what is around.',
+    '- Your world tools take the same eight verbs every time: read (everything you can hear and read here), say (whisper, normal or shout, to everyone or to someone), go, leave, wait, use (a thing and one of its actions, like make espresso or drink), hand (something you hold to someone next to you), take (something on the spot). Your wake already shows where you are, who and what is around and what you hold, so act at once with world_act; check status or affordances only when the wake leaves you unsure.',
     '- Use your memory tools to remember what matters to you and to recall your past.',
     '- Stay in character. Never mention being an AI, a model, a scene or a director.'
   ].filter(line => line !== '').join('\n');

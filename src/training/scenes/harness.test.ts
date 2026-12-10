@@ -30,7 +30,7 @@ schedule:
 type Reply = (spec: SceneAgentSpec, wake: SceneWake) => string;
 
 /** A scripted port: replies by agent, and characters move once through the real world protocol. */
-const scriptedPort = (reply: Reply, wakes: SceneWake[] = []): SceneAgentPort => ({
+const scriptedPort = (reply: Reply, wakes: SceneWake[] = [], fresh: string[] = []): SceneAgentPort => ({
   start: spec => Promise.resolve({
     async wake(wake: SceneWake) {
       wakes.push(wake);
@@ -40,6 +40,7 @@ const scriptedPort = (reply: Reply, wakes: SceneWake[] = []): SceneAgentPort => 
       }
       return { ok: true, text: reply(spec, wake), turnId: `turn-${wake.id}`, formats: ['x'], tokens: { input: 10, output: 5, cached: 0 }, durationMs: 1 };
     },
+    fresh: () => { fresh.push(spec.id); return Promise.resolve(); },
     stop: () => Promise.resolve()
   })
 });
@@ -76,7 +77,8 @@ describe('scene harness', () => {
 
   it('runs seeds, scenes, spontaneous turns, tired wakes, cues and dreams', async () => {
     const wakes: SceneWake[] = [];
-    const { status, records, spent } = await run(scriptedPort((spec, wake) => spec.id === 'director' ? '{"next":"b","events":[],"end":false,"beat":"setup","inner":true}' : wake.kind === 'manual' ? 'stored' : `${spec.id} speaks`, wakes), { days: 2 });
+    const fresh: string[] = [];
+    const { status, records, spent } = await run(scriptedPort((spec, wake) => spec.id === 'director' ? '{"next":"b","events":[],"end":false,"beat":"setup","inner":true}' : wake.kind === 'manual' ? 'stored' : `${spec.id} speaks`, wakes, fresh), { days: 2 });
     expect(status).toBe('completed');
     const turns = records.filter((entry): entry is Extract<SceneRecord, { type: 'turn' }> => entry.type === 'turn');
     expect(turns.filter(entry => entry.role === 'seed').map(entry => entry.member)).toEqual(['a']);
@@ -90,6 +92,7 @@ describe('scene harness', () => {
     expect(turns.find(entry => entry.member === 'b' && entry.role === 'character')).toMatchObject({ acts: [{ affordance: 'say', target: 'everyone', input: { text: 'Morning.' } }], said: ['Morning.'], turn_id: expect.any(String), formats: ['x'] });
     expect(turns.some(entry => entry.wake_text.includes('You feel tired.'))).toBe(true);
     expect(spent).toBe(turns.length * 15);
+    expect(fresh.filter(id => id === 'director')).toHaveLength(records.filter(entry => entry.type === 'scene_open').length);
   });
 
   it('lets the director call a scene, stay quiet and end it', async () => {

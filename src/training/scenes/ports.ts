@@ -36,6 +36,8 @@ export interface SceneTurnResult {
 
 export interface SceneAgent {
   wake(event: SceneWake): Promise<SceneTurnResult>;
+  /** Starts the next wake on a new conversation; durable memory stays. Each scene opens fresh so context never grows all day. */
+  fresh?(): Promise<void>;
   stop(): Promise<void>;
 }
 

@@ -45,12 +45,16 @@ describe('scene cast', () => {
 
   it('starts every agent, wakes by id and stops all of them', async () => {
     const stopped: string[] = [];
-    const port: SceneAgentPort = { start: spec => Promise.resolve({ wake: () => Promise.resolve({ ok: true, text: spec.id, tokens: { input: 0, output: 0, cached: 0 }, durationMs: 0 }), stop: () => { stopped.push(spec.id); return Promise.resolve(); } }) };
+    const freshened: string[] = [];
+    const port: SceneAgentPort = { start: spec => Promise.resolve({ wake: () => Promise.resolve({ ok: true, text: spec.id, tokens: { input: 0, output: 0, cached: 0 }, durationMs: 0 }), stop: () => { stopped.push(spec.id); return Promise.resolve(); }, ...(spec.id === 'judge' ? {} : { fresh: () => { freshened.push(spec.id); return Promise.resolve(); } }) }) };
     const specs = castSpecs(scene, () => ({ url: 'http://w', token: 't' }));
     const cast = await SceneCast.start(port, specs, new Set(['mara', 'judge']));
     expect((await cast.wake('mara', { id: 'w', kind: 'manual', text: 'x' })).text).toBe('mara');
     expect(() => cast.wake('julian', { id: 'w', kind: 'manual', text: 'x' })).toThrow('scene agent julian was not started');
     expect(cast.spec('judge')?.role).toBe('judge');
+    await cast.fresh();
+    await cast.fresh(['judge']);
+    expect(freshened).toEqual(['mara']);
     await cast.stop();
     expect(stopped).toEqual(['mara', 'judge']);
   });

@@ -170,6 +170,13 @@ class NativeSceneAgent implements SceneAgent {
     };
   }
 
+  /** A new host process opens a new Pi session; the runtime home and its memory stay. */
+  async fresh(): Promise<void> {
+    await this.host?.stop();
+    this.host = undefined;
+    this.mode = undefined;
+  }
+
   async stop(): Promise<void> { await this.host?.stop(); }
 }
 

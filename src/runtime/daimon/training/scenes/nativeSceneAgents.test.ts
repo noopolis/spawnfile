@@ -87,6 +87,9 @@ describe('Daimon native scene agents', () => {
     expect(await agent.wake({ id: 'w3', kind: 'message', text: 'refuse' })).toMatchObject({ ok: false, error: 'refused', tokens: { input: 0, output: 0, cached: 0 } });
     expect(await port.memories('mara')).toEqual(['remembered w0', 'remembered w1', 'remembered w2']);
     expect(await port.memories('nobody')).toEqual([]);
+    await agent.fresh!();
+    await agent.fresh!();
+    expect((await agent.wake({ id: 'w5', kind: 'message', text: 'again' })).text).toBe('reply to again');
     await agent.stop();
     expect(await agent.wake({ id: 'w4', kind: 'message', text: 'late' })).toMatchObject({ ok: false, error: expect.stringContaining('native agent exited') });
     await agent.stop();

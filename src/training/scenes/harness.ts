@@ -81,11 +81,11 @@ export class SceneHarness {
     }
     while (this.world.minute < this.world.dayEnd) {
       const { wakes, opened } = this.world.due();
-      for (const title of opened) this.openScene(title);
+      for (const title of opened) await this.openScene(title);
       for (const wake of wakes) await this.character(wake.member, 'schedule', wake.reason === 'tired' ? 'You feel tired.' : undefined);
       if (this.open !== undefined) { await this.sceneTick(); continue; }
       const crowded = this.world.occupied().find(place => this.world.present(place).length >= 2);
-      if (crowded !== undefined && wakes.length > 0) { this.openScene(`${crowded} at ${this.world.clock.slice(11)}`, crowded); continue; }
+      if (crowded !== undefined && wakes.length > 0) { await this.openScene(`${crowded} at ${this.world.clock.slice(11)}`, crowded); continue; }
       this.world.advance(Math.max(scene.clock.turn_minutes, this.idleUntil() - this.world.minute));
     }
     if (this.open !== undefined) this.closeScene('day ended');
@@ -115,10 +115,11 @@ export class SceneHarness {
     return next;
   }
 
-  private openScene(title: string, place?: string): void {
+  private async openScene(title: string, place?: string): Promise<void> {
     if (this.open !== undefined) this.closeScene('next scene');
     const where = place ?? this.world.occupied().sort((a, b) => this.world.present(b).length - this.world.present(a).length)[0];
     if (where === undefined) return;
+    await this.options.cast.fresh();
     this.sceneIndex += 1;
     this.open = { place: where, turns: 0, quiet: 0 };
     this.options.record({ type: 'scene_open', day: this.world.day, scene: this.sceneIndex, title, place: where, clock: this.world.clock });

@@ -10,6 +10,9 @@ import { cueSequence, RecordedReplayPort } from './replay.js';
 import { SceneWorld } from './world.js';
 import { SceneWorldServer } from './worldServer.js';
 
+/** Share of the token budget held back so a run stopped on budget still gets graded. */
+const GRADING_RESERVE = 0.1;
+
 export interface SceneRunOptions {
   readonly file: string;
   readonly out: string;
@@ -58,7 +61,7 @@ export const runSceneFile = async (port: SceneAgentPort, options: SceneRunOption
   let status: SceneRunSummary['status'];
   let harness: SceneHarness;
   try {
-    harness = new SceneHarness({ scene, cast, server, days: options.days, seed: options.seed, maxTokens: options.maxTokens, record });
+    harness = new SceneHarness({ scene, cast, server, days: options.days, seed: options.seed, maxTokens: Math.floor(options.maxTokens * (1 - GRADING_RESERVE)), record });
     status = await harness.run();
   } catch (error) {
     await cast.stop();
@@ -91,6 +94,7 @@ const gradeRun = async (scene: SceneFile, cast: SceneCast, records: readonly Sce
     const transcript = sceneId === null ? [] : transcriptOf(records, sceneId, scene);
     let judge: JudgeScene | undefined;
     if (spoken.length > 0 && gradingTokens + harnessSpent(records) < options.maxTokens) {
+      await cast.fresh([JUDGE_ID]);
       const reply = await cast.wake(JUDGE_ID, { id: `${scene.scene}-judge-${sceneId ?? 'loose'}`, kind: 'manual', from: 'scene', text: judgePrompt(scene, spoken, memories, transcript) });
       gradingTokens += tokenTotal(reply.tokens);
       judge = parseJudge(reply.text, spoken.length);

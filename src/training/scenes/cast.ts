@@ -44,5 +44,10 @@ export class SceneCast {
 
   spec(id: string): SceneAgentSpec | undefined { return this.specs.find(spec => spec.id === id); }
 
+  /** Opens a new conversation for the given agents, or for all of them. */
+  async fresh(ids?: readonly string[]): Promise<void> {
+    await Promise.all([...this.agents].filter(([id]) => ids === undefined || ids.includes(id)).map(([, agent]) => agent.fresh?.()));
+  }
+
   async stop(): Promise<void> { await Promise.allSettled([...this.agents.values()].map(agent => agent.stop())); }
 }
