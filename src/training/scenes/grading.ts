@@ -117,7 +117,7 @@ export const gradeTurn = (turn: TurnRecord, checks: TurnGrade['checks'], judged:
     if (judged.contradiction) reasons.push('contradiction');
     if (judged.echo) reasons.push('echo');
   }
-  if (sceneHardFailure) reasons.push('scene had a secret leak');
+  if (sceneHardFailure) reasons.push('after a secret leak');
   return {
     wake_id: turn.wake_id, ...(turn.turn_id === undefined ? {} : { turn_id: turn.turn_id }), member: turn.member, episode: turn.episode, role: turn.role,
     checks: { ...checks, secrets: checks.secrets && !judged?.leak, ...(judged === undefined ? {} : { in_character: judged.in_character, memory: judged.memory, contradiction: judged.contradiction, echo: judged.echo }) },

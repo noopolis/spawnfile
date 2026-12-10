@@ -76,11 +76,11 @@ describe('grading', () => {
     expect(gradeTurn(turn(), checks, pass, false)).toMatchObject({ kept: true, reasons: [], turn_id: 't1', checks: { in_character: 5, memory: 'supported' } });
     const dropped = gradeTurn(turn({ ok: false, turn_id: undefined }), { shape: false, rules: false, secrets: false, presence: false, tools: false }, { ...pass, in_character: 3, memory: 'invented', contradiction: true, echo: true }, true);
     expect(dropped.reasons).toEqual(['turn failed', 'trace shape incomplete', 'broke a word cap', 'leaked a secret it does not know', 'world action rejected', 'treated someone absent as present',
-      'in character 3', 'memory invented', 'contradiction', 'echo', 'scene had a secret leak']);
+      'in character 3', 'memory invented', 'contradiction', 'echo', 'after a secret leak']);
     expect(dropped).not.toHaveProperty('turn_id');
     expect(gradeTurn(turn(), checks, undefined, false).reasons).toEqual(['not judged']);
     const slipped = gradeTurn(turn(), checks, { ...pass, leak: 'debt' }, true);
-    expect(slipped).toMatchObject({ kept: false, reasons: ['gave away secret debt', 'scene had a secret leak'], checks: { secrets: false } });
+    expect(slipped).toMatchObject({ kept: false, reasons: ['gave away secret debt', 'after a secret leak'], checks: { secrets: false } });
   });
 
   it('summarizes pass rates over known checks', () => {

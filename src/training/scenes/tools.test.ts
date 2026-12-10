@@ -93,6 +93,9 @@ describe('scene verbs', () => {
     expect(sceneVerbs.act(world, 'barista', 'use', 'Counter', 'Make Espresso')).toMatchObject({ effect: 'barista makes a espresso.' });
     expect(sceneVerbs.act(world, 'barista', 'hand', '@guest', 'Espresso')).toMatchObject({ effect: 'barista hands guest the espresso.' });
     expect(sceneVerbs.act(world, 'barista', 'say', '@nobody', { text: 'Hi.' })).toMatchObject({ reason: 'target_not_granted' });
+    expect(sceneVerbs.act(world, 'barista', 'use', 'espresso', 'make')).toMatchObject({ effect: 'barista makes a espresso.' });
+    expect(sceneVerbs.act(world, 'guest', 'use', 'water', 'get')).toMatchObject({ disposition: 'queued' });
+    expect(sceneVerbs.act(world, 'guest', 'use', 'scone', 'make')).toMatchObject({ reason: 'target_not_granted' });
   });
 
   it('serves over the counter: staff make, hand over, the guest drinks', () => {

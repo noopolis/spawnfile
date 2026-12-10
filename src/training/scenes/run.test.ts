@@ -62,6 +62,15 @@ describe('scene run', () => {
     expect(lines.some(line => line.includes('character a: "Espresso, fresh." smiles'))).toBe(true);
   });
 
+  it('drops an episode from its first leak on and keeps the turns before it', async () => {
+    folder = await mkdtemp(path.join(tmpdir(), 'scene-run-'));
+    const file = path.join(folder, 'scene.yaml');
+    await writeFile(file, SCENE.replace('a: { model: sonnet, persona: Barista.,', 'a: { model: sonnet, persona: Barista., secrets: { debt: { text: Owes rent., tells: [rent] } }, knows: [debt],'));
+    const judge = JSON.stringify({ turns: [1, 2, 3, 4].map(n => ({ n, in_character: 5, memory: 'none', contradiction: false, echo: false, leak: n === 3 ? 'debt' : null, note: '' })), goals: [], director: 4 });
+    const summary = await runSceneFile(port(judge), { file, out: path.join(folder, 'out'), days: 1, seed: 1, maxTokens: 1e9 });
+    expect(summary.grades).toMatchObject({ turns: 4, kept: 2, dropped: 2 });
+  });
+
   it('drops unjudged turns and skips the judge past the budget', async () => {
     folder = await mkdtemp(path.join(tmpdir(), 'scene-run-'));
     const file = path.join(folder, 'scene.yaml');

@@ -100,12 +100,15 @@ const gradeRun = async (scene: SceneFile, cast: SceneCast, records: readonly Sce
       judge = parseJudge(scene, reply.text, spoken.length);
     }
     const checks = sceneTurns.map(turn => deterministicChecks(scene, turn, server.acts));
-    const leak = checks.some(check => !check.secrets) || (judge?.turns.some(turn => turn.leak !== null) ?? false);
-    sceneTurns.forEach((turn, index) => {
+    const verdicts = sceneTurns.map(turn => {
       const position = spoken.indexOf(turn);
-      const verdict = position < 0 ? undefined : judge?.turns.find(item => item.n === position + 1);
-      const silentOk = turn.ok && position < 0 ? { n: 0, in_character: 5, memory: 'none' as const, contradiction: false, echo: false, leak: null, note: 'silent' } : undefined;
-      grades.push(gradeTurn(turn, checks[index]!, verdict ?? silentOk, leak));
+      return position < 0 ? undefined : judge?.turns.find(item => item.n === position + 1);
+    });
+    // A leak spoils the episode from that turn on: later turns play to people who now know.
+    const firstLeak = sceneTurns.findIndex((_, index) => !checks[index]!.secrets || (verdicts[index]?.leak ?? null) !== null);
+    sceneTurns.forEach((turn, index) => {
+      const silentOk = turn.ok && spoken.indexOf(turn) < 0 ? { n: 0, in_character: 5, memory: 'none' as const, contradiction: false, echo: false, leak: null, note: 'silent' } : undefined;
+      grades.push(gradeTurn(turn, checks[index]!, verdicts[index] ?? silentOk, firstLeak >= 0 && index >= firstLeak));
     });
     if (episodeId !== null) judged.push({ episode: episodeId, judge, transcript });
   }

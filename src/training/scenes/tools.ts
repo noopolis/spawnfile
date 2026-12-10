@@ -142,10 +142,15 @@ export const sceneVerbs: SceneToolLayer = Object.freeze({
   act(world: SceneWorld, member: string, verb: string, named: string, given?: unknown): ActOutcome {
     const granted = sceneVerbs.affordances(world, member).find(item => item.affordance === verb);
     if (granted === undefined) return deny('affordance_not_granted');
-    const target = resolve(world, granted.targets, named);
-    if (target === undefined) return deny('target_not_granted');
+    let target = resolve(world, granted.targets, named);
     // A use action and a handed item travel as plain strings; resolve them like targets.
-    const input = (verb === 'use' || verb === 'hand') ? resolve(world, granted.inputs ?? [], given) ?? given : given;
+    let input = (verb === 'use' || verb === 'hand') ? resolve(world, granted.inputs ?? [], given) ?? given : given;
+    if (target === undefined && verb === 'use') {
+      // "use espresso" names the drink: staff make it at the counter, anyone gets it from the machine.
+      const action = resolve(world, granted.inputs ?? [], `make ${named}`) ?? resolve(world, granted.inputs ?? [], `get ${named}`);
+      if (action !== undefined) { target = action.startsWith('make ') ? 'counter' : 'machine'; input = action; }
+    }
+    if (target === undefined) return deny('target_not_granted');
     const place = world.placeOf(member);
     const who = world.name(member);
     let effect: string;
