@@ -34,7 +34,7 @@ describe('scene language', () => {
     const scene = parseSceneFile(minimal());
     expect(scene.clock).toMatchObject({ turn_minutes: 1, day_end: '18:00', nights: 'dream' });
     expect(scene.limits).toEqual({ scene_turns: 40, quiet_ticks: 3 });
-    expect(scene.places.room).toMatchObject({ kind: 'room', has: {} });
+    expect(scene.places.room).toMatchObject({ space: 'room', bundles: {} });
     expect(scene.cast.a!.chance).toEqual({ spontaneous: 0, on_silence: 0 });
   });
 
@@ -48,12 +48,12 @@ describe('scene language', () => {
   s: { players: [a, ghost], to: a, choice: [x, y], payoff: { x/x: [1, 1] } }`)
       .replace('a: { model: sonnet, persona: First., start: room }', 'a: { model: sonnet, persona: First., start: nowhere, knows: [nope], relations: { zed: friend }, mind: m, secrets: { s1: { text: t, tells: [t] } } }')
       .replace('  - { at: "09:00", wake: [a] }', '  - { at: "09:00", wake: [ghost], open: nowhere }\n  - { at: "10:00", wake: that }\n  - { at: "11:00", arrive: a }')
-      .replace('room: { near: [hall] }', 'room: { near: [attic], has: { counter: { staff: [ghost], items: {} } } }\n  bus: { kind: vehicle }\n  tram: { kind: vehicle, stop: bus }');
+      .replace('room: { near: [hall] }', 'room: { near: [attic], bundles: { counter-service: { staff: [ghost], menu: {} } } }\n  bus: { space: vehicle }\n  tram: { space: vehicle, stop: bus }');
     let message = '';
     try { parseSceneFile(broken); } catch (error) { message = (error as Error).message; }
     for (const expected of ['knows names unknown secret nope', 'owns secret s1 but does not know it', 'relations names unknown member zed',
       'mind names unknown mind m', 'start names unknown place nowhere', 'names unknown member ghost', 'names unknown place nowhere',
-      'wakes "that" without a when trigger', 'arrive needs to', 'near names unknown place attic', 'staff names unknown member ghost',
+      'wakes "that" without a when trigger', 'arrive needs to', 'near names unknown place attic', 'counter-service.staff names unknown member ghost',
       'places.bus needs a stop', 'places.tram.stop must name a room', 'stakes.s names unknown member ghost', 'stakes.s.to must not be a player', 'no payoff for x/y']) {
       expect(message).toContain(expected);
     }

@@ -28,25 +28,23 @@ const member = z.object({
 
 const event = z.object({ place: id, text }).strict();
 
-/** A thing in the world; `eases` lowers the tiredness of whoever ends up with it (and it is used up). */
+/** An item; `eases` lowers the tiredness of whoever uses it up (drinks, eats). */
 const thing = z.object({ eases: probability.default(0), text: text.optional() }).strict();
 const things = z.record(id, thing);
 
 /**
- * A place and its capability bundles. Bundles never add verbs: they only decide
- * what the fixed verbs can reach here (readable rules, a staffed counter, a
- * self-service shelf, loose objects). Vehicles are places you board at a stop.
+ * A place and its bundles (data only, never tools of their own): they decide
+ * what the fixed verbs reach here. Vehicles are places you board at a stop.
  */
 const place = z.object({
   description: text.optional(),
-  kind: z.enum(['room', 'vehicle']).default('room'),
+  space: z.enum(['room', 'open', 'vehicle']).default('room'),
   stop: id.optional(),
   near: z.array(id).default([]),
-  has: z.object({
-    house_rules: z.array(text).optional(),
-    notices: z.array(text).optional(),
-    counter: z.object({ staff: z.array(id).min(1), items: things }).strict().optional(),
-    self_service: z.object({ items: things }).strict().optional(),
+  bundles: z.object({
+    'room-with-rules': z.object({ rules: z.array(text).default([]), notices: z.array(text).default([]) }).strict().optional(),
+    'counter-service': z.object({ staff: z.array(id).min(1), menu: things }).strict().optional(),
+    machine: z.object({ items: things }).strict().optional(),
     objects: things.optional()
   }).strict().default({})
 }).strict();
@@ -113,9 +111,9 @@ const problems = (scene: SceneFile): string[] => {
   }
   for (const [name, spot] of Object.entries(scene.places)) {
     for (const other of spot.near) if (!places.has(other)) found.push(`places.${name}.near names unknown place ${other}`);
-    for (const who of spot.has.counter?.staff ?? []) if (!cast.has(who)) found.push(`places.${name}.has.counter.staff names unknown member ${who}`);
-    if ((spot.kind === 'vehicle') !== (spot.stop !== undefined)) found.push(`places.${name} needs a stop exactly when it is a vehicle`);
-    else if (spot.stop !== undefined && (!places.has(spot.stop) || scene.places[spot.stop]!.kind === 'vehicle')) found.push(`places.${name}.stop must name a room`);
+    for (const who of spot.bundles['counter-service']?.staff ?? []) if (!cast.has(who)) found.push(`places.${name}.bundles.counter-service.staff names unknown member ${who}`);
+    if ((spot.space === 'vehicle') !== (spot.stop !== undefined)) found.push(`places.${name} needs a stop exactly when it is a vehicle`);
+    else if (spot.stop !== undefined && (!places.has(spot.stop) || scene.places[spot.stop]!.space === 'vehicle')) found.push(`places.${name}.stop must name a room`);
   }
   scene.schedule.forEach((item, index) => {
     const at = `schedule[${index}]`;

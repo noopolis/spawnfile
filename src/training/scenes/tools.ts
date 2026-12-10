@@ -2,13 +2,13 @@ import type { SceneWorld } from './world.js';
 
 export interface Affordance { readonly affordance: string; readonly targets: readonly string[]; readonly inputs?: readonly string[] }
 export type ActOutcome =
-  | { readonly disposition: 'queued'; readonly receipt_id: string; readonly apply_tick: number; readonly effect: string }
+  | { readonly disposition: 'queued'; readonly receipt_id: string; readonly apply_tick: number; readonly effect: string; readonly read?: Record<string, unknown> }
   | { readonly disposition: 'rejected_at_ingress'; readonly code: 'world_action_denied'; readonly reason: string };
 
 /**
  * The swappable tool layer between a scene world and the world protocol. A
- * layer owns the verb list, what each verb can reach and what it does; the
- * world server and the harness only call these four functions.
+ * layer owns the verb list, what each verb reaches, what it does and how a
+ * wake describes the surroundings; the server and harness only call these.
  */
 export interface SceneToolLayer {
   readonly id: string;
@@ -17,109 +17,140 @@ export interface SceneToolLayer {
   affordances(world: SceneWorld, member: string): Affordance[];
   observe(world: SceneWorld, member: string, sense: string): Record<string, unknown> | undefined;
   act(world: SceneWorld, member: string, verb: string, target: string, input?: unknown): ActOutcome;
+  /** The fixed wake headings: where, rules, people, things, holding, exits. */
+  situation(world: SceneWorld, member: string): string;
 }
 
-const VERBS = Object.freeze(['speak', 'move', 'wait', 'board', 'leave', 'hand', 'take']);
-const VOLUMES = Object.freeze(['whisper', 'say', 'shout']);
+const VERBS = Object.freeze(['read', 'say', 'go', 'leave', 'wait', 'use', 'hand', 'take']);
+const VOLUMES = Object.freeze(['whisper', 'normal', 'shout']);
+const CONSUME = Object.freeze(['drink', 'eat', 'use']);
 
-interface Reach { readonly thing: string; readonly from: 'counter' | 'shelf' | 'loose'; readonly eases: number }
-
-/** Things a member can take where it stands: a counter only for its staff, a self-service shelf, loose objects. */
-const reach = (world: SceneWorld, member: string): Reach[] => {
+const placeSpec = (world: SceneWorld, member: string) => {
   const place = world.placeOf(member);
-  if (place === undefined) return [];
-  const has = world.scene.places[place]!.has;
-  const found: Reach[] = [];
-  if (has.counter?.staff.includes(member)) for (const thing of Object.keys(has.counter.items)) found.push({ thing, from: 'counter', eases: 0 });
-  for (const [thing, spec] of Object.entries(has.self_service?.items ?? {})) found.push({ thing, from: 'shelf', eases: spec.eases });
-  for (const thing of world.looseIn(place)) found.push({ thing, from: 'loose', eases: has.objects?.[thing]?.eases ?? 0 });
-  return found;
+  return { place, spot: place === undefined ? undefined : world.scene.places[place] };
+};
+
+/** Things with actions here: a counter only its staff make from, a machine anyone gets from, and held goods. */
+const usable = (world: SceneWorld, member: string): { things: string[]; actions: string[] } => {
+  const { spot } = placeSpec(world, member);
+  const counter = spot?.bundles['counter-service'];
+  const machine = spot?.bundles.machine;
+  const things: string[] = [];
+  const actions = new Set<string>();
+  if (counter?.staff.includes(member)) { things.push('counter'); for (const item of Object.keys(counter.menu)) actions.add(`make ${item}`); }
+  if (machine !== undefined) { things.push('machine'); for (const item of Object.keys(machine.items)) actions.add(`get ${item}`); }
+  if (world.held(member).length > 0) { things.push(...world.held(member)); for (const action of CONSUME) actions.add(action); }
+  return { things, actions: [...actions] };
 };
 
 const easesOf = (world: SceneWorld, thing: string): number => {
   for (const spot of Object.values(world.scene.places)) {
-    const spec = spot.has.counter?.items[thing] ?? spot.has.self_service?.items[thing] ?? spot.has.objects?.[thing];
+    const spec = spot.bundles['counter-service']?.menu[thing] ?? spot.bundles.machine?.items[thing] ?? spot.bundles.objects?.[thing];
     if (spec !== undefined) return spec.eases;
   }
   return 0;
 };
 
 const spoken = (input: unknown): { text: string; volume: string } | undefined => {
-  if (typeof input === 'string') return input.trim() === '' ? undefined : { text: input.trim(), volume: 'say' };
+  if (typeof input === 'string') return input.trim() === '' ? undefined : { text: input.trim(), volume: 'normal' };
   if (typeof input !== 'object' || input === null) return undefined;
   const { text, volume } = input as { text?: unknown; volume?: unknown };
   if (typeof text !== 'string' || text.trim() === '') return undefined;
-  return { text: text.trim(), volume: typeof volume === 'string' ? volume : 'say' };
+  return { text: text.trim(), volume: typeof volume === 'string' ? volume : 'normal' };
 };
 
 const receipts = new WeakMap<SceneWorld, number>();
-
 const deny = (reason: string): ActOutcome => ({ disposition: 'rejected_at_ingress', code: 'world_action_denied', reason });
+const label = (thing: string): string => thing.replaceAll('-', ' ');
+
+/** Everything in reach, as one digest: heard speech, readable rules and notices, people, things, hands. */
+const digest = (world: SceneWorld, member: string): Record<string, unknown> => {
+  const { place, spot } = placeSpec(world, member);
+  const rules = spot?.bundles['room-with-rules'];
+  return {
+    clock: world.clock, place: place ?? null,
+    present: place === undefined ? [] : world.present(place).filter(other => other !== member).map(other => world.name(other)),
+    heard: world.log.filter(entry => world.perceives(member, entry)).slice(-10)
+      .map(entry => ({ clock: entry.minute, who: entry.who === undefined ? null : world.name(entry.who), ...(entry.to === undefined ? {} : { whispered: true }), text: entry.text })),
+    readable: [...(rules?.rules ?? []).map(rule => `House rule: ${rule}`), ...(rules?.notices ?? [])],
+    things: usable(world, member).things, on_the_spot: place === undefined ? [] : world.looseIn(place),
+    holding: world.held(member), tiredness: world.tirednessOf(member) ?? null
+  };
+};
 
 /**
- * Version one of the fixed verb set: one listen sense that composes everything
- * audible or readable, and seven verbs whose list never changes turn to turn.
- * Places shape only the targets, through their capability bundles.
+ * The fixed eight verbs of the Noopolis tools design (2026-12-10 draft): the
+ * list never changes turn to turn; places shape only what the verbs reach,
+ * through data bundles. Hearing has three bands here: a whisper reaches only
+ * its listener, normal speech the whole place, a shout the place clearly and
+ * nearby places as gist with no words. Scene rooms have no inner geometry.
  */
-export const sceneVerbsV1: SceneToolLayer = Object.freeze({
-  id: 'scene.verbs.v1',
-  senses: Object.freeze(['listen']),
+export const sceneVerbs: SceneToolLayer = Object.freeze({
+  id: 'noopolis.verbs.draft-2026-12-10',
+  senses: Object.freeze(['read']),
   verbs: VERBS,
 
   affordances(world: SceneWorld, member: string): Affordance[] {
-    const place = world.placeOf(member);
-    const spot = place === undefined ? undefined : world.scene.places[place];
+    const { place, spot } = placeSpec(world, member);
     const others = place === undefined ? [] : world.present(place).filter(other => other !== member);
-    const rooms = Object.entries(world.scene.places).filter(([name, spec]) => spec.kind === 'room' && name !== place).map(([name]) => name);
+    const inVehicle = spot?.space === 'vehicle';
+    const rooms = Object.entries(world.scene.places)
+      .filter(([name, spec]) => name !== place && (spec.space !== 'vehicle' || spec.stop === place)).map(([name]) => name);
     const held = world.held(member);
+    const use = usable(world, member);
     return [
-      { affordance: 'speak', targets: place === undefined ? [] : ['everyone', ...others], inputs: VOLUMES },
-      { affordance: 'move', targets: spot?.kind === 'vehicle' ? [] : rooms },
+      { affordance: 'read', targets: ['here'] },
+      { affordance: 'say', targets: place === undefined ? [] : ['everyone', ...others], inputs: VOLUMES },
+      { affordance: 'go', targets: inVehicle ? [] : rooms },
+      { affordance: 'leave', targets: inVehicle ? [spot.stop!] : [] },
       { affordance: 'wait', targets: ['self'] },
-      { affordance: 'board', targets: Object.entries(world.scene.places).filter(([, spec]) => spec.kind === 'vehicle' && spec.stop === place).map(([name]) => name) },
-      { affordance: 'leave', targets: spot?.kind === 'vehicle' ? [spot.stop!] : [] },
+      { affordance: 'use', targets: use.things, inputs: use.actions },
       { affordance: 'hand', targets: held.length === 0 ? [] : others, inputs: held },
-      { affordance: 'take', targets: reach(world, member).map(item => item.thing) }
+      { affordance: 'take', targets: place === undefined ? [] : world.looseIn(place) }
     ];
   },
 
   observe(world: SceneWorld, member: string, sense: string): Record<string, unknown> | undefined {
-    if (sense !== 'listen' && sense !== 'surroundings') return undefined;
-    const place = world.placeOf(member);
-    const has = place === undefined ? {} : world.scene.places[place]!.has;
-    const heard = world.log.filter(entry => world.perceives(member, entry)).slice(-10);
-    return {
-      sense: 'listen', clock: world.clock, place: place ?? null,
-      present: place === undefined ? [] : world.present(place).filter(other => other !== member).map(other => world.name(other)),
-      heard: heard.map(entry => ({ clock: entry.minute, who: entry.who === undefined ? null : world.name(entry.who), ...(entry.to === undefined ? {} : { whispered: true }), text: entry.text })),
-      readable: [...(has.house_rules ?? []).map(rule => `House rule: ${rule}`), ...(has.notices ?? [])],
-      within_reach: reach(world, member).map(item => item.thing),
-      holding: world.held(member),
-      tiredness: world.tirednessOf(member) ?? null
-    };
+    return sense === 'read' || sense === 'surroundings' ? { sense: 'read', ...digest(world, member) } : undefined;
   },
 
   act(world: SceneWorld, member: string, verb: string, target: string, input?: unknown): ActOutcome {
-    const granted = sceneVerbsV1.affordances(world, member).find(item => item.affordance === verb);
+    const granted = sceneVerbs.affordances(world, member).find(item => item.affordance === verb);
     if (granted === undefined) return deny('affordance_not_granted');
     if (!granted.targets.includes(target)) return deny('target_not_granted');
     const place = world.placeOf(member);
     const who = world.name(member);
     let effect: string;
-    if (verb === 'speak') {
+    let read: Record<string, unknown> | undefined;
+    if (verb === 'read') {
+      read = digest(world, member);
+      effect = `${who} looks and listens.`;
+    } else if (verb === 'say') {
       const words = spoken(input);
       if (words === undefined || !VOLUMES.includes(words.volume)) return deny('input_not_granted');
       if (words.volume === 'whisper' && target === 'everyone') return deny('whisper_needs_a_listener');
       const to = target === 'everyone' ? undefined : target;
-      const text = to === undefined ? words.text : `(to ${world.name(to)}) ${words.text}`;
-      world.record({ place: place!, kind: 'speech', who: member, ...(words.volume === 'whisper' ? { to } : {}), text });
-      if (words.volume === 'shout') for (const near of world.scene.places[place!]!.near) world.record({ place: near, kind: 'speech', who: member, text: `(shouting from ${place}) ${words.text}` });
-      effect = `${who} ${words.volume === 'say' ? 'says' : `${words.volume}s`}${to === undefined ? '' : ` to ${world.name(to)}`}.`;
-    } else if (verb === 'move' || verb === 'board' || verb === 'leave') {
+      world.record({ place: place!, kind: 'speech', who: member, ...(words.volume === 'whisper' ? { to } : {}), text: to === undefined ? words.text : `(to ${world.name(to)}) ${words.text}` });
+      if (words.volume === 'shout') for (const near of world.scene.places[place!]!.near) world.record({ place: near, kind: 'event', text: `Someone shouts in the ${label(place!)}.` });
+      effect = `${who} ${words.volume === 'normal' ? 'says' : `${words.volume}s`}${to === undefined ? '' : ` to ${world.name(to)}`}.`;
+    } else if (verb === 'go' || verb === 'leave') {
       world.move(member, target);
-      effect = `${who} ${verb === 'move' ? 'goes to' : verb === 'board' ? 'boards' : 'gets off at'} ${target}.`;
+      effect = `${who} ${verb === 'go' ? 'goes to' : 'gets off at'} the ${label(target)}.`;
     } else if (verb === 'wait') {
       effect = `${who} waits.`;
+    } else if (verb === 'use') {
+      const action = typeof input === 'string' ? input.trim() : '';
+      if (!granted.inputs?.includes(action)) return deny('input_not_granted');
+      if (target === 'counter' || target === 'machine') {
+        const [kind, item] = action.split(' ') as [string, string | undefined];
+        if (item === undefined || (target === 'counter') !== (kind === 'make')) return deny('input_not_granted');
+        world.receive(member, item);
+        effect = `${who} ${kind === 'make' ? 'makes' : 'gets'} a ${label(item)}.`;
+      } else {
+        if (!CONSUME.includes(action)) return deny('input_not_granted');
+        world.consume(member, target, easesOf(world, target));
+        effect = `${who} ${action === 'use' ? 'uses' : `${action}s`} the ${label(target)}.`;
+      }
     } else if (verb === 'hand') {
       const thing = typeof input === 'string' ? input : '';
       if (!granted.inputs?.includes(thing)) return deny('input_not_granted');
@@ -130,18 +161,40 @@ export const sceneVerbsV1: SceneToolLayer = Object.freeze({
         for (const note of stake[1].choice) world.release(member, note);
         effect = `${who} hands ${world.name(target)} a folded note.`;
       } else {
-        world.receive(target, thing, easesOf(world, thing));
-        effect = `${who} hands ${world.name(target)} the ${thing.replaceAll('-', ' ')}.`;
+        world.receive(target, thing);
+        effect = `${who} hands ${world.name(target)} the ${label(thing)}.`;
       }
     } else {
-      const item = reach(world, member).find(candidate => candidate.thing === target)!;
-      if (item.from === 'loose') world.pickUp(place!, target);
-      world.receive(member, target, item.eases);
-      effect = `${who} takes the ${target.replaceAll('-', ' ')}.`;
+      world.pickUp(place!, target);
+      world.receive(member, target);
+      effect = `${who} takes the ${label(target)}.`;
     }
-    if (verb === 'hand' || verb === 'take') world.record({ place: place!, kind: 'act', who: member, text: effect });
+    if (verb === 'use' || verb === 'hand' || verb === 'take') world.record({ place: place!, kind: 'act', who: member, text: effect });
     const count = (receipts.get(world) ?? 0) + 1;
     receipts.set(world, count);
-    return { disposition: 'queued', receipt_id: `scene-act-${world.day}-${count}`, apply_tick: world.minute, effect };
+    return { disposition: 'queued', receipt_id: `scene-act-${world.day}-${count}`, apply_tick: world.minute, effect, ...(read === undefined ? {} : { read }) };
+  },
+
+  situation(world: SceneWorld, member: string): string {
+    const { place, spot } = placeSpec(world, member);
+    const rules = spot?.bundles['room-with-rules'];
+    const counter = spot?.bundles['counter-service'];
+    const people = place === undefined ? [] : world.present(place).filter(other => other !== member)
+      .map(other => `${world.name(other)}${counter?.staff.includes(other) ? ' (staff)' : ''}`);
+    const things = [
+      ...(counter === undefined ? [] : [`counter: ${Object.keys(counter.menu).map(label).join(', ')}${counter.staff.includes(member) ? '' : ' (staff make these; order by saying so)'}`]),
+      ...(spot?.bundles.machine === undefined ? [] : [`machine: ${Object.keys(spot.bundles.machine.items).map(label).join(', ')}`]),
+      ...(place === undefined ? [] : world.looseIn(place).map(label))
+    ];
+    const exits = sceneVerbs.affordances(world, member).filter(item => item.affordance === 'go' || item.affordance === 'leave').flatMap(item => item.targets);
+    const none = (items: readonly string[]): string => items.length ? items.join('; ') : 'none';
+    return [
+      `You are ${place === undefined ? 'offstage' : `in the ${label(place)}${spot?.description === undefined ? '' : ` (${spot.description})`}`}.`,
+      `Rules: ${none([...(rules?.rules ?? []), ...(rules?.notices ?? [])])}`,
+      `People: ${none(people)}`,
+      `Things: ${none(things)}`,
+      `Holding: ${none(world.held(member).map(label))}`,
+      `Exits: ${none(exits.map(label))}`
+    ].join('\n');
   }
 });

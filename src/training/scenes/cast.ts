@@ -7,10 +7,10 @@ export const JUDGE_ID = 'judge';
 export const voiceId = (member: string, voice: string): string => `${member}-${voice}`;
 
 /** Every agent a scene needs: characters, their inner voices, the director and the judge. */
-export const castSpecs = (scene: SceneFile, world: { url: string; token: string }): SceneAgentSpec[] => {
+export const castSpecs = (scene: SceneFile, world: (member: string) => { url: string; token: string }): SceneAgentSpec[] => {
   const specs: SceneAgentSpec[] = [];
   for (const [member, spec] of Object.entries(scene.cast)) {
-    specs.push({ id: member, name: spec.name ?? member, instructions: characterInstructions(scene, member), model: spec.model, role: 'character', world });
+    specs.push({ id: member, name: spec.name ?? member, instructions: characterInstructions(scene, member), model: spec.model, role: 'character', world: world(member) });
     const mind = spec.mind === undefined ? undefined : scene.minds[spec.mind];
     for (const [voice, voiceSpec] of Object.entries(mind?.voices ?? {})) {
       specs.push({ id: voiceId(member, voice), name: `${voiceSpec.name} of ${spec.name ?? member}`, instructions: voiceInstructions(scene, member, voice), model: voiceSpec.model ?? spec.model, role: 'voice' });

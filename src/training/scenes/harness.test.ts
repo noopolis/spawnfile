@@ -51,7 +51,7 @@ const run = async (port: SceneAgentPort, options: { days?: number; maxTokens?: n
   const file = options.source ?? scene;
   server = new SceneWorldServer(new SceneWorld(file, 0), 'run');
   await server.start();
-  const cast = await SceneCast.start(port, castSpecs(file, { url: server.url, token: server.token }));
+  const cast = await SceneCast.start(port, castSpecs(file, member => server!.binding(member)));
   const records: SceneRecord[] = [];
   const harness = new SceneHarness({ scene: file, cast, server, days: options.days ?? 1, seed: 7, maxTokens: options.maxTokens ?? 1e9, record: entry => records.push(entry) });
   const status = await harness.run();

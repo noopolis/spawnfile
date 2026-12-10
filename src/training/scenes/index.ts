@@ -1,6 +1,6 @@
 export { parseSceneFile, sceneFileSchema, sceneMinute, sceneClockText, type SceneFile, type SceneMember, type SceneEntry } from './language.js';
 export { SceneWorld, type WorldLogEntry, type WakeRequest } from './world.js';
-export { sceneVerbsV1, type Affordance, type ActOutcome, type SceneToolLayer } from './tools.js';
+export { sceneVerbs, type Affordance, type ActOutcome, type SceneToolLayer } from './tools.js';
 export { SceneWorldServer, WORLD_NUDGE_VERSION, type WorldActRecord } from './worldServer.js';
 export { directorPrompt, parseDirectorCue, tellsIn, type DirectorCue } from './director.js';
 export { castSpecs, SceneCast, DIRECTOR_ID, JUDGE_ID, voiceId } from './cast.js';

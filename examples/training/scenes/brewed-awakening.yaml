@@ -15,26 +15,28 @@ places:
   counter:
     description: Steel counter, a two-group espresso machine, a chalkboard menu.
     near: [tables, lobby]
-    has:
-      house_rules: [No laptops at the counter before nine.]
-      notices: ["Chalkboard: today's experiment is the olive-oil flat white v7."]
-      counter:
+    bundles:
+      room-with-rules:
+        rules: [No laptops at the counter before nine.]
+        notices: ["Chalkboard: today's experiment is the olive-oil flat white v7."]
+      counter-service:
         staff: [crema-12, max-blackwood]
-        items:
+        menu:
           espresso: { eases: 0.3 }
           filter-coffee: { eases: 0.25 }
           olive-oil-flat-white-v7: { eases: 0.2, text: A glossy flat white with a slick of olive oil. }
   tables:
     description: Four small tables against the window onto Alexanderplatz.
     near: [counter]
-    has:
+    bundles:
       objects:
         printed-newspaper: { text: "Gus's own printout of the morning news." }
   lobby:
     description: Tower lobby with the ticket desk and the queue for the lift.
     near: [counter]
-    has:
-      notices: [The lift to the observation deck opens at 09:00.]
+    space: open
+    bundles:
+      room-with-rules: { notices: [The lift to the observation deck opens at 09:00.] }
 cast:
   crema-12:
     name: Crema-12

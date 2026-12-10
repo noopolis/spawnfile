@@ -24,7 +24,7 @@ schedule:
 
 describe('scene cast', () => {
   it('declares characters, voices, director and judge', () => {
-    const specs = castSpecs(scene, { url: 'http://w', token: 't' });
+    const specs = castSpecs(scene, () => ({ url: 'http://w', token: 't' }));
     expect(specs.map(spec => [spec.id, spec.role, spec.model, spec.world !== undefined])).toEqual([
       ['mara', 'character', 'opus', true], [voiceId('mara', 'shadow'), 'voice', 'sonnet', false], ['mara-self', 'voice', 'opus', false],
       ['julian', 'character', 'opus', true], [DIRECTOR_ID, 'director', 'fable', false], [JUDGE_ID, 'judge', 'opus', false]]);
@@ -46,7 +46,7 @@ describe('scene cast', () => {
   it('starts every agent, wakes by id and stops all of them', async () => {
     const stopped: string[] = [];
     const port: SceneAgentPort = { start: spec => Promise.resolve({ wake: () => Promise.resolve({ ok: true, text: spec.id, tokens: { input: 0, output: 0, cached: 0 }, durationMs: 0 }), stop: () => { stopped.push(spec.id); return Promise.resolve(); } }) };
-    const specs = castSpecs(scene, { url: 'http://w', token: 't' });
+    const specs = castSpecs(scene, () => ({ url: 'http://w', token: 't' }));
     const cast = await SceneCast.start(port, specs, new Set(['mara', 'judge']));
     expect((await cast.wake('mara', { id: 'w', kind: 'manual', text: 'x' })).text).toBe('mara');
     expect(() => cast.wake('julian', { id: 'w', kind: 'manual', text: 'x' })).toThrow('scene agent julian was not started');
@@ -58,7 +58,7 @@ describe('scene cast', () => {
   it('stops what started when a later agent fails to start', async () => {
     const stopped: string[] = [];
     const port: SceneAgentPort = { start: spec => spec.id === 'julian' ? Promise.reject(new Error('no')) : Promise.resolve({ wake: () => Promise.reject(new Error('x')), stop: () => { stopped.push(spec.id); return Promise.resolve(); } }) };
-    await expect(SceneCast.start(port, castSpecs(scene, { url: 'http://w', token: 't' }))).rejects.toThrow('no');
+    await expect(SceneCast.start(port, castSpecs(scene, () => ({ url: 'http://w', token: 't' })))).rejects.toThrow('no');
     expect(stopped).toEqual(['mara', 'mara-shadow', 'mara-self']);
   });
 });

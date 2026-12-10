@@ -37,7 +37,7 @@ export class SceneWorld {
       this.cursors.set(member, 0);
       this.holdings.set(member, new Set());
     }
-    for (const [place, spec] of Object.entries(scene.places)) this.loose.set(place, new Set(Object.keys(spec.has.objects ?? {})));
+    for (const [place, spec] of Object.entries(scene.places)) this.loose.set(place, new Set(Object.keys(spec.bundles.objects ?? {})));
     for (const stake of Object.values(scene.stakes)) for (const player of stake.players) for (const note of stake.choice) this.holdings.get(player)!.add(note);
   }
 
@@ -72,11 +72,14 @@ export class SceneWorld {
     this.record({ place, kind: 'arrive', who: member, text: `${this.name(member)} arrives.` });
   }
 
-  /** Puts a thing in a member's hands; a thing that eases tiredness is used up at once. */
-  receive(member: string, thing: string, eases: number): void {
+  receive(member: string, thing: string): void { this.holdings.get(member)?.add(thing); }
+
+  /** Uses up a held thing; one that eases tiredness lowers it. */
+  consume(member: string, thing: string, eases: number): boolean {
+    if (!this.release(member, thing)) return false;
     const level = this.tiredness.get(member);
-    if (eases > 0 && level !== undefined) { this.tiredness.set(member, Math.max(0, level - eases)); return; }
-    this.holdings.get(member)?.add(thing);
+    if (level !== undefined) this.tiredness.set(member, Math.max(0, level - eases));
+    return true;
   }
 
   release(member: string, thing: string): boolean { return this.holdings.get(member)?.delete(thing) ?? false; }

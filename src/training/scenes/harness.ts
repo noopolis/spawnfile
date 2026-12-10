@@ -162,8 +162,9 @@ export class SceneHarness {
     const spec = scene.cast[member]!;
     let counsel: string | undefined;
     const mind = spec.mind === undefined ? undefined : scene.minds[spec.mind];
-    if (mind !== undefined && (inner || this.random() < mind.council_chance)) counsel = await this.council(member, deliveryText(scene, place, this.world.clock, heard, note));
-    const text = deliveryText(scene, place, this.world.clock, heard, [note, counsel].filter(Boolean).join('\n\n') || undefined);
+    const situation = this.options.server.tools.situation(this.world, member);
+    if (mind !== undefined && (inner || this.random() < mind.council_chance)) counsel = await this.council(member, deliveryText(scene, place, this.world.clock, heard, note, situation));
+    const text = deliveryText(scene, place, this.world.clock, heard, [note, counsel].filter(Boolean).join('\n\n') || undefined, situation);
     const result = await this.turn(member, member, 'character', { kind, from: kind === 'message' ? `#${place}` : 'clock', text }, true);
     if (result.ok) this.world.speak(member, result.text);
     return result.ok ? result.text : '';

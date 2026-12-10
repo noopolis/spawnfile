@@ -8,12 +8,13 @@ agent runtime's own trace formats. Nothing here names or imports a runtime.
 - `language.ts` parses and cross-checks scene YAML.
 - `world.ts` is the small world state: clock, positions, tiredness, held
   things, schedule, perception. It offers primitives, never verbs.
-- `tools.ts` is the swappable tool layer (`SceneToolLayer`). `sceneVerbsV1`
-  is one listen sense plus a fixed verb list (speak by volume, move, wait,
-  board, leave, hand, take) that never changes turn to turn. Places never add
-  verbs: their capability bundles (house rules, notices, a staffed counter, a
-  self-service shelf, loose objects, vehicles with a stop) only shape what the
-  verbs reach. A stake choice is a note handed in person.
+- `tools.ts` is the swappable tool layer (`SceneToolLayer`). `sceneVerbs`
+  follows the Noopolis tools design draft: eight fixed verbs (read, say,
+  go, leave, wait, use, hand, take) that never change turn to turn, plus the
+  wake's fixed situation headings. Places never add verbs: their data bundles
+  (room-with-rules, counter-service, machine, objects, vehicles with a stop)
+  only shape what the verbs reach. Hearing has three bands: whisper, normal,
+  shout (nearby places get gist only). A stake choice is a note handed in person.
 - `worldServer.ts` serves that world over the `/v1/world/<operation>` protocol a
   Simfile world serves, minting one decision token per wake (world nudge), so
   agents use their real world tools.

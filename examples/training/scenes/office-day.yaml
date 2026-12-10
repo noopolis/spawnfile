@@ -14,28 +14,29 @@ places:
   desks:
     description: Long shared desks under the hall's steel roof trusses.
     near: [kitchen, meeting-room]
-    has:
-      notices: ["Office screen: incident review for the Kranenburg Hotels outage, today 16:00, meeting room."]
+    bundles:
+      room-with-rules: { notices: ["Office screen: incident review for the Kranenburg Hotels outage, today 16:00, meeting room."] }
   kitchen:
     description: A corner kitchen with a bean-to-cup machine and a view of the IJ.
     near: [desks]
-    has:
-      house_rules: [Wash your own mug., Last one to empty the machine refills the beans.]
-      self_service:
+    bundles:
+      room-with-rules: { rules: [Wash your own mug., Last one to empty the machine refills the beans.] }
+      machine:
         items:
           coffee: { eases: 0.35 }
           tea: { eases: 0.2 }
   meeting-room:
     description: Glass box with a whiteboard still showing last week's sprint plan.
     near: [desks]
-    has:
+    bundles:
       objects:
         incident-timeline: { text: "Printed deploy log: 22:41 deploy by tleijten, 22:43 config change by lmendes, 22:47 site down." }
   ndsm-pier:
     description: The ferry pier outside the hall, windy, gulls.
+    space: open
   ferry:
     description: The free GVB ferry from NDSM to Centraal.
-    kind: vehicle
+    space: vehicle
     stop: ndsm-pier
 cast:
   ana:

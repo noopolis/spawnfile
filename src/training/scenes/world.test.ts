@@ -11,7 +11,7 @@ clock: { start: "2025-01-01 09:00", turn_minutes: 5, day_end: "12:00" }
 director: { model: opus }
 judge: { model: opus }
 places:
-  room: { has: { objects: { book: {} } } }
+  room: { bundles: { objects: { book: {} } } }
   hall: {}
 cast:
   a: { name: Ada, model: sonnet, persona: First., start: room, needs: { tiredness: { per_hour: 0.6, start: 0.5 } } }
@@ -91,14 +91,18 @@ describe('scene world', () => {
     expect(world.occupied()).toEqual(['room']);
   });
 
-  it('eases tiredness with consumables and keeps everything else', () => {
+  it('holds things and eases tiredness when one is used up', () => {
     const world = new SceneWorld(scene, 0);
-    world.receive('a', 'coffee', 0.3);
+    world.receive('a', 'coffee');
+    expect(world.consume('a', 'coffee', 0.3)).toBe(true);
     expect(world.tirednessOf('a')).toBeCloseTo(0.2);
-    expect(world.held('a')).not.toContain('coffee');
-    world.receive('a', 'coffee', 0.9);
+    expect(world.consume('a', 'coffee', 0.3)).toBe(false);
+    world.receive('a', 'coffee');
+    world.consume('a', 'coffee', 0.9);
     expect(world.tirednessOf('a')).toBe(0);
-    world.receive('b', 'coffee', 0.3);
+    world.receive('b', 'coffee');
+    expect(world.consume('b', 'coffee', 0.3)).toBe(true);
+    world.receive('b', 'coffee');
     expect(world.held('b')).toContain('coffee');
     expect(world.release('b', 'coffee')).toBe(true);
     expect(world.release('ghost', 'coffee')).toBe(false);

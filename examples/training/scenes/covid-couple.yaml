@@ -16,15 +16,15 @@ places:
   living:
     description: Living room with the TV, a sofa and Mara's laptop on the folding table.
     near: [kitchen, balcony]
-    has:
+    bundles:
       objects:
         tv-remote: { text: The remote; the news channel is on by default. }
   kitchen:
     description: Narrow kitchen, a gas stove, the mate gourd by the kettle.
     near: [living]
-    has:
-      house_rules: [Whoever cooks does not wash up.]
-      self_service:
+    bundles:
+      room-with-rules: { rules: [Whoever cooks does not wash up.] }
+      machine:
         items:
           mate: { eases: 0.2 }
           coffee: { eases: 0.3 }
@@ -34,7 +34,7 @@ places:
   balcony:
     description: Small balcony over Avenida Rivadavia; the street is almost empty.
     near: [living]
-    has:
+    bundles:
       objects:
         cigarettes: { text: Julian's last pack. }
 minds:

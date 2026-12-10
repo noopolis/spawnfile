@@ -19,7 +19,7 @@ export const characterInstructions = (scene: SceneFile, member: string): string 
     '',
     '## How this works',
     '- Your reply is what you say out loud; everyone in the same place hears it. Reply with an empty message to stay silent.',
-    '- Your world tools: observe with sense "listen" to hear and read what is around you; act with one of the same few verbs every time: speak (whisper, say or shout to someone), move, wait, board, leave, hand (a thing to someone next to you), take (a thing within reach). world_affordances shows what each verb can reach right now.',
+    '- Your world tools take the same eight verbs every time: read (everything you can hear and read here), say (whisper, normal or shout, to everyone or to someone), go, leave, wait, use (a thing and one of its actions, like make espresso or drink), hand (something you hold to someone next to you), take (something on the spot). Your wake lists who and what is around.',
     '- Use your memory tools to remember what matters to you and to recall your past.',
     '- Stay in character. Never mention being an AI, a model, a scene or a director.'
   ].filter(line => line !== '').join('\n');
@@ -52,9 +52,10 @@ const line = (scene: SceneFile, entry: WorldLogEntry): string => {
   return entry.kind === 'speech' ? `${name}: ${entry.text}` : `* ${entry.text}`;
 };
 
-/** The heard lines a character receives, shaped like a room delivery. */
-export const deliveryText = (scene: SceneFile, place: string, clock: string, heard: readonly WorldLogEntry[], note?: string): string => [
+/** A character's wake: the room header, the fixed situation headings, then what it heard since its last turn. */
+export const deliveryText = (scene: SceneFile, place: string, clock: string, heard: readonly WorldLogEntry[], note?: string, situation?: string): string => [
   `#${place} (${scene.setting.place}, ${clock})`,
+  ...(situation === undefined ? [] : [situation, 'Heard:']),
   ...(heard.length ? heard.map(entry => line(scene, entry)) : ['(quiet)']),
   ...(note === undefined ? [] : ['', note])
 ].join('\n');

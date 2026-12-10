@@ -54,7 +54,7 @@ export const runSceneFile = async (port: SceneAgentPort, options: SceneRunOption
   const runId = `${scene.scene}-${options.seed}`;
   const server = new SceneWorldServer(new SceneWorld(scene, 0), runId);
   await server.start();
-  const cast = await SceneCast.start(port, castSpecs(scene, { url: server.url, token: server.token }));
+  const cast = await SceneCast.start(port, castSpecs(scene, member => server.binding(member)));
   let status: SceneRunSummary['status'];
   let harness: SceneHarness;
   try {
@@ -117,7 +117,7 @@ const replayMatches = async (scene: SceneFile, records: readonly SceneRecord[], 
   const server = new SceneWorldServer(new SceneWorld(scene, 0), `${scene.scene}-replay`);
   await server.start();
   const port = new RecordedReplayPort(records);
-  const cast = await SceneCast.start(port, castSpecs(scene, { url: server.url, token: server.token }));
+  const cast = await SceneCast.start(port, castSpecs(scene, member => server.binding(member)));
   try {
     const harness = new SceneHarness({ scene, cast, server, days: options.days, seed: options.seed, maxTokens: Number.MAX_SAFE_INTEGER, record: entry => replayed.push(entry) });
     await harness.run();

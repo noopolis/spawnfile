@@ -17,7 +17,7 @@ director: { model: opus }
 judge: { model: opus }
 limits: { scene_turns: 4, quiet_ticks: 1 }
 places:
-  cafe: { has: { counter: { staff: [a], items: { espresso: { eases: 0.3 } } } } }
+  cafe: { bundles: { counter-service: { staff: [a], menu: { espresso: { eases: 0.3 } } } } }
 cast:
   a: { model: sonnet, persona: Barista., start: cafe, memories: [Opened the café in 2019.], rules: [3 words or fewer] }
   b: { model: sonnet, persona: Guest., start: cafe }
@@ -30,7 +30,7 @@ const port = (judge: string, memories = true): SceneAgentPort => ({
     async wake(wake: SceneWake) {
       if (spec.id === 'a' && wake.transportText !== undefined) {
         const token = (JSON.parse(wake.transportText) as { decision_token: string }).decision_token;
-        await fetch(`${spec.world!.url}/act`, { method: 'POST', headers: { authorization: `Bearer ${spec.world!.token}` }, body: JSON.stringify({ decision_token: token, affordance: 'take', target: 'espresso' }) });
+        await fetch(`${spec.world!.url}/act`, { method: 'POST', headers: { authorization: `Bearer ${spec.world!.token}` }, body: JSON.stringify({ decision_token: token, affordance: 'use', target: 'counter', input: 'make espresso' }) });
       }
       const text = spec.id === 'director' ? '{"next":"a"}' : spec.id === 'judge' ? judge : wake.kind === 'manual' ? 'stored' : 'Espresso, fresh.';
       return { ok: true, text, turnId: `turn-${wake.id}`, formats: [...REQUIRED_FORMATS], tokens: { input: 100, output: 10, cached: 0 }, durationMs: 1 };
