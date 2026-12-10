@@ -34,6 +34,13 @@ export const registerTrainCommand = (
     .option("--trial-cache <mode>", "reuse (default): replay identical earlier trials and judgments; fresh: run every trial again (stability repeats), still recording; off: neither")
     .option("--cache-dir <directory>", "Trial and judgment cache kept across runs (default ~/.spawnfile/training-cache)")
     .option("--judge-concurrency <n>", "Warm judge containers per judge, booted only when all are busy (1..8, default 4)")
+    .option("--scene", "Treat the input as a scene file: run its days with Daimon native agents, grade and replay into --out")
+    .option("--days <n>", "Scene days to run (default 1)")
+    .option("--max-tokens <n>", "Scene token budget; the run stops past it (default 3000000)")
+    .option("--scene-runtime <name>", "Runtime whose native agents play the scene (default daimon)")
+    .option("--scene-host <command>", "Command that starts that runtime's one-agent host (default daimon-runtime)")
+    .option("--model-endpoint <url>", "OpenAI-compatible endpoint the scene agents call")
+    .option("--model-key-env <name>", "Environment variable holding that endpoint's key (default SCENE_MODEL_KEY)")
     .option("--realm-lock <mode>", "wait (default): queue behind another run on the same auth profile; fail: refuse at once");
   for (const name of forwarded) {
     const flag = `--${name} <value>`;
@@ -42,6 +49,19 @@ export const registerTrainCommand = (
   }
   command.action(async (inputPath: string, options: Record<string, string | string[] | boolean | undefined>) => {
     const controls = parseTrainingRunControls(options);
+    if (options.scene === true) {
+      if (typeof options.out !== "string" || typeof options.modelEndpoint !== "string") throw new SpawnfileError("validation_error", "--scene requires --out and --model-endpoint");
+      const count = (value: unknown, fallback: number): number => {
+        const parsed = typeof value === "string" ? Number(value) : fallback;
+        if (!Number.isSafeInteger(parsed) || parsed < 0) throw new SpawnfileError("validation_error", "--days, --seed and --max-tokens must be non-negative integers");
+        return parsed;
+      };
+      setExitCode(await handlers.runTrainingScene({ file: inputPath, out: options.out, days: count(options.days, 1), seed: count(options.seed, 1),
+        maxTokens: count(options.maxTokens, 3_000_000), runtime: (options.sceneRuntime as string | undefined) ?? "daimon",
+        command: (options.sceneHost as string | undefined) ?? "daimon-runtime",
+        endpoint: options.modelEndpoint, keyEnv: (options.modelKeyEnv as string | undefined) ?? "SCENE_MODEL_KEY", streams }));
+      return;
+    }
     if (typeof options.regrade === "string") {
       if (typeof options.out !== "string") throw new SpawnfileError("validation_error", "--regrade requires --out");
       const concurrency = typeof options.concurrency === "string" ? Number(options.concurrency) : undefined;

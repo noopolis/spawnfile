@@ -152,4 +152,6 @@ Host consumers pass canonical context directly; integrations may pass the contex
 
 Training provider composition lives in `trainingComposition.ts` and loads registered adapter contributions. `trainingProviders.ts` and `trainingGraderProviders.ts` assemble the provider data. Engine inference providers live under their runtime, and neutral built-ins remain in the core. Training implementations import contracts or the public core barrel, never private helpers. Registry training declarations include adapterId and engine vocabulary; repair admission checks the selected registration.
 
+trainingScene.ts composes a social training scene: it asks the selected runtime's optional `training.sceneAgents` hook for a scene agent port and runs the training core's scene file through it. It is a composition entry point like the regrade.
+
 trainingRegrade.ts composes the regrade of recorded outputs: the manifest, the registered judge providers, one result file per output and the REGRADE report. It is a training composition entry point (allowed by the training boundary test) and never creates the booted run; the CLI binds the run's judges around it.

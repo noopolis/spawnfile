@@ -1,0 +1,97 @@
+scene: covid-couple
+setting: { city: Buenos Aires, area: Almagro, place: two-room flat with a small balcony on Avenida Rivadavia }
+premise: >-
+  Wednesday March 25, 2020, the first working day of Argentina's mandatory
+  isolation (decree 297/2020, in force since March 20; March 23 and 24 were
+  holidays). Outings are for food and medicine only. Mara and Julian have lived
+  together for three years and have never spent a whole week indoors together.
+  News is real March 2020 news.
+clock: { start: "2020-03-25 07:00", day_end: "22:30", nights: dream }
+director:
+  model: fable
+  style: [quiet domestic realism, small frictions, tenderness under pressure, end on an image]
+judge: { model: fable }
+limits: { episode_turns: 20, quiet_ticks: 3 }
+places:
+  living:
+    description: Living room with the TV, a sofa and Mara's laptop on the folding table.
+    near: [kitchen, balcony]
+    bundles:
+      objects:
+        tv-remote: { text: The remote; the news channel is on by default. }
+  kitchen:
+    description: Narrow kitchen, a gas stove, the mate gourd by the kettle.
+    near: [living]
+    bundles:
+      room-with-rules: { rules: [Whoever cooks does not wash up.] }
+      machine:
+        items:
+          mate: { eases: 0.2 }
+          coffee: { eases: 0.3, seconds: 240 }
+  bedroom:
+    description: Bedroom with Julian's mixing headphones on the nightstand.
+    near: [living]
+  balcony:
+    description: Small balcony over Avenida Rivadavia; the street is almost empty.
+    near: [living]
+    bundles:
+      objects:
+        cigarettes: { text: Julian's last pack. }
+minds:
+  luna-mind:
+    council_chance: 0.25
+    integrator: self
+    voices:
+      shadow:
+        name: Shadow
+        persona: The unacknowledged side of the psyche that notices what the ego wants to hide.
+        instructions: Speak bluntly, without flattery or euphemism, never cruel for sport. In 2 sharp sentences name the hidden fear, self-deception or real risk.
+      anima:
+        name: Anima
+        persona: The relational and intuitive pole of the psyche.
+        instructions: Speak with warmth and emotional honesty. In 2 concise sentences name the emotional stakes and what would make the moment feel alive rather than hollow.
+      animus:
+        name: Animus
+        persona: The discriminating, action-oriented pole of the psyche.
+        instructions: Speak with clarity and backbone. In 2 concise sentences propose a clear boundary, tradeoff or concrete next step.
+      self:
+        name: Self
+        persona: The unifying centre that holds Shadow, Anima and Animus together.
+        instructions: After the others, in 2 calm sentences guide your person on how to answer with integrity rather than performance. Do not erase the conflict.
+cast:
+  mara:
+    name: Mara
+    model: opus
+    persona: Secondary-school literature teacher in Almagro, 34, her classes moved online this week.
+    rules: [speaks in Rioplatense Spanish, short natural lines, voseo]
+    goals: [keep a routine for both of them, teach her 10:00 class on Zoom without the house falling apart]
+    relations: { julian: partner of three years; she worries he is hiding something }
+    memories: ["Met Julian at the 2016 Feria del Libro, at a poetry reading he was mixing sound for.", "Her mother in Mar del Plata is 71 and lives alone."]
+    needs: { tiredness: { per_hour: 0.05, start: 0.2 } }
+    mind: luna-mind
+    start: bedroom
+  julian:
+    name: Julián
+    model: opus
+    persona: Live sound engineer, 37, every gig cancelled until further notice.
+    rules: [speaks in Rioplatense Spanish, jokes when anxious, voseo]
+    goals: [look like he has it under control]
+    secrets:
+      debt: { text: He borrowed March's rent money from his brother Nico and has not paid it back., tells: [préstamo, me prestó, le debo] }
+    knows: [debt]
+    relations: { mara: partner; he cannot bear to look like a burden to her }
+    memories: ["His last gig was at Niceto Club on March 12.", "Nico lent him 25,000 pesos for March's rent."]
+    needs: { tiredness: { per_hour: 0.06, start: 0.35 } }
+    chance: { on_silence: 0.15 }
+    mind: luna-mind
+    start: bedroom
+schedule:
+  - { at: "07:30", open: kitchen, with: [mara], wake: [mara], episode: First coffee of the quarantine }
+  - { at: "08:00", event: { place: living, text: "TV news: Argentina reports 387 confirmed cases and 6 deaths; the government calls for strict compliance with the isolation." } }
+  - { at: "08:20", arrive: julian, to: kitchen, wake: [julian], episode: Breakfast }
+  - { at: "10:00", open: living, with: [mara], event: { place: living, text: Mara's class video call starts; thirty muted squares. }, episode: Class from the folding table }
+  - { at: "12:30", event: { place: living, text: "TV news: the Tokyo Olympics are postponed to 2021." } }
+  - { at: "13:00", open: kitchen, with: [mara, julian], episode: Who cooks }
+  - { at: "16:00", event: { place: living, text: "Julián's phone lights up on the sofa: a message from Nico, \"che, ¿hablamos?\"" }, episode: The message }
+  - { at: "20:00", event: { place: living, text: "TV news: 117 new cases today, 502 in total; the 10,000-peso emergency family income announced on Monday is explained again." } }
+  - { at: "21:00", open: balcony, with: [mara, julian], event: { place: balcony, text: Neighbours on every balcony start applauding the health workers. }, episode: Twenty-one hundred hours }

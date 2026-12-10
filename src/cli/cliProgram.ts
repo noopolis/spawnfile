@@ -78,6 +78,7 @@ import { registerTrainCommand } from "./trainCommand.js";
 import { loginTrainingRealm } from "./trainingBooted.js";
 import { runTraining } from "./trainingExecution.js";
 import { runTrainingRegrade } from "./trainingRegrade.js";
+import { runTrainingScene } from "./trainingScene.js";
 
 const packageJsonPath = new URL("../../package.json", import.meta.url);
 
@@ -87,7 +88,7 @@ const readPackageVersion = (): string => {
 };
 
 const createDefaultHandlers = (): CliHandlers => ({
-  createTrainingContext, createTrainingPlan, loadTrainingProject, resolveTrainingPlan, materializeTrainingMoment, lowerTrainingExecution, lowerTrainingMoments, allocateTrainingOutputParent, runTraining, runTrainingRegrade,
+  createTrainingContext, createTrainingPlan, loadTrainingProject, resolveTrainingPlan, materializeTrainingMoment, lowerTrainingExecution, lowerTrainingMoments, allocateTrainingOutputParent, runTraining, runTrainingRegrade, runTrainingScene,
   buildCompilePlan, buildOrganizationView, buildProject, compileProject, publishProject,
   addAgentProject, addProjectModelFallback, addProjectSurface,
   addSubagentProject, addTeamProject, clearProjectModelFallbacks,
