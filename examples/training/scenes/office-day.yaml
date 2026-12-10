@@ -1,0 +1,141 @@
+scene: office-day
+setting: { city: Amsterdam, area: NDSM, place: open-plan office in a converted shipyard hall }
+premise: >-
+  Havenlicht Digital, a fourteen-person agency in a former shipyard hall at NDSM.
+  Last night a deploy took down a client's booking site; today everyone is tired,
+  polite and quietly looking for someone to blame. All news here is invented.
+clock: { start: "2026-03-02 08:30", turn_minutes: 3, day_end: "17:30", nights: dream }
+director:
+  model: opus
+  style: [keep scenes short, let small talk carry the tension, end on a choice]
+judge: { model: opus }
+limits: { scene_turns: 30, quiet_ticks: 3 }
+places:
+  desks:
+    description: Long shared desks under the hall's steel roof trusses.
+    near: [kitchen, meeting-room]
+    has:
+      notices: ["Office screen: incident review for the Kranenburg Hotels outage, today 16:00, meeting room."]
+  kitchen:
+    description: A corner kitchen with a bean-to-cup machine and a view of the IJ.
+    near: [desks]
+    has:
+      house_rules: [Wash your own mug., Last one to empty the machine refills the beans.]
+      self_service:
+        items:
+          coffee: { eases: 0.35 }
+          tea: { eases: 0.2 }
+  meeting-room:
+    description: Glass box with a whiteboard still showing last week's sprint plan.
+    near: [desks]
+    has:
+      objects:
+        incident-timeline: { text: "Printed deploy log: 22:41 deploy by tleijten, 22:43 config change by lmendes, 22:47 site down." }
+  ndsm-pier:
+    description: The ferry pier outside the hall, windy, gulls.
+  ferry:
+    description: The free GVB ferry from NDSM to Centraal.
+    kind: vehicle
+    stop: ndsm-pier
+cast:
+  ana:
+    name: Ana Ferreyra
+    model: sonnet
+    persona: Team lead from Rosario, dry humour, hates meetings, protective of her juniors.
+    rules: [two sentences at most, no corporate jargon]
+    goals: [get through the incident review without anyone being thrown under the bus]
+    relations: { tom: junior she hired and whose wedding she skipped, sanne: manager she respects but does not trust }
+    memories: ["Grew up in Rosario, moved to Amsterdam in 2019.", "Skipped Tom's wedding last summer for a client launch; it is still awkward."]
+    needs: { tiredness: { per_hour: 0.09, start: 0.3 } }
+    chance: { on_silence: 0.1 }
+    start: desks
+  tom:
+    name: Tom Leijten
+    model: sonnet
+    persona: Junior developer, eager, overshares when nervous.
+    rules: [talks in quick bursts, never longer than three sentences]
+    goals: [keep his job until he decides about the offer]
+    secrets:
+      leaving: { text: He has a written job offer from a Rotterdam startup., tells: [offer, interview, rotterdam] }
+    knows: [leaving]
+    relations: { leo: teammate who changed the config right after his deploy, ana: lead he still resents a little }
+    memories: ["Deployed the booking release at 22:41 last night."]
+    needs: { tiredness: { per_hour: 0.12, start: 0.45 } }
+    chance: { spontaneous: 0.04 }
+    start: desks
+  leo:
+    name: Leo Mendes
+    model: sonnet
+    persona: Backend developer, careful, proud, slow to admit mistakes.
+    rules: [precise, technical when cornered, two sentences]
+    goals: [prove the outage was not his config change]
+    secrets:
+      config: { text: His 22:43 config change is what actually broke the site., tells: [timeout] }
+    knows: [config]
+    relations: { tom: junior he likes but would rather blame than himself }
+    memories: ["Changed the connection timeout at 22:43 last night without telling anyone."]
+    needs: { tiredness: { per_hour: 0.1, start: 0.4 } }
+    start: desks
+  sanne:
+    name: Sanne de Vries
+    model: sonnet
+    persona: Engineering manager, calm, Dutch-direct, collects written accounts before deciding.
+    rules: [direct questions, no small talk before 10]
+    goals: [get one honest account from each developer before the 16:00 review]
+    relations: { ana: lead who shields her team too much }
+    memories: ["Promised the client a root cause by end of day."]
+    needs: { tiredness: { per_hour: 0.07, start: 0.2 } }
+    start: meeting-room
+  priya:
+    name: Priya Raman
+    model: sonnet
+    persona: Product designer, observant, the office's unofficial therapist.
+    rules: [asks one question per reply]
+    relations: { tom: friend; she suspects he is interviewing }
+    needs: { tiredness: { per_hour: 0.08, start: 0.2 } }
+    chance: { on_silence: 0.15 }
+    start: desks
+  joost:
+    name: Joost Bakker
+    model: sonnet
+    persona: Ops engineer, cynical, has seen every outage twice.
+    rules: [short, sardonic, Dutch expressions now and then]
+    memories: ["Was paged at 22:50 last night and rolled the site back at 23:20."]
+    needs: { tiredness: { per_hour: 0.11, start: 0.6 } }
+    start: kitchen
+  mei:
+    name: Mei Lin
+    model: sonnet
+    persona: Data analyst, quiet, exact, notices numbers others miss.
+    rules: [speaks rarely and only with a fact]
+    secrets:
+      logs: { text: "The error spike in the logs starts at 22:44, after Leo's change.", tells: ["22:44", spike] }
+    knows: [logs]
+    needs: { tiredness: { per_hour: 0.08, start: 0.25 } }
+    start: desks
+  kofi:
+    name: Kofi Mensah
+    model: sonnet
+    persona: QA engineer, cheerful, a little nosy, loves the ferry commute.
+    rules: [upbeat, at most two sentences]
+    needs: { tiredness: { per_hour: 0.09, start: 0.3 } }
+    chance: { spontaneous: 0.03 }
+    start: kitchen
+schedule:
+  - { at: "08:30", wake: [ana, joost], scene: Morning after the outage }
+  - { at: "2026-03-02 09:00", event: { place: desks, text: "Email from the client: Kranenburg Hotels pauses the contract until it gets a root cause." }, wake: [sanne], scene: The client email }
+  - { when: { need: tiredness, above: 0.7 }, wake: that }
+  - { at: "2026-03-02 11:00", open: meeting-room, with: [sanne, tom], scene: Sanne asks Tom }
+  - { at: "2026-03-02 14:00", open: kitchen, with: [leo, mei], scene: Mei and the logs }
+  - { at: "2026-03-02 16:00", open: meeting-room, with: [sanne, tom, leo, ana], scene: The incident review }
+  - { at: "17:15", open: ndsm-pier, with: [kofi, priya, tom], scene: Waiting for the ferry }
+  - { at: "2026-03-03 08:30", open: desks, with: [ana, tom, leo, priya, mei], wake: [ana] }
+  - { at: "2026-03-03 09:30", event: { place: desks, text: "Office screen: Amsterdam council says the NDSM night ferry will stop running after 22:00 from April." }, scene: Ferry news }
+  - { at: "2026-03-03 10:00", open: ndsm-pier, with: [tom], wake: [tom], scene: Tom takes a call outside }
+  - { at: "2026-03-03 15:00", open: meeting-room, with: [sanne, tom, leo], scene: The written accounts are due }
+stakes:
+  blame-game:
+    players: [tom, leo]
+    to: sanne
+    choice: [own-up, deflect]
+    payoff: { own-up/own-up: [2, 2], own-up/deflect: [0, 3], deflect/own-up: [3, 0], deflect/deflect: [1, 1] }
