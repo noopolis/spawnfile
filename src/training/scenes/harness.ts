@@ -61,7 +61,7 @@ export class SceneHarness {
   private tokens: SceneTokens = NO_TOKENS;
   private wakes = 0;
   private episodeIndex = -1;
-  private open: { place: string; title: string; turns: number; quiet: number; end: number; plan: readonly EpisodeBeat[]; lastLine: string } | undefined;
+  private open: { place: string; title: string; turns: number; quiet: number; end: number; plan: readonly EpisodeBeat[]; lastLine: string; emptyCued: boolean } | undefined;
   private readonly earlier: string[] = [];
   private readonly pending: EpisodeOpening[] = [];
   /** Wakes due at the moment an episode opens belong to that episode. */
@@ -122,7 +122,7 @@ export class SceneHarness {
     await this.options.cast.fresh();
     this.episodeIndex += 1;
     const minutes = scene.clock.episode_minutes;
-    this.open = { place, title: opening.title, turns: 0, quiet: 0, end: this.world.second + minutes * 60, plan: [], lastLine: '' };
+    this.open = { place, title: opening.title, turns: 0, quiet: 0, end: this.world.second + minutes * 60, plan: [], lastLine: '', emptyCued: false };
     const clock = this.world.clock;
     const reply = await this.turn(DIRECTOR_ID, DIRECTOR_ID, 'director', { kind: 'manual', from: 'scene', text: planPrompt(scene, this.world, { title: opening.title, minutes, earlier: this.earlier }) }, false);
     this.open.plan = parsePlan(reply.text);
@@ -148,7 +148,9 @@ export class SceneHarness {
     const open = this.open!;
     const { scene } = this.options;
     const present = this.world.present(open.place);
-    if (present.length === 0) return 'place empty';
+    // An empty place gets one director cue to bring someone in through a real arrival; still empty after it, the episode ends.
+    if (present.length === 0 && open.emptyCued) return 'place empty';
+    open.emptyCued = present.length === 0;
     if (open.turns >= scene.limits.episode_turns) return 'turn cap';
     const rolled = present.find(member => this.random() < scene.cast[member]!.chance.spontaneous);
     const silent = open.quiet >= scene.limits.quiet_ticks ? present.find(member => this.random() < scene.cast[member]!.chance.on_silence) : undefined;

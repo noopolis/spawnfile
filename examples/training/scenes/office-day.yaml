@@ -123,13 +123,13 @@ cast:
     chance: { spontaneous: 0.03 }
     start: kitchen
 schedule:
-  - { at: "08:30", wake: [ana, joost], episode: Morning after the outage }
+  - { at: "2026-03-02 08:30", wake: [ana, joost], episode: Morning after the outage }
   - { at: "2026-03-02 09:00", event: { place: desks, text: "Email from the client: Kranenburg Hotels pauses the contract until it gets a root cause." }, wake: [sanne], episode: The client email }
   - { when: { need: tiredness, above: 0.7 }, wake: that }
   - { at: "2026-03-02 11:00", open: meeting-room, with: [sanne, tom], episode: Sanne asks Tom }
   - { at: "2026-03-02 14:00", open: kitchen, with: [leo, mei], episode: Mei and the logs }
   - { at: "2026-03-02 16:00", open: meeting-room, with: [sanne, tom, leo, ana], episode: The incident review }
-  - { at: "17:15", open: ndsm-pier, with: [kofi, priya, tom], episode: Waiting for the ferry }
+  - { at: "2026-03-02 17:15", open: ndsm-pier, with: [kofi, priya, tom], episode: Waiting for the ferry }
   - { at: "2026-03-03 08:30", open: desks, with: [ana, tom, leo, priya, mei], wake: [ana], episode: Day two at the desks }
   - { at: "2026-03-03 09:30", event: { place: desks, text: "Office screen: Amsterdam council says the NDSM night ferry will stop running after 22:00 from April." }, episode: Ferry news }
   - { at: "2026-03-03 10:00", open: ndsm-pier, with: [tom], wake: [tom], episode: Tom takes a call outside }

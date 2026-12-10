@@ -124,6 +124,20 @@ describe('scene harness', () => {
     expect(second.records.some(entry => entry.type === 'episode_end' && entry.reason === 'place empty')).toBe(true);
   });
 
+  it('gives an episode at an empty place one director cue to bring someone in', async () => {
+    const hall = parseSceneFile(JSON.stringify({ ...scene, minds: {}, schedule: [{ at: '09:00', event: { place: 'hall', text: 'A bell.' }, episode: 'Hall' }],
+      cast: { a: { ...scene.cast.a, mind: undefined, memories: [], chance: { spontaneous: 0, on_silence: 0 } }, b: { ...scene.cast.b, chance: { spontaneous: 0, on_silence: 0 }, needs: {} } } }));
+    let calls = 0;
+    const { records } = await run(scriptedPort((spec, wake) => {
+      if (spec.id !== 'director') return 'nods';
+      if (wake.text.includes('Plan the episode')) return '{"beats":[]}';
+      calls += 1;
+      return calls === 1 ? '{"next":"b","moves":[{"member":"b","to":"hall"}]}' : '{"end":true}';
+    }), { source: hall });
+    expect(records.some(entry => entry.type === 'turn' && entry.member === 'b' && entry.role === 'character')).toBe(true);
+    expect(records.find(entry => entry.type === 'episode_end')).toMatchObject({ reason: 'button', turns: 1 });
+  });
+
   it('runs offscreen time between episodes: arrivals apply, wakes do not', async () => {
     const offscreen = parseSceneFile(JSON.stringify({ ...scene, minds: {}, schedule: [{ at: '09:30', arrive: 'b', to: 'hall', wake: ['b'] }, { at: '10:00', open: 'hall', with: ['a'], wake: ['a'], episode: 'Hall' }],
       cast: { a: { ...scene.cast.a, mind: undefined, memories: [], chance: { spontaneous: 0, on_silence: 0 } }, b: { ...scene.cast.b, start: undefined, chance: { spontaneous: 0, on_silence: 0 }, needs: {} } } }));
