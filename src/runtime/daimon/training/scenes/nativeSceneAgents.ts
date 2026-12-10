@@ -206,7 +206,7 @@ export class NativeSceneAgents implements SceneAgentPort {
     };
     const offworld = { configPath: await write('native-agent.json', config), env };
     const world = spec.world === undefined ? undefined : {
-      configPath: await write('native-agent-world.json', { ...config, world: { url: spec.world.url, tokenEnv: WORLD_TOKEN_ENV } }),
+      configPath: await write('native-agent-world.json', { ...config, world: { url: spec.world.url, tokenEnv: WORLD_TOKEN_ENV }, worldTools: 'verbs' }),
       env: { ...env, [WORLD_TOKEN_ENV]: spec.world.token }
     };
     const agent = new NativeSceneAgent(spec.id, { ...(world === undefined ? {} : { world }), offworld }, this.options.command, this.home(spec.id), this.options.wakeTimeoutMs ?? 300_000);

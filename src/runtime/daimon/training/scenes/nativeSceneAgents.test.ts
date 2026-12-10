@@ -77,7 +77,7 @@ describe('Daimon native scene agents', () => {
     const port = await agents();
     const agent = await port.start({ id: 'mara', name: 'Mara', instructions: 'Be Mara.', model: 'opus', role: 'character', world: { url: 'http://127.0.0.1:1/v1/world', token: 'world-secret' } });
     const config = JSON.parse(await readFile(path.join(folder!, 'agents', 'mara', 'native-agent-world.json'), 'utf8')) as Record<string, unknown>;
-    expect(config).toMatchObject({ version: 'daimon.native-agent-host.v1', model: { name: 'claude-opus-5-5', auth: { method: 'api_key', keyEnv: 'SCENE_MODEL_KEY' } }, world: { url: 'http://127.0.0.1:1/v1/world', tokenEnv: 'SCENE_WORLD_TOKEN' } });
+    expect(config).toMatchObject({ version: 'daimon.native-agent-host.v1', model: { name: 'claude-opus-5-5', auth: { method: 'api_key', keyEnv: 'SCENE_MODEL_KEY' } }, world: { url: 'http://127.0.0.1:1/v1/world', tokenEnv: 'SCENE_WORLD_TOKEN' }, worldTools: 'verbs' });
     expect(JSON.stringify(config)).not.toContain('world-secret');
     expect(JSON.parse(await readFile(path.join(folder!, 'agents', 'mara', 'native-agent.json'), 'utf8'))).not.toHaveProperty('world');
     expect((await agent.wake({ id: 'w0', kind: 'message', text: 'scene', transportText: '{}' })).text).toBe('reply to scene with world-secret');

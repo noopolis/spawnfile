@@ -66,6 +66,25 @@ const spoken = (input: unknown): { text: string; volume: string } | undefined =>
 };
 
 const receipts = new WeakMap<SceneWorld, number>();
+/** One way to write a name: no @, any case, dashes as spaces. */
+const plain = (value: string): string => value.replace(/^@/u, '').replace(/[-_]+/gu, ' ').replace(/\s+/gu, ' ').trim().toLowerCase();
+
+/**
+ * Finds what a verb names among what it may reach. Agents write what their
+ * wake shows (a display name, a label, a first name), never ids, so every
+ * candidate answers to its id, its label, and for people their name and first name.
+ */
+const resolve = (world: SceneWorld, candidates: readonly string[], value: unknown): string | undefined => {
+  if (typeof value !== 'string' || value.trim() === '') return undefined;
+  const wanted = plain(value);
+  const keys = (candidate: string): string[] => {
+    const name = world.scene.cast[candidate] === undefined ? undefined : world.name(candidate);
+    const first = name?.split(' ')[0];
+    return [candidate, label(candidate), ...(name === undefined ? [] : [name]), ...(first !== undefined && first.length >= 3 ? [first] : [])].map(plain);
+  };
+  return candidates.find(candidate => plain(candidate) === wanted) ?? candidates.find(candidate => keys(candidate).includes(wanted));
+};
+
 const deny = (reason: string): ActOutcome => ({ disposition: 'rejected_at_ingress', code: 'world_action_denied', reason });
 const label = (thing: string): string => thing.replaceAll('-', ' ');
 
@@ -108,7 +127,7 @@ export const sceneVerbs: SceneToolLayer = Object.freeze({
       { affordance: 'read', targets: ['here'] },
       { affordance: 'say', targets: place === undefined ? [] : ['everyone', ...others], inputs: VOLUMES, input: '{"text": your words, "volume": one of inputs}' },
       { affordance: 'go', targets: inVehicle ? [] : rooms },
-      { affordance: 'leave', targets: inVehicle ? [spot.stop!] : [] },
+      { affordance: 'leave', targets: inVehicle ? ['here'] : [] },
       { affordance: 'wait', targets: ['self'] },
       { affordance: 'use', targets: use.things, inputs: use.actions },
       { affordance: 'hand', targets: held.length === 0 ? [] : others, inputs: held },
@@ -120,10 +139,13 @@ export const sceneVerbs: SceneToolLayer = Object.freeze({
     return sense === 'read' || sense === 'surroundings' ? { sense: 'read', ...digest(world, member) } : undefined;
   },
 
-  act(world: SceneWorld, member: string, verb: string, target: string, input?: unknown): ActOutcome {
+  act(world: SceneWorld, member: string, verb: string, named: string, given?: unknown): ActOutcome {
     const granted = sceneVerbs.affordances(world, member).find(item => item.affordance === verb);
     if (granted === undefined) return deny('affordance_not_granted');
-    if (!granted.targets.includes(target)) return deny('target_not_granted');
+    const target = resolve(world, granted.targets, named);
+    if (target === undefined) return deny('target_not_granted');
+    // A use action and a handed item travel as plain strings; resolve them like targets.
+    const input = (verb === 'use' || verb === 'hand') ? resolve(world, granted.inputs ?? [], given) ?? given : given;
     const place = world.placeOf(member);
     const who = world.name(member);
     let effect: string;
@@ -144,8 +166,9 @@ export const sceneVerbs: SceneToolLayer = Object.freeze({
         .map(entry => ({ who: world.name(entry.member), band: entry.band }));
       effect = `${who} ${words.volume === 'normal' ? 'says' : `${words.volume}s`}${to === undefined ? '' : ` to ${world.name(to)}`}.`;
     } else if (verb === 'go' || verb === 'leave') {
-      world.move(member, target);
-      effect = `${who} ${verb === 'go' ? 'goes to' : 'gets off at'} the ${label(target)}.`;
+      const to = verb === 'go' ? target : world.scene.places[place!]!.stop!;
+      world.move(member, to);
+      effect = `${who} ${verb === 'go' ? 'goes to' : 'gets off at'} the ${label(to)}.`;
     } else if (verb === 'wait') {
       effect = `${who} waits.`;
     } else if (verb === 'use') {

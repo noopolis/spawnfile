@@ -81,10 +81,18 @@ describe('scene verbs', () => {
     expect(sceneVerbs.act(world, 'guest', 'go', 'street')).toMatchObject({ effect: 'guest goes to the street.' });
     expect(reach(world, 'guest').go).toEqual(['cafe', 'bus']);
     expect(sceneVerbs.act(world, 'guest', 'go', 'bus')).toMatchObject({ disposition: 'queued' });
-    expect(reach(world, 'guest')).toMatchObject({ go: [], leave: ['street'] });
-    expect(sceneVerbs.act(world, 'guest', 'leave', 'street')).toMatchObject({ effect: 'guest gets off at the street.' });
+    expect(reach(world, 'guest')).toMatchObject({ go: [], leave: ['here'] });
+    expect(sceneVerbs.act(world, 'guest', 'leave', 'here')).toMatchObject({ effect: 'guest gets off at the street.' });
     expect(sceneVerbs.act(world, 'guest', 'wait', 'self')).toMatchObject({ effect: 'guest waits.' });
     expect(sceneVerbs.act(world, 'guest', 'fly', 'self')).toMatchObject({ reason: 'affordance_not_granted' });
+  });
+
+  it('takes names the way the wake shows them: @names, any case, labels', () => {
+    const world = new SceneWorld(scene, 0);
+    expect(sceneVerbs.act(world, 'barista', 'say', '@Guest', { text: 'Hi.' })).toMatchObject({ effect: 'barista says to guest.' });
+    expect(sceneVerbs.act(world, 'barista', 'use', 'Counter', 'Make Espresso')).toMatchObject({ effect: 'barista makes a espresso.' });
+    expect(sceneVerbs.act(world, 'barista', 'hand', '@guest', 'Espresso')).toMatchObject({ effect: 'barista hands guest the espresso.' });
+    expect(sceneVerbs.act(world, 'barista', 'say', '@nobody', { text: 'Hi.' })).toMatchObject({ reason: 'target_not_granted' });
   });
 
   it('serves over the counter: staff make, hand over, the guest drinks', () => {
