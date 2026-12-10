@@ -43,7 +43,7 @@ export const directorPrompt = (scene: SceneFile, world: SceneWorld, input: { tit
     `Occupied places: ${world.occupied().map(place => `${place} (${world.present(place).join(', ')})`).join('; ') || 'none'}.`,
     'Recent:', ...(recent.length ? recent : ['(nothing yet)']),
     '',
-    'Choose who acts next. Only someone already in an occupied place can act. You may add physical events a person there could perceive, but never reveal a secret: secrets come out only through the characters themselves.',
+    'Choose who acts next. Only someone already in an occupied place can act. You may add physical events a person there could perceive, but never reveal a secret: secrets come out only through the characters themselves. Events cover the world and passers-by only: never write what a cast member does, says or feels, by name or by description, and never show a cast member who is not in that place.',
     'Set inner to true only when the next person faces a charged moment worth deliberating. End the scene when its story has landed or nothing more should happen.',
     'Answer with one JSON object and nothing else: {"next": "<cast id or null>", "events": [{"place": "<place id>", "text": "<one physical event>"}], "end": false, "beat": "<beat name>", "inner": false}'
   ].filter(line => line !== '').join('\n');

@@ -1,6 +1,6 @@
 import type { SceneWorld } from './world.js';
 
-export interface Affordance { readonly affordance: string; readonly targets: readonly string[]; readonly inputs?: readonly string[] }
+export interface Affordance { readonly affordance: string; readonly targets: readonly string[]; readonly inputs?: readonly string[]; readonly input?: string }
 export type ActOutcome =
   | { readonly disposition: 'queued'; readonly receipt_id: string; readonly apply_tick: number; readonly effect: string; readonly read?: Record<string, unknown> }
   | { readonly disposition: 'rejected_at_ingress'; readonly code: 'world_action_denied'; readonly reason: string };
@@ -100,7 +100,7 @@ export const sceneVerbs: SceneToolLayer = Object.freeze({
     const use = usable(world, member);
     return [
       { affordance: 'read', targets: ['here'] },
-      { affordance: 'say', targets: place === undefined ? [] : ['everyone', ...others], inputs: VOLUMES },
+      { affordance: 'say', targets: place === undefined ? [] : ['everyone', ...others], inputs: VOLUMES, input: '{"text": your words, "volume": one of inputs}' },
       { affordance: 'go', targets: inVehicle ? [] : rooms },
       { affordance: 'leave', targets: inVehicle ? [spot.stop!] : [] },
       { affordance: 'wait', targets: ['self'] },
