@@ -34,7 +34,7 @@ readline.createInterface({ input: process.stdin }).on('line', line => {
   fs.mkdirSync(path.join(home, 'memory'), { recursive: true });
   fs.appendFileSync(path.join(home, 'memory', 'events.jsonl'), JSON.stringify({ type: 'memory.claimed', content: { text: 'remembered ' + wake } }) + '\\n');
   console.log('not json');
-  console.log(JSON.stringify({ id: request.id, ok: true, text: 'reply to ' + request.event.text, durationMs: 7, env: process.env.SCENE_WORLD_TOKEN ?? null }));
+  console.log(JSON.stringify({ id: request.id, ok: true, text: 'reply to ' + request.event.text + (config.world ? ' with ' + process.env.SCENE_WORLD_TOKEN : ''), durationMs: 7 }));
 });`;
 
 let folder: string | undefined;
@@ -76,14 +76,16 @@ describe('Daimon native scene agents', () => {
   it('runs one host process per agent and joins each wake to its traces', async () => {
     const port = await agents();
     const agent = await port.start({ id: 'mara', name: 'Mara', instructions: 'Be Mara.', model: 'opus', role: 'character', world: { url: 'http://127.0.0.1:1/v1/world', token: 'world-secret' } });
-    const config = JSON.parse(await readFile(path.join(folder!, 'agents', 'mara', 'native-agent.json'), 'utf8')) as Record<string, unknown>;
+    const config = JSON.parse(await readFile(path.join(folder!, 'agents', 'mara', 'native-agent-world.json'), 'utf8')) as Record<string, unknown>;
     expect(config).toMatchObject({ version: 'daimon.native-agent-host.v1', model: { name: 'claude-opus-5-5', auth: { method: 'api_key', keyEnv: 'SCENE_MODEL_KEY' } }, world: { url: 'http://127.0.0.1:1/v1/world', tokenEnv: 'SCENE_WORLD_TOKEN' } });
     expect(JSON.stringify(config)).not.toContain('world-secret');
+    expect(JSON.parse(await readFile(path.join(folder!, 'agents', 'mara', 'native-agent.json'), 'utf8'))).not.toHaveProperty('world');
+    expect((await agent.wake({ id: 'w0', kind: 'message', text: 'scene', transportText: '{}' })).text).toBe('reply to scene with world-secret');
     expect(await agent.wake({ id: 'w1', kind: 'message', text: 'hola' })).toEqual({ ok: true, text: 'reply to hola', turnId: 'turn-w1',
       formats: ['daimon.turn_trace.v1', 'daimon.pi.raw_training_capture.v2'], tokens: { input: 3, output: 4, cached: 11 }, durationMs: 7 });
     expect(await agent.wake({ id: 'w2', kind: 'message', text: 'fail' })).toMatchObject({ ok: false, text: '', error: 'quota' });
     expect(await agent.wake({ id: 'w3', kind: 'message', text: 'refuse' })).toMatchObject({ ok: false, error: 'refused', tokens: { input: 0, output: 0, cached: 0 } });
-    expect(await port.memories('mara')).toEqual(['remembered w1', 'remembered w2']);
+    expect(await port.memories('mara')).toEqual(['remembered w0', 'remembered w1', 'remembered w2']);
     expect(await port.memories('nobody')).toEqual([]);
     await agent.stop();
     expect(await agent.wake({ id: 'w4', kind: 'message', text: 'late' })).toMatchObject({ ok: false, error: expect.stringContaining('native agent exited') });

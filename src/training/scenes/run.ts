@@ -2,7 +2,7 @@ import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { castSpecs, JUDGE_ID, SceneCast } from './cast.js';
-import { deterministicChecks, gradeTurn, judgePrompt, parseJudge, summarize, type JudgeScene, type TurnGrade } from './grading.js';
+import { deterministicChecks, gradeTurn, turnLine, judgePrompt, parseJudge, summarize, type JudgeScene, type TurnGrade } from './grading.js';
 import { SceneHarness, type SceneRecord } from './harness.js';
 import { parseSceneFile, type SceneFile } from './language.js';
 import { tokenTotal, type SceneAgentPort } from './ports.js';
@@ -33,7 +33,7 @@ type TurnRecord = Extract<SceneRecord, { type: 'turn' }>;
 const transcriptOf = (records: readonly SceneRecord[], scene: number, file: SceneFile): string[] => records.flatMap(record => {
   if (record.type === 'cue' && record.scene === scene && record.events?.length) return record.events.map(event => `* [${event.place}] ${event.text}`);
   if (record.type === 'turn' && record.scene === scene && record.role === 'character') {
-    return [`${file.cast[record.member]?.name ?? record.member}: ${record.text.trim() || '(silent)'}`];
+    return [turnLine(record, file.cast[record.member]?.name ?? record.member)];
   }
   return [];
 });
@@ -49,7 +49,7 @@ export const runSceneFile = async (port: SceneAgentPort, options: SceneRunOption
   const record = (entry: SceneRecord): void => {
     records.push(entry);
     pending = pending.then(() => appendFile(recordPath, `${JSON.stringify(entry)}\n`));
-    if (entry.type === 'turn') options.log?.(`${entry.clock} ${entry.role} ${entry.member}: ${entry.text.replace(/\s+/gu, ' ').slice(0, 100)}`);
+    if (entry.type === 'turn') options.log?.(`${entry.clock} ${entry.role} ${entry.member}: ${entry.said?.length ? `"${entry.said.join(' ')}" ` : ''}${entry.text.replace(/\s+/gu, ' ').slice(0, 100)}`);
   };
   const runId = `${scene.scene}-${options.seed}`;
   const server = new SceneWorldServer(new SceneWorld(scene, 0), runId);
@@ -87,7 +87,7 @@ const gradeRun = async (scene: SceneFile, cast: SceneCast, records: readonly Sce
   const sceneIds = [...new Set(turns.map(turn => turn.scene))];
   for (const sceneId of sceneIds) {
     const sceneTurns = turns.filter(turn => turn.scene === sceneId);
-    const spoken = sceneTurns.filter(turn => turn.ok && turn.text.trim() !== '');
+    const spoken = sceneTurns.filter(turn => turn.ok && (turn.text.trim() !== '' || (turn.said?.length ?? 0) > 0));
     const transcript = sceneId === null ? [] : transcriptOf(records, sceneId, scene);
     let judge: JudgeScene | undefined;
     if (spoken.length > 0 && gradingTokens + harnessSpent(records) < options.maxTokens) {
@@ -100,7 +100,7 @@ const gradeRun = async (scene: SceneFile, cast: SceneCast, records: readonly Sce
     sceneTurns.forEach((turn, index) => {
       const position = spoken.indexOf(turn);
       const verdict = position < 0 ? undefined : judge?.turns.find(item => item.n === position + 1);
-      const silentOk = turn.ok && turn.text.trim() === '' ? { n: 0, in_character: 5, memory: 'none' as const, contradiction: false, echo: false, note: 'silent' } : undefined;
+      const silentOk = turn.ok && position < 0 ? { n: 0, in_character: 5, memory: 'none' as const, contradiction: false, echo: false, note: 'silent' } : undefined;
       grades.push(gradeTurn(turn, checks[index]!, verdict ?? silentOk, leak));
     });
     if (sceneId !== null) judged.push({ scene: sceneId, judge, transcript });

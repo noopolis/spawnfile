@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { castSpecs, SceneCast } from './cast.js';
-import { SceneHarness, seededRandom, type SceneRecord } from './harness.js';
+import { saidIn, SceneHarness, seededRandom, type SceneRecord } from './harness.js';
 import { parseSceneFile } from './language.js';
 import type { SceneAgentPort, SceneAgentSpec, SceneWake } from './ports.js';
 import { SceneWorld } from './world.js';
@@ -36,7 +36,7 @@ const scriptedPort = (reply: Reply, wakes: SceneWake[] = []): SceneAgentPort => 
       wakes.push(wake);
       if (spec.world !== undefined && wake.transportText !== undefined && spec.id === 'b') {
         const token = (JSON.parse(wake.transportText) as { decision_token: string }).decision_token;
-        await fetch(`${spec.world.url}/act`, { method: 'POST', headers: { authorization: `Bearer ${spec.world.token}` }, body: JSON.stringify({ decision_token: token, affordance: 'wait', target: 'self' }) });
+        await fetch(`${spec.world.url}/act`, { method: 'POST', headers: { authorization: `Bearer ${spec.world.token}` }, body: JSON.stringify({ decision_token: token, affordance: 'say', target: 'everyone', input: { text: 'Morning.' } }) });
       }
       return { ok: true, text: reply(spec, wake), turnId: `turn-${wake.id}`, formats: ['x'], tokens: { input: 10, output: 5, cached: 0 }, durationMs: 1 };
     },
@@ -60,6 +60,12 @@ const run = async (port: SceneAgentPort, options: { days?: number; maxTokens?: n
 };
 
 describe('scene harness', () => {
+  it('collects words said through accepted say acts only', () => {
+    const queued = { disposition: 'queued' as const, receipt_id: 'r', apply_tick: 0, effect: '' };
+    const act = (affordance: string, input: unknown, outcome: typeof queued | { disposition: 'rejected_at_ingress'; code: 'world_action_denied'; reason: string } = queued) => ({ member: 'a', decision_id: 'd', affordance, target: 'everyone', input, outcome });
+    expect(saidIn([act('say', ' hi '), act('say', { text: 'there' }), act('say', { text: 3 }), act('say', 'x', { disposition: 'rejected_at_ingress', code: 'world_action_denied', reason: 'no' }), act('go', 'hall'), act('say', undefined)])).toEqual(['hi', 'there']);
+  });
+
   it('is deterministic for a seed', () => {
     const left = seededRandom(3);
     const right = seededRandom(3);
@@ -81,7 +87,7 @@ describe('scene harness', () => {
     expect(turns.some(entry => entry.role === 'voice' && entry.agent === 'a-self')).toBe(true);
     const bound = wakes.find(wake => wake.transportText !== undefined)!;
     expect(bound).toMatchObject({ kind: 'message', delivery: { target: expect.any(String), contextId: 'room' }, context: { roomId: 'room' } });
-    expect(turns.find(entry => entry.member === 'b' && entry.role === 'character')).toMatchObject({ acts: [{ affordance: 'wait', target: 'self' }], turn_id: expect.any(String), formats: ['x'] });
+    expect(turns.find(entry => entry.member === 'b' && entry.role === 'character')).toMatchObject({ acts: [{ affordance: 'say', target: 'everyone', input: { text: 'Morning.' } }], said: ['Morning.'], turn_id: expect.any(String), formats: ['x'] });
     expect(turns.some(entry => entry.wake_text.includes('You feel tired.'))).toBe(true);
     expect(spent).toBe(turns.length * 15);
   });

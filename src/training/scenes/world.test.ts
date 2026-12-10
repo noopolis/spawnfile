@@ -86,8 +86,12 @@ describe('scene world', () => {
     world.record({ place: 'room', kind: 'speech', who: 'a', to: 'c', text: 'psst' });
     expect(world.perceive('c').map(entry => entry.text)).toEqual(['psst']);
     world.speak('c', 'hi');
+    world.gesture('c', '  nods slowly.. ');
+    expect(world.log.at(-1)).toMatchObject({ kind: 'act', who: 'c', text: 'c nods slowly.' });
+    world.gesture('c', ' ');
     world.move('c', undefined);
     world.speak('c', 'gone');
+    world.gesture('c', 'waves');
     expect(world.occupied()).toEqual(['room']);
   });
 

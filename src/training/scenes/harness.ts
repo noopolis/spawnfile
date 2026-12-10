@@ -4,14 +4,14 @@ import { directorPrompt, parseDirectorCue, type DirectorCue } from './director.j
 import { addTokens, NO_TOKENS, tokenTotal, type SceneTokens, type SceneTurnResult, type SceneWake } from './ports.js';
 import { deliveryText, dreamText, seedText } from './prompts.js';
 import { SceneWorld } from './world.js';
-import type { SceneWorldServer } from './worldServer.js';
+import type { SceneWorldServer, WorldActRecord } from './worldServer.js';
 
 export type CueSource = 'director' | 'spontaneous' | 'silence' | 'schedule';
 export type TurnRole = 'character' | 'voice' | 'director' | 'seed' | 'dream';
 export type SceneRecord =
   | { type: 'scene_open'; day: number; scene: number; title: string; place: string; clock: string }
   | { type: 'cue'; scene: number | null; source: CueSource; member: string | null; problems: string[]; beat?: string; events?: DirectorCue['events'] }
-  | { type: 'turn'; scene: number | null; day: number; role: TurnRole; member: string; agent: string; wake_id: string; turn_id?: string; formats?: readonly string[]; acts?: readonly { affordance: string; target: string; input?: unknown }[]; ok: boolean; error?: string; text: string; wake_text: string; tokens: SceneTokens; clock: string }
+  | { type: 'turn'; scene: number | null; day: number; role: TurnRole; member: string; agent: string; wake_id: string; turn_id?: string; formats?: readonly string[]; acts?: readonly { affordance: string; target: string; input?: unknown }[]; said?: readonly string[]; ok: boolean; error?: string; text: string; wake_text: string; tokens: SceneTokens; clock: string }
   | { type: 'scene_end'; scene: number; reason: string; turns: number; payoffs: Record<string, Record<string, number>> }
   | { type: 'stopped'; reason: string; tokens: number };
 
@@ -37,6 +37,14 @@ export const seededRandom = (seed: number): (() => number) => {
 };
 
 class BudgetExceeded extends Error {}
+
+/** The words a turn said aloud through accepted say acts. */
+export const saidIn = (acts: readonly WorldActRecord[]): string[] => acts.flatMap(act => {
+  if (act.affordance !== 'say' || act.outcome.disposition !== 'queued') return [];
+  const input = act.input as { text?: unknown } | string | undefined;
+  const text = typeof input === 'string' ? input : typeof input?.text === 'string' ? input.text : '';
+  return text.trim() === '' ? [] : [text.trim()];
+});
 
 /** Runs the scene's days: schedule, director cues, spontaneous turns, councils and nights. */
 export class SceneHarness {
@@ -165,9 +173,10 @@ export class SceneHarness {
     const situation = this.options.server.tools.situation(this.world, member);
     if (mind !== undefined && (inner || this.random() < mind.council_chance)) counsel = await this.council(member, deliveryText(scene, place, this.world.clock, heard, note, situation));
     const text = deliveryText(scene, place, this.world.clock, heard, [note, counsel].filter(Boolean).join('\n\n') || undefined, situation);
+    const before = this.options.server.acts.length;
     const result = await this.turn(member, member, 'character', { kind, from: kind === 'message' ? `#${place}` : 'clock', text }, true);
-    if (result.ok) this.world.speak(member, result.text);
-    return result.ok ? result.text : '';
+    if (result.ok) this.world.gesture(member, result.text);
+    return saidIn(this.options.server.acts.slice(before)).join(' ');
   }
 
   private async council(member: string, situation: string): Promise<string> {
@@ -189,9 +198,10 @@ export class SceneHarness {
     const before = this.options.server.acts.length;
     const result = await this.options.cast.wake(agent, event);
     this.tokens = addTokens(this.tokens, result.tokens);
-    const acts = this.options.server.acts.slice(before).filter(act => act.decision_id === `decision-${id}`)
-      .map(act => ({ affordance: act.affordance, target: act.target, ...(act.input === undefined ? {} : { input: act.input }) }));
-    this.options.record({ type: 'turn', scene: this.open === undefined ? null : this.sceneIndex, day: this.world.day, role, member, agent, wake_id: id, ...(result.turnId === undefined ? {} : { turn_id: result.turnId }), ...(result.formats === undefined ? {} : { formats: result.formats }), ...(acts.length ? { acts } : {}), ok: result.ok, ...(result.error === undefined ? {} : { error: result.error }), text: result.text, wake_text: wake.text, tokens: result.tokens, clock: this.world.clock });
+    const mine = this.options.server.acts.slice(before).filter(act => act.decision_id === `decision-${id}`);
+    const acts = mine.map(act => ({ affordance: act.affordance, target: act.target, ...(act.input === undefined ? {} : { input: act.input }) }));
+    const said = saidIn(mine);
+    this.options.record({ type: 'turn', scene: this.open === undefined ? null : this.sceneIndex, day: this.world.day, role, member, agent, wake_id: id, ...(result.turnId === undefined ? {} : { turn_id: result.turnId }), ...(result.formats === undefined ? {} : { formats: result.formats }), ...(acts.length ? { acts } : {}), ...(said.length ? { said } : {}), ok: result.ok, ...(result.error === undefined ? {} : { error: result.error }), text: result.text, wake_text: wake.text, tokens: result.tokens, clock: this.world.clock });
     return result;
   }
 }

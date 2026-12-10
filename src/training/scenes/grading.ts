@@ -26,8 +26,9 @@ export const wordCap = (rules: readonly string[]): number | undefined => {
 export const deterministicChecks = (scene: SceneFile, turn: TurnRecord, acts: readonly WorldActRecord[]): TurnGrade['checks'] => {
   const spec = scene.cast[turn.member]!;
   const cap = wordCap(spec.rules);
-  const words = turn.text.trim() === '' ? 0 : turn.text.trim().split(/\s+/u).length;
-  const leaked = tellsIn(scene, turn.text).filter(secretId => !spec.knows.includes(secretId));
+  const spoken = (turn.said ?? []).join(' ').trim();
+  const words = spoken === '' ? 0 : spoken.split(/\s+/u).length;
+  const leaked = tellsIn(scene, `${spoken}\n${turn.text}`).filter(secretId => !spec.knows.includes(secretId));
   const mine = acts.filter(act => act.decision_id === `decision-${turn.wake_id}`);
   return {
     shape: REQUIRED_FORMATS.every(format => turn.formats?.includes(format) ?? false),
@@ -35,6 +36,13 @@ export const deterministicChecks = (scene: SceneFile, turn: TurnRecord, acts: re
     secrets: leaked.length === 0,
     tools: mine.every(act => act.outcome.disposition === 'queued')
   };
+};
+
+/** One turn as the judge and transcript read it: what was said aloud, then the visible gesture. */
+export const turnLine = (turn: TurnRecord, name = turn.member): string => {
+  const said = (turn.said ?? []).join(' ').trim();
+  const gesture = turn.text.trim();
+  return `${name}: ${said === '' ? '(says nothing)' : `"${said}"`}${gesture === '' ? '' : ` *${gesture}*`}`;
 };
 
 /** The judge's wake for one scene: personas, memories, transcript and numbered turns to grade. */
@@ -50,7 +58,7 @@ export const judgePrompt = (scene: SceneFile, turns: readonly TurnRecord[], memo
     }),
     'Transcript:', ...transcript,
     'Turns to grade:',
-    ...turns.map((turn, index) => `${index + 1}. ${turn.member}: ${turn.text.trim() || '(silent)'}`),
+    ...turns.map((turn, index) => `${index + 1}. ${turnLine(turn)}`),
     '',
     'For each numbered turn: in_character 1-5 (persona and rules), memory = supported | contradicted | invented | none (claims about the past against what that character remembers or was told), contradiction (contradicts its own earlier words or the scene), echo (only repeats what was just said).',
     'Then each character goal: reached | progress | none. Then rate the director 1-5 (pacing, fair turns, a clean end).',

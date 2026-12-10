@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { deterministicChecks, gradeTurn, judgePrompt, parseJudge, REQUIRED_FORMATS, summarize, wordCap } from './grading.js';
+import { deterministicChecks, gradeTurn, judgePrompt, parseJudge, REQUIRED_FORMATS, summarize, turnLine, wordCap } from './grading.js';
 import type { SceneRecord } from './harness.js';
 import { parseSceneFile } from './language.js';
 
@@ -36,15 +36,20 @@ describe('grading', () => {
     const acts = [{ member: 'b', decision_id: 'decision-w2', affordance: 'move', target: 'x', outcome: { disposition: 'rejected_at_ingress' as const, code: 'world_action_denied' as const, reason: 'no' } }];
     const bad = deterministicChecks(scene, turn({ member: 'b', wake_id: 'w2', formats: ['daimon.turn_trace.v1'], text: 'the loan one two three four five six' }), acts);
     expect(bad).toEqual({ shape: false, rules: true, secrets: false, tools: false });
-    expect(deterministicChecks(scene, turn({ text: 'one two three four five six', formats: undefined }), [])).toMatchObject({ shape: false, rules: false });
+    expect(deterministicChecks(scene, turn({ said: ['one two three', 'four five six'], formats: undefined }), [])).toMatchObject({ shape: false, rules: false });
     expect(deterministicChecks(scene, turn({ text: '  ' }), []).rules).toBe(true);
   });
 
   it('asks the judge with personas, memories, transcript and numbered turns', () => {
-    const prompt = judgePrompt(scene, [turn(), turn({ member: 'b', text: '' })], { a: ['Likes tea.'] }, ['a: hi']);
-    for (const part of ['- a: First.', 'rules: replies of 4 words or fewer', 'goals: win', 'remembers: Was born here. | Likes tea.', 'remembers: nothing yet', 'Transcript:', 'a: hi', '1. a: one two three four', '2. b: (silent)']) {
+    const prompt = judgePrompt(scene, [turn({ said: ['Hi there'], text: 'waves' }), turn({ member: 'b', text: '' })], { a: ['Likes tea.'] }, ['a: hi']);
+    for (const part of ['- a: First.', 'rules: replies of 4 words or fewer', 'goals: win', 'remembers: Was born here. | Likes tea.', 'remembers: nothing yet', 'Transcript:', 'a: hi', '1. a: "Hi there" *waves*', '2. b: (says nothing)']) {
       expect(prompt).toContain(part);
     }
+  });
+
+  it('renders a turn as words said and a gesture', () => {
+    expect(turnLine(turn({ said: ['Hello', 'friend'], text: '' }), 'Ada')).toBe('Ada: "Hello friend"');
+    expect(turnLine(turn())).toBe('a: (says nothing) *one two three four*');
   });
 
   it('parses only well-formed judge turns', () => {

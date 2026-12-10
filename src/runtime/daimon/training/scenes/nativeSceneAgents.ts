@@ -81,12 +81,15 @@ export const ledgerMemories = (ledger: string): string[] => ledger.split('\n').f
   } catch { return []; }
 });
 
-class NativeSceneAgent implements SceneAgent {
-  private readonly pending = new Map<string, (response: { ok: boolean; text?: string; error?: string; durationMs?: number }) => void>();
+type HostResponse = { ok: boolean; text?: string; error?: string; durationMs?: number };
+
+/** One running `daimon-runtime native-agent` process and its line protocol. */
+class HostProcess {
+  private readonly pending = new Map<string, (response: HostResponse) => void>();
   private sequence = 0;
   private exited: string | undefined;
 
-  constructor(private readonly child: ChildProcessWithoutNullStreams, readonly runtimeHome: string, private readonly timeoutMs: number) {
+  constructor(private readonly child: ChildProcessWithoutNullStreams, private readonly timeoutMs: number) {
     createInterface({ input: child.stdout }).on('line', line => {
       let response: { id?: string; ok?: boolean; text?: string; error?: string; durationMs?: number };
       try { response = JSON.parse(line) as typeof response; } catch { return; }
@@ -99,7 +102,7 @@ class NativeSceneAgent implements SceneAgent {
     });
   }
 
-  private request(body: Record<string, unknown>): Promise<{ ok: boolean; text?: string; error?: string; durationMs?: number }> {
+  request(body: Record<string, unknown>): Promise<HostResponse> {
     if (this.exited !== undefined) return Promise.resolve({ ok: false, error: this.exited });
     const id = String(++this.sequence);
     return new Promise(resolve => {
@@ -109,8 +112,55 @@ class NativeSceneAgent implements SceneAgent {
     });
   }
 
+  async stop(): Promise<void> {
+    if (this.exited === undefined) await this.request({ op: 'stop' });
+    this.exited ??= 'native agent exited after stop';
+    this.child.stdin.end();
+  }
+}
+
+interface HostLaunch { readonly configPath: string; readonly env: NodeJS.ProcessEnv }
+
+/**
+ * One scene agent. A world-bound agent runs two configurations of the same
+ * runtime home, one at a time: with world tools for its scene turns, and
+ * without them for seeds and dreams, because Daimon replaces the text of a
+ * world-capable wake that carries no world nudge with its own world prompt.
+ */
+class NativeSceneAgent implements SceneAgent {
+  private host: HostProcess | undefined;
+  private mode: 'world' | 'offworld' | undefined;
+
+  constructor(private readonly id: string, private readonly launches: { world?: HostLaunch; offworld: HostLaunch },
+    private readonly command: readonly string[], readonly runtimeHome: string, private readonly timeoutMs: number) {}
+
+  async open(mode: 'world' | 'offworld'): Promise<void> {
+    if (this.mode === mode) return;
+    await this.host?.stop();
+    this.host = undefined;
+    const launch = mode === 'world' ? this.launches.world! : this.launches.offworld;
+    const [command, ...prefix] = this.command;
+    const child = spawn(command!, [...prefix, 'native-agent', '--config', launch.configPath], { env: launch.env, stdio: ['pipe', 'pipe', 'pipe'] });
+    const stderr: string[] = [];
+    child.stderr.on('data', (chunk: Buffer) => { stderr.push(chunk.toString('utf8')); if (stderr.length > 50) stderr.shift(); });
+    await new Promise<void>((resolve, reject) => {
+      const lines = createInterface({ input: child.stdout });
+      const onExit = (code: number | null): void => reject(new Error(`native agent ${this.id} exited with ${code}: ${stderr.join('').slice(-400)}`));
+      child.once('exit', onExit);
+      lines.once('line', line => {
+        lines.close();
+        child.off('exit', onExit);
+        if (line.includes('"op":"ready"')) resolve();
+        else reject(new Error(`native agent ${this.id} did not start: ${line.slice(0, 200)}`));
+      });
+    });
+    this.host = new HostProcess(child, this.timeoutMs);
+    this.mode = mode;
+  }
+
   async wake(event: SceneWake): Promise<SceneTurnResult> {
-    const response = await this.request({ op: 'wake', event });
+    await this.open(this.launches.world !== undefined && event.transportText !== undefined ? 'world' : 'offworld');
+    const response = await this.host!.request({ op: 'wake', event });
     const artifacts = await readTurnArtifacts(this.runtimeHome, event.id);
     const error = response.ok ? artifacts.error : response.error ?? 'wake failed';
     return {
@@ -120,11 +170,7 @@ class NativeSceneAgent implements SceneAgent {
     };
   }
 
-  async stop(): Promise<void> {
-    if (this.exited === undefined) await this.request({ op: 'stop' });
-    this.exited ??= 'native agent exited after stop';
-    this.child.stdin.end();
-  }
+  async stop(): Promise<void> { await this.host?.stop(); }
 }
 
 /** Starts one Daimon native host process per scene agent, each with its own runtime home. */
@@ -144,29 +190,21 @@ export class NativeSceneAgents implements SceneAgentPort {
       model: { provider: 'subproxy', name: SCENE_MODEL_ALIASES[spec.model] ?? spec.model, endpoint: this.options.endpoint, auth: { method: 'api_key', keyEnv: this.options.keyEnv } },
       memory: { tokenBudget: 1800 },
       rawTrainingCapture: { maxTurns: this.options.rawCaptureMaxTurns ?? 100_000 },
-      ...(spec.world === undefined ? {} : { world: { url: spec.world.url, tokenEnv: WORLD_TOKEN_ENV } }),
     };
-    const configPath = path.join(base, 'native-agent.json');
-    await writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 });
-    const [command, ...prefix] = this.options.command;
-    const child = spawn(command!, [...prefix, 'native-agent', '--config', configPath], {
-      env: { ...(this.options.environment ?? process.env), NOOPOLIS_RUN_ID: this.options.runId, ...(spec.world === undefined ? {} : { [WORLD_TOKEN_ENV]: spec.world.token }) },
-      stdio: ['pipe', 'pipe', 'pipe'],
-    });
-    const stderr: string[] = [];
-    child.stderr.on('data', (chunk: Buffer) => { stderr.push(chunk.toString('utf8')); if (stderr.length > 50) stderr.shift(); });
-    await new Promise<void>((resolve, reject) => {
-      const lines = createInterface({ input: child.stdout });
-      const onExit = (code: number | null): void => reject(new Error(`native agent ${spec.id} exited with ${code}: ${stderr.join('').slice(-400)}`));
-      child.once('exit', onExit);
-      lines.once('line', line => {
-        lines.close();
-        child.off('exit', onExit);
-        if (line.includes('"op":"ready"')) resolve();
-        else reject(new Error(`native agent ${spec.id} did not start: ${line.slice(0, 200)}`));
-      });
-    });
-    return new NativeSceneAgent(child, this.home(spec.id), this.options.wakeTimeoutMs ?? 300_000);
+    const env = { ...(this.options.environment ?? process.env), NOOPOLIS_RUN_ID: this.options.runId };
+    const write = async (name: string, body: unknown): Promise<string> => {
+      const file = path.join(base, name);
+      await writeFile(file, `${JSON.stringify(body, null, 2)}\n`, { mode: 0o600 });
+      return file;
+    };
+    const offworld = { configPath: await write('native-agent.json', config), env };
+    const world = spec.world === undefined ? undefined : {
+      configPath: await write('native-agent-world.json', { ...config, world: { url: spec.world.url, tokenEnv: WORLD_TOKEN_ENV } }),
+      env: { ...env, [WORLD_TOKEN_ENV]: spec.world.token }
+    };
+    const agent = new NativeSceneAgent(spec.id, { ...(world === undefined ? {} : { world }), offworld }, this.options.command, this.home(spec.id), this.options.wakeTimeoutMs ?? 300_000);
+    await agent.open(world === undefined ? 'offworld' : 'world');
+    return agent;
   }
 
   async memories(agentId: string): Promise<readonly string[]> {

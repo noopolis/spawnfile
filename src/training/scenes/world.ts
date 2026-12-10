@@ -122,7 +122,15 @@ export class SceneWorld {
   /** A physical event the director adds; it is perceivable only in its place. */
   addEvent(place: string, text: string): void { this.record({ place, kind: 'event', text }); }
 
-  /** A turn's reply is said aloud in the speaker's place. */
+  /** A turn's closing line: a gesture or expression anyone in the place can see. */
+  gesture(member: string, text: string): void {
+    const place = this.positions.get(member);
+    const line = text.trim().replace(/\s+/gu, ' ').replace(/[.]+$/u, '');
+    if (place === undefined || line === '') return;
+    this.record({ place, kind: 'act', who: member, text: `${this.name(member)} ${line}.` });
+  }
+
+  /** Words said aloud in the speaker's place, outside the tool layer (tests and replays). */
   speak(member: string, text: string): void {
     const place = this.positions.get(member);
     if (place === undefined || text.trim() === '') return;

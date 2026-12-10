@@ -30,9 +30,11 @@ const port = (judge: string, memories = true): SceneAgentPort => ({
     async wake(wake: SceneWake) {
       if (spec.id === 'a' && wake.transportText !== undefined) {
         const token = (JSON.parse(wake.transportText) as { decision_token: string }).decision_token;
-        await fetch(`${spec.world!.url}/act`, { method: 'POST', headers: { authorization: `Bearer ${spec.world!.token}` }, body: JSON.stringify({ decision_token: token, affordance: 'use', target: 'counter', input: 'make espresso' }) });
+        for (const act of [{ affordance: 'use', target: 'counter', input: 'make espresso' }, { affordance: 'say', target: 'everyone', input: { text: 'Espresso, fresh.' } }]) {
+          await fetch(`${spec.world!.url}/act`, { method: 'POST', headers: { authorization: `Bearer ${spec.world!.token}` }, body: JSON.stringify({ decision_token: token, ...act }) });
+        }
       }
-      const text = spec.id === 'director' ? '{"next":"a"}' : spec.id === 'judge' ? judge : wake.kind === 'manual' ? 'stored' : 'Espresso, fresh.';
+      const text = spec.id === 'director' ? '{"next":"a"}' : spec.id === 'judge' ? judge : wake.kind === 'manual' ? 'stored' : 'smiles';
       return { ok: true, text, turnId: `turn-${wake.id}`, formats: [...REQUIRED_FORMATS], tokens: { input: 100, output: 10, cached: 0 }, durationMs: 1 };
     },
     stop: () => Promise.resolve()
@@ -54,10 +56,10 @@ describe('scene run', () => {
     expect(summary).toMatchObject({ scene: 'tiny', status: 'completed', replay_matches: true, scenes: 1, grades: { turns: 4, kept: 4, shape: 1, tools: 1 } });
     expect(summary.tokens.grading).toBe(110);
     const grades = JSON.parse(await readFile(path.join(folder, 'out', 'grades.json'), 'utf8')) as { scenes: { transcript: string[] }[] };
-    expect(grades.scenes[0]!.transcript[0]).toBe('a: Espresso, fresh.');
+    expect(grades.scenes[0]!.transcript[0]).toBe('a: "Espresso, fresh." *smiles*');
     expect((await readFile(path.join(folder, 'out', 'kept.jsonl'), 'utf8')).trim().split('\n')).toHaveLength(4);
     expect((await readFile(path.join(folder, 'out', 'record.jsonl'), 'utf8')).split('\n').length).toBeGreaterThan(5);
-    expect(lines.some(line => line.includes('character a: Espresso, fresh.'))).toBe(true);
+    expect(lines.some(line => line.includes('character a: "Espresso, fresh." smiles'))).toBe(true);
   });
 
   it('drops unjudged turns and skips the judge past the budget', async () => {
