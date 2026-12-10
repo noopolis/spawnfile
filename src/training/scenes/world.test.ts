@@ -7,7 +7,7 @@ const scene = parseSceneFile(`
 scene: tiny
 setting: { city: Berlin, area: Mitte, place: a flat }
 premise: A flat.
-clock: { start: "2025-01-01 09:00", turn_minutes: 5, day_end: "12:00" }
+clock: { start: "2025-01-01 09:00", day_end: "12:00" }
 director: { model: opus }
 judge: { model: opus }
 places:
@@ -18,7 +18,7 @@ cast:
   b: { model: sonnet, persona: Second., start: room }
   c: { model: sonnet, persona: Third. }
 schedule:
-  - { at: "09:00", open: hall, with: [b], scene: Opening, event: { place: hall, text: A door slams. } }
+  - { at: "09:00", open: hall, with: [b], episode: Opening, event: { place: hall, text: A door slams. } }
   - { at: "2025-01-01 09:10", arrive: c, to: room, wake: [c], kind: manual }
   - { at: "2025-01-02 09:00", leave: b }
   - { at: "10:00", leave: c }
@@ -30,8 +30,9 @@ stakes:
 describe('scene world', () => {
   it('starts everyone in place with stake notes in hand', () => {
     const world = new SceneWorld(scene, 0);
-    expect(world.clock).toBe('2025-01-01 09:00');
-    expect(world.dayEnd).toBe(720);
+    expect(world.clock).toBe('2025-01-01 09:00:00');
+    expect(world.dayEnd).toBe(720 * 60);
+    expect(world.upcoming()).toEqual([540 * 60, 550 * 60, 600 * 60]);
     expect(world.present('room')).toEqual(['a', 'b']);
     expect(world.placeOf('c')).toBeUndefined();
     expect(world.held('a')).toEqual(['x', 'y']);
@@ -43,14 +44,16 @@ describe('scene world', () => {
 
   it('applies the schedule once per day and dated entries only on their day', () => {
     const world = new SceneWorld(scene, 0);
-    expect(world.due()).toEqual({ wakes: [], opened: ['Opening'] });
+    expect(world.due()).toEqual({ wakes: [], opened: [{ title: 'Opening', place: 'hall' }] });
     expect(world.placeOf('b')).toBe('hall');
     expect(world.log.map(entry => entry.kind)).toEqual(['leave', 'arrive', 'event']);
     expect(world.due().opened).toEqual([]);
-    world.advance(10);
+    world.advance(0);
+    world.advance(600);
+    expect(world.clock).toBe('2025-01-01 09:10:00');
     expect(world.due().wakes).toEqual([{ member: 'c', kind: 'manual', reason: 'schedule' }]);
     expect(world.placeOf('c')).toBe('room');
-    world.advance(50);
+    world.advance(3000);
     world.due();
     expect(world.placeOf('c')).toBeUndefined();
     const next = new SceneWorld(scene, 1);
@@ -62,29 +65,29 @@ describe('scene world', () => {
   it('wakes whoever tires past a trigger, at most once an hour', () => {
     const world = new SceneWorld(scene, 0);
     world.due();
-    world.advance(30);
+    world.advance(1800);
     expect(world.tirednessOf('a')).toBeCloseTo(0.8);
     expect(world.due().wakes).toContainEqual({ member: 'a', kind: 'schedule', reason: 'tired' });
-    world.advance(30);
+    world.advance(1800);
     expect(world.due().wakes.filter(wake => wake.member === 'a')).toEqual([]);
-    world.advance(60);
+    world.advance(3600);
     expect(world.tirednessOf('a')).toBe(1);
     expect(world.due().wakes.filter(wake => wake.member === 'a')).toHaveLength(1);
   });
 
-  it('lets people hear their own place only, whispers only their listener', () => {
+  it('hears by band: every word nearby, only the gist of a whisper meant for someone else', () => {
     const world = new SceneWorld(scene, 0);
     world.speak('a', '  hello  ');
     world.speak('a', '   ');
-    world.record({ place: 'room', kind: 'speech', who: 'a', to: 'c', text: 'secret' });
+    world.utter('a', 'secret', 'whisper', 'c');
     world.addEvent('hall', 'far away');
-    expect(world.perceive('b').map(entry => entry.text)).toEqual(['hello']);
+    expect(world.perceive('b').map(entry => entry.text)).toEqual(['hello', 'Ada whispers to c, too low to catch.']);
     expect(world.perceive('b')).toEqual([]);
     expect(world.perceive('a')).toEqual([]);
     world.move('c', 'room');
     world.move('c', 'room');
-    world.record({ place: 'room', kind: 'speech', who: 'a', to: 'c', text: 'psst' });
-    expect(world.perceive('c').map(entry => entry.text)).toEqual(['psst']);
+    expect(world.utter('a', 'psst', 'whisper', 'c')).toEqual([{ member: 'b', band: 'gist' }, { member: 'c', band: 'clear' }]);
+    expect(world.perceive('c').map(entry => entry.text)).toEqual(['(to you) psst']);
     world.speak('c', 'hi');
     world.gesture('c', '  nods slowly.. ');
     expect(world.log.at(-1)).toMatchObject({ kind: 'act', who: 'c', text: 'c nods slowly.' });

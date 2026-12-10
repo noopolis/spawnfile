@@ -1,18 +1,19 @@
-import { sceneMinute, type SceneFile } from './language.js';
+import type { SceneFile } from './language.js';
 import { DIRECTOR_ID, voiceId, type SceneCast } from './cast.js';
-import { directorPrompt, parseDirectorCue, type DirectorCue } from './director.js';
+import { directorPrompt, parseDirectorCue, parsePlan, planPrompt, type DirectorCue, type EpisodeBeat } from './director.js';
 import { addTokens, NO_TOKENS, tokenTotal, type SceneTokens, type SceneTurnResult, type SceneWake } from './ports.js';
 import { deliveryText, dreamText, seedText } from './prompts.js';
-import { SceneWorld } from './world.js';
+import { SceneWorld, type EpisodeOpening, type WakeRequest } from './world.js';
 import type { SceneWorldServer, WorldActRecord } from './worldServer.js';
 
 export type CueSource = 'director' | 'spontaneous' | 'silence' | 'schedule';
 export type TurnRole = 'character' | 'voice' | 'director' | 'seed' | 'dream';
+/** One run's record. Turns inside an episode carry its index; `clock` is story time to the second. */
 export type SceneRecord =
-  | { type: 'scene_open'; day: number; scene: number; title: string; place: string; clock: string }
-  | { type: 'cue'; scene: number | null; source: CueSource; member: string | null; problems: string[]; beat?: string; events?: DirectorCue['events'] }
-  | { type: 'turn'; scene: number | null; day: number; role: TurnRole; member: string; agent: string; wake_id: string; turn_id?: string; formats?: readonly string[]; acts?: readonly { affordance: string; target: string; input?: unknown }[]; said?: readonly string[]; ok: boolean; error?: string; text: string; wake_text: string; tokens: SceneTokens; clock: string }
-  | { type: 'scene_end'; scene: number; reason: string; turns: number; payoffs: Record<string, Record<string, number>> }
+  | { type: 'episode_open'; day: number; episode: number; title: string; place: string; clock: string; plan: readonly EpisodeBeat[] }
+  | { type: 'cue'; episode: number | null; source: CueSource; member: string | null; problems: string[]; beat?: string; events?: DirectorCue['events']; moves?: DirectorCue['moves'] }
+  | { type: 'turn'; episode: number | null; day: number; role: TurnRole; member: string; agent: string; wake_id: string; turn_id?: string; formats?: readonly string[]; acts?: readonly { affordance: string; target: string; input?: unknown }[]; said?: readonly string[]; present?: readonly string[]; ok: boolean; error?: string; text: string; wake_text: string; tokens: SceneTokens; clock: string }
+  | { type: 'episode_end'; episode: number; reason: string; turns: number; clock: string; payoffs: Record<string, Record<string, number>> }
   | { type: 'stopped'; reason: string; tokens: number };
 
 export interface HarnessOptions {
@@ -46,13 +47,25 @@ export const saidIn = (acts: readonly WorldActRecord[]): string[] => acts.flatMa
   return text.trim() === '' ? [] : [text.trim()];
 });
 
-/** Runs the scene's days: schedule, director cues, spontaneous turns, councils and nights. */
+/** A reaction beat after a turn, and the bounds of a quiet gap, in seconds. */
+const REACTION_SECONDS = 2;
+const GAP_SECONDS: readonly [number, number] = [10, 40];
+
+/**
+ * Runs the scene's days as a series of short episodes at the moments the
+ * schedule names. Story time moves with what happens: each act takes its real
+ * duration, quiet gaps pass when nobody acts, and the clock jumps between episodes.
+ */
 export class SceneHarness {
   private readonly random: () => number;
   private tokens: SceneTokens = NO_TOKENS;
   private wakes = 0;
-  private sceneIndex = -1;
-  private open: { place: string; turns: number; quiet: number } | undefined;
+  private episodeIndex = -1;
+  private open: { place: string; title: string; turns: number; quiet: number; end: number; plan: readonly EpisodeBeat[]; lastLine: string } | undefined;
+  private readonly earlier: string[] = [];
+  private readonly pending: EpisodeOpening[] = [];
+  /** Wakes due at the moment an episode opens belong to that episode. */
+  private carried: WakeRequest[] = [];
   private world!: SceneWorld;
 
   constructor(private readonly options: HarnessOptions) { this.random = seededRandom(options.seed); }
@@ -79,16 +92,16 @@ export class SceneHarness {
         if (spec.memories.length) await this.turn(member, member, 'seed', { kind: 'manual', from: 'self', text: seedText(spec.memories) }, false);
       }
     }
-    while (this.world.minute < this.world.dayEnd) {
-      const { wakes, opened } = this.world.due();
-      for (const title of opened) await this.openScene(title);
-      for (const wake of wakes) await this.character(wake.member, 'schedule', wake.reason === 'tired' ? 'You feel tired.' : undefined);
-      if (this.open !== undefined) { await this.sceneTick(); continue; }
-      const crowded = this.world.occupied().find(place => this.world.present(place).length >= 2);
-      if (crowded !== undefined && wakes.length > 0) { await this.openScene(`${crowded} at ${this.world.clock.slice(11)}`, crowded); continue; }
-      this.world.advance(Math.max(scene.clock.turn_minutes, this.idleUntil() - this.world.minute));
+    while (this.world.second < this.world.dayEnd) {
+      // Between episodes the day runs offscreen: arrivals and events still happen, wakes do not.
+      const { opened, wakes } = this.world.due();
+      this.pending.push(...opened);
+      if (opened.length) this.carried = wakes;
+      while (this.pending.length) await this.runEpisode(this.pending.shift()!);
+      const next = this.nextMoment();
+      if (next === undefined) break;
+      this.world.advance(next - this.world.second);
     }
-    if (this.open !== undefined) this.closeScene('day ended');
     if (scene.clock.nights === 'dream') {
       for (const member of Object.keys(scene.cast)) {
         await this.turn(member, member, 'dream', { kind: 'dream', from: 'self', text: dreamText(this.world.clock) }, false);
@@ -96,71 +109,76 @@ export class SceneHarness {
     }
   }
 
-  /** The next minute anything can happen: a fixed schedule entry or someone tiring past a trigger. */
-  private idleUntil(): number {
+  /** The next second a fixed schedule entry falls due today, if any is left before the day ends. */
+  private nextMoment(): number | undefined {
+    const upcoming = this.world.upcoming().filter(at => at > this.world.second && at < this.world.dayEnd);
+    return upcoming.length ? Math.min(...upcoming) : undefined;
+  }
+
+  private async runEpisode(opening: EpisodeOpening): Promise<void> {
     const { scene } = this.options;
-    let next = this.world.dayEnd;
-    for (const entry of scene.schedule) {
-      if (entry.at !== undefined) {
-        const at = sceneMinute(scene, entry.at, this.world.day);
-        if (at > this.world.minute && at < next) next = at;
-      } else {
-        for (const [member, spec] of Object.entries(scene.cast)) {
-          const value = this.world.tirednessOf(member);
-          if (value === undefined || value > entry.when!.above) continue;
-          next = Math.min(next, this.world.minute + Math.ceil((entry.when!.above - value) / spec.needs.tiredness!.per_hour * 60) + 1);
-        }
-      }
-    }
-    return next;
-  }
-
-  private async openScene(title: string, place?: string): Promise<void> {
-    if (this.open !== undefined) this.closeScene('next scene');
-    const where = place ?? this.world.occupied().sort((a, b) => this.world.present(b).length - this.world.present(a).length)[0];
-    if (where === undefined) return;
+    const place = opening.place ?? this.world.occupied().sort((a, b) => this.world.present(b).length - this.world.present(a).length)[0];
+    if (place === undefined) return;
     await this.options.cast.fresh();
-    this.sceneIndex += 1;
-    this.open = { place: where, turns: 0, quiet: 0 };
-    this.options.record({ type: 'scene_open', day: this.world.day, scene: this.sceneIndex, title, place: where, clock: this.world.clock });
-  }
-
-  private closeScene(reason: string): void {
-    if (this.open === undefined) return;
-    this.options.record({ type: 'scene_end', scene: this.sceneIndex, reason, turns: this.open.turns, payoffs: this.world.payoffs() });
+    this.episodeIndex += 1;
+    const minutes = scene.clock.episode_minutes;
+    this.open = { place, title: opening.title, turns: 0, quiet: 0, end: this.world.second + minutes * 60, plan: [], lastLine: '' };
+    const clock = this.world.clock;
+    const reply = await this.turn(DIRECTOR_ID, DIRECTOR_ID, 'director', { kind: 'manual', from: 'scene', text: planPrompt(scene, this.world, { title: opening.title, minutes, earlier: this.earlier }) }, false);
+    this.open.plan = parsePlan(reply.text);
+    this.options.record({ type: 'episode_open', day: this.world.day, episode: this.episodeIndex, title: opening.title, place, clock, plan: this.open.plan });
+    let reason = 'time up';
+    while (this.world.second < this.open.end) {
+      const { wakes, opened } = this.world.due();
+      this.pending.push(...opened);
+      wakes.unshift(...this.carried.splice(0));
+      for (const wake of wakes) await this.character(wake.member, 'schedule', wake.reason === 'tired' ? 'You feel tired.' : undefined);
+      const step = await this.episodeStep();
+      if (step !== undefined) { reason = step; break; }
+    }
+    const open = this.open;
+    this.options.record({ type: 'episode_end', episode: this.episodeIndex, reason, turns: open.turns, clock: this.world.clock, payoffs: this.world.payoffs() });
+    this.earlier.push(`- ${open.title}: ${open.plan.find(beat => beat.beat === 'button')?.aim || 'no button planned'}${open.lastLine ? ` (last line: ${open.lastLine.slice(0, 160)})` : ''}`);
+    if (this.earlier.length > 6) this.earlier.shift();
     this.open = undefined;
   }
 
-  private async sceneTick(): Promise<void> {
+  /** One step of an episode: someone acts, or a quiet gap passes. Returns why the episode ends, if it does. */
+  private async episodeStep(): Promise<string | undefined> {
     const open = this.open!;
     const { scene } = this.options;
     const present = this.world.present(open.place);
-    if (present.length === 0) { this.closeScene('place empty'); return; }
-    if (open.turns >= scene.limits.scene_turns) { this.closeScene('turn cap'); return; }
+    if (present.length === 0) return 'place empty';
+    if (open.turns >= scene.limits.episode_turns) return 'turn cap';
     const rolled = present.find(member => this.random() < scene.cast[member]!.chance.spontaneous);
     const silent = open.quiet >= scene.limits.quiet_ticks ? present.find(member => this.random() < scene.cast[member]!.chance.on_silence) : undefined;
     let actor = rolled ?? silent;
     let inner = false;
     if (actor !== undefined) {
-      this.options.record({ type: 'cue', scene: this.sceneIndex, source: rolled !== undefined ? 'spontaneous' : 'silence', member: actor, problems: [] });
+      this.options.record({ type: 'cue', episode: this.episodeIndex, source: rolled !== undefined ? 'spontaneous' : 'silence', member: actor, problems: [] });
     } else {
-      const reply = await this.turn(DIRECTOR_ID, DIRECTOR_ID, 'director', { kind: 'manual', from: 'scene', text: directorPrompt(scene, this.world, { title: `scene ${this.sceneIndex}`, turns: open.turns, quiet: open.quiet }) }, false);
+      const context = { title: open.title, turns: open.turns, quiet: open.quiet, secondsLeft: open.end - this.world.second, plan: open.plan, earlier: this.earlier };
+      const reply = await this.turn(DIRECTOR_ID, DIRECTOR_ID, 'director', { kind: 'manual', from: 'scene', text: directorPrompt(scene, this.world, context) }, false);
       const { cue, problems } = parseDirectorCue(scene, this.world, reply.text);
+      for (const move of cue.moves) this.world.move(move.member, move.to ?? undefined);
       for (const event of cue.events) this.world.addEvent(event.place, event.text);
-      this.options.record({ type: 'cue', scene: this.sceneIndex, source: 'director', member: cue.next, problems, beat: cue.beat, events: cue.events });
-      if (cue.end) { this.closeScene('director ended'); return; }
+      this.options.record({ type: 'cue', episode: this.episodeIndex, source: 'director', member: cue.next, problems, beat: cue.beat, events: cue.events, moves: cue.moves });
+      if (cue.end) return 'button';
       actor = cue.next ?? undefined;
       inner = cue.inner;
     }
     if (actor === undefined) {
       open.quiet += 1;
-      this.world.advance(scene.clock.turn_minutes);
-      return;
+      const [low, high] = GAP_SECONDS;
+      this.world.advance(Math.min(open.end - this.world.second, Math.round(low + this.random() * (high - low))));
+      return undefined;
     }
     const spoken = await this.character(actor, 'message', undefined, inner);
     open.turns += 1;
     open.quiet = spoken.trim() === '' ? open.quiet + 1 : 0;
-    this.world.advance(scene.clock.turn_minutes);
+    if (spoken.trim() !== '') open.lastLine = `${this.world.name(actor)}: ${spoken.trim()}`;
+    this.world.advance(REACTION_SECONDS);
+    return undefined;
   }
 
   /** One character turn, preceded by its inner council when it has a mind and the moment calls for one. */
@@ -196,13 +214,16 @@ export class SceneHarness {
     const event: SceneWake = bound
       ? { ...wake, id, kind: 'message', transportText: this.options.server.nudge(member, id), delivery: { eventId: id, sender: wake.from ?? 'scene', target: member, contextId: this.world.placeOf(member) ?? 'offstage' }, context: { roomId: this.world.placeOf(member) ?? 'offstage' } }
       : { ...wake, id };
+    const clock = this.world.clock;
+    const where = this.world.placeOf(member);
+    const present = bound && where !== undefined ? this.world.present(where).filter(other => other !== member) : undefined;
     const before = this.options.server.acts.length;
     const result = await this.options.cast.wake(agent, event);
     this.tokens = addTokens(this.tokens, result.tokens);
     const mine = this.options.server.acts.slice(before).filter(act => act.decision_id === `decision-${id}`);
     const acts = mine.map(act => ({ affordance: act.affordance, target: act.target, ...(act.input === undefined ? {} : { input: act.input }) }));
     const said = saidIn(mine);
-    this.options.record({ type: 'turn', scene: this.open === undefined ? null : this.sceneIndex, day: this.world.day, role, member, agent, wake_id: id, ...(result.turnId === undefined ? {} : { turn_id: result.turnId }), ...(result.formats === undefined ? {} : { formats: result.formats }), ...(acts.length ? { acts } : {}), ...(said.length ? { said } : {}), ok: result.ok, ...(result.error === undefined ? {} : { error: result.error }), text: result.text, wake_text: wake.text, tokens: result.tokens, clock: this.world.clock });
+    this.options.record({ type: 'turn', episode: this.open === undefined ? null : this.episodeIndex, day: this.world.day, role, member, agent, wake_id: id, ...(present === undefined ? {} : { present }), ...(result.turnId === undefined ? {} : { turn_id: result.turnId }), ...(result.formats === undefined ? {} : { formats: result.formats }), ...(acts.length ? { acts } : {}), ...(said.length ? { said } : {}), ok: result.ok, ...(result.error === undefined ? {} : { error: result.error }), text: result.text, wake_text: wake.text, tokens: result.tokens, clock });
     return result;
   }
 }

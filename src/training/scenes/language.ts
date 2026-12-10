@@ -28,8 +28,8 @@ const member = z.object({
 
 const event = z.object({ place: id, text }).strict();
 
-/** An item; `eases` lowers the tiredness of whoever uses it up (drinks, eats). */
-const thing = z.object({ eases: probability.default(0), text: text.optional() }).strict();
+/** An item; `eases` lowers the tiredness of whoever uses it up (drinks, eats); `seconds` is how long making or using it takes. */
+const thing = z.object({ eases: probability.default(0), text: text.optional(), seconds: z.number().int().min(1).max(3600).optional() }).strict();
 const things = z.record(id, thing);
 
 /**
@@ -39,6 +39,8 @@ const things = z.record(id, thing);
 const place = z.object({
   description: text.optional(),
   space: z.enum(['room', 'open', 'vehicle']).default('room'),
+  /** How well voices carry: calm room 1, street 0.7, bar 0.5. Defaults by space. */
+  quiet: z.number().min(0.3).max(1).optional(),
   stop: id.optional(),
   near: z.array(id).default([]),
   bundles: z.object({
@@ -59,7 +61,8 @@ const entry = z.object({
   event: event.optional(),
   wake: z.union([z.literal('that'), z.array(id)]).optional(),
   kind: z.enum(['schedule', 'manual']).default('schedule'),
-  scene: text.optional()
+  /** Opens a five-minute episode with this title at this moment. */
+  episode: text.optional()
 }).strict().refine(value => (value.at === undefined) !== (value.when === undefined), 'each schedule entry has exactly one of at or when');
 
 /** A two-player choice made by handing the chosen note to `to` in person. */
@@ -76,13 +79,14 @@ export const sceneFileSchema = z.object({
   premise: text,
   clock: z.object({
     start: z.string().regex(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/u),
-    turn_minutes: z.number().int().min(1).max(30).default(1),
+    /** Story time of one episode; time inside it moves with real speaking and doing. */
+    episode_minutes: z.number().int().min(1).max(30).default(5),
     day_end: z.string().regex(/^\d{2}:\d{2}$/u).default('18:00'),
     nights: z.enum(['dream', 'none']).default('dream')
   }).strict(),
   director: model.extend({ style: z.array(text).default([]) }).strict(),
   judge: model,
-  limits: z.object({ scene_turns: z.number().int().min(2).max(200).default(40), quiet_ticks: z.number().int().min(1).max(20).default(3) }).strict().default({ scene_turns: 40, quiet_ticks: 3 }),
+  limits: z.object({ episode_turns: z.number().int().min(2).max(200).default(16), quiet_ticks: z.number().int().min(1).max(20).default(3) }).strict().default({ episode_turns: 16, quiet_ticks: 3 }),
   places: z.record(id, place),
   minds: z.record(id, z.object({ council_chance: probability.default(0.34), voices: z.record(id, voice), integrator: id }).strict()).default({}),
   cast: z.record(id, member),
@@ -154,8 +158,8 @@ export const sceneMinute = (scene: SceneFile, value: string, day: number): numbe
   return offsetDays * 1440 + hours * 60 + minutes;
 };
 
-/** The wall-clock text of a scene minute, for prompts and records. */
-export const sceneClockText = (scene: SceneFile, minute: number): string => {
-  const at = new Date(Date.parse(`${scene.clock.start.slice(0, 10)}T00:00:00Z`) + minute * 60_000);
-  return at.toISOString().slice(0, 16).replace('T', ' ');
+/** The wall-clock text of a scene second, for prompts and records. */
+export const sceneClockText = (scene: SceneFile, second: number): string => {
+  const at = new Date(Date.parse(`${scene.clock.start.slice(0, 10)}T00:00:00Z`) + second * 1000);
+  return at.toISOString().slice(0, 19).replace('T', ' ');
 };

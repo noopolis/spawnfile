@@ -1,8 +1,9 @@
+import type { Volume } from './hearing.js';
 import type { SceneWorld } from './world.js';
 
 export interface Affordance { readonly affordance: string; readonly targets: readonly string[]; readonly inputs?: readonly string[]; readonly input?: string }
 export type ActOutcome =
-  | { readonly disposition: 'queued'; readonly receipt_id: string; readonly apply_tick: number; readonly effect: string; readonly read?: Record<string, unknown> }
+  | { readonly disposition: 'queued'; readonly receipt_id: string; readonly apply_tick: number; readonly seconds?: number; readonly effect: string; readonly read?: Record<string, unknown>; readonly heard?: readonly { readonly who: string; readonly band: string }[] }
   | { readonly disposition: 'rejected_at_ingress'; readonly code: 'world_action_denied'; readonly reason: string };
 
 /**
@@ -43,13 +44,18 @@ const usable = (world: SceneWorld, member: string): { things: string[]; actions:
   return { things, actions: [...actions] };
 };
 
-const easesOf = (world: SceneWorld, thing: string): number => {
+const thingOf = (world: SceneWorld, thing: string): { eases: number; seconds?: number } | undefined => {
   for (const spot of Object.values(world.scene.places)) {
     const spec = spot.bundles['counter-service']?.menu[thing] ?? spot.bundles.machine?.items[thing] ?? spot.bundles.objects?.[thing];
-    if (spec !== undefined) return spec.eases;
+    if (spec !== undefined) return spec;
   }
-  return 0;
+  return undefined;
 };
+
+/** Speaking pace: about 2.5 words a second, plus a short pause. */
+export const speakingSeconds = (text: string): number => Math.ceil(text.trim().split(/\s+/u).length / 2.5) + 2;
+/** Default real durations, in seconds, for doing rather than speaking. */
+const SECONDS = Object.freeze({ read: 3, go: 20, leave: 20, wait: 20, hand: 3, take: 3, make: 45, get: 20, consume: 30 });
 
 const spoken = (input: unknown): { text: string; volume: string } | undefined => {
   if (typeof input === 'string') return input.trim() === '' ? undefined : { text: input.trim(), volume: 'normal' };
@@ -70,8 +76,8 @@ const digest = (world: SceneWorld, member: string): Record<string, unknown> => {
   return {
     clock: world.clock, place: place ?? null,
     present: place === undefined ? [] : world.present(place).filter(other => other !== member).map(other => world.name(other)),
-    heard: world.log.filter(entry => world.perceives(member, entry)).slice(-10)
-      .map(entry => ({ clock: entry.minute, who: entry.who === undefined ? null : world.name(entry.who), ...(entry.to === undefined ? {} : { whispered: true }), text: entry.text })),
+    heard: world.log.filter(entry => world.perceives(member, entry)).slice(-10).map(entry => world.view(member, entry))
+      .map(entry => ({ clock: entry.second, who: entry.who === undefined ? null : world.name(entry.who), text: entry.text })),
     readable: [...(rules?.rules ?? []).map(rule => `House rule: ${rule}`), ...(rules?.notices ?? [])],
     things: usable(world, member).things, on_the_spot: place === undefined ? [] : world.looseIn(place),
     holding: world.held(member), tiredness: world.tirednessOf(member) ?? null
@@ -122,6 +128,8 @@ export const sceneVerbs: SceneToolLayer = Object.freeze({
     const who = world.name(member);
     let effect: string;
     let read: Record<string, unknown> | undefined;
+    let heard: { who: string; band: string }[] | undefined;
+    let seconds: number = SECONDS[verb as keyof typeof SECONDS] ?? 0;
     if (verb === 'read') {
       read = digest(world, member);
       effect = `${who} looks and listens.`;
@@ -130,8 +138,10 @@ export const sceneVerbs: SceneToolLayer = Object.freeze({
       if (words === undefined || !VOLUMES.includes(words.volume)) return deny('input_not_granted');
       if (words.volume === 'whisper' && target === 'everyone') return deny('whisper_needs_a_listener');
       const to = target === 'everyone' ? undefined : target;
-      world.record({ place: place!, kind: 'speech', who: member, ...(words.volume === 'whisper' ? { to } : {}), text: to === undefined ? words.text : `(to ${world.name(to)}) ${words.text}` });
-      if (words.volume === 'shout') for (const near of world.scene.places[place!]!.near) world.record({ place: near, kind: 'event', text: `Someone shouts in the ${label(place!)}.` });
+      // The speaker sees who stands in its own place and how well they heard; listeners beyond stay unseen.
+      seconds = speakingSeconds(words.text);
+      heard = world.utter(member, words.text, words.volume as Volume, to).filter(entry => world.placeOf(entry.member) === place)
+        .map(entry => ({ who: world.name(entry.member), band: entry.band }));
       effect = `${who} ${words.volume === 'normal' ? 'says' : `${words.volume}s`}${to === undefined ? '' : ` to ${world.name(to)}`}.`;
     } else if (verb === 'go' || verb === 'leave') {
       world.move(member, target);
@@ -145,10 +155,12 @@ export const sceneVerbs: SceneToolLayer = Object.freeze({
         const [kind, item] = action.split(' ') as [string, string | undefined];
         if (item === undefined || (target === 'counter') !== (kind === 'make')) return deny('input_not_granted');
         world.receive(member, item);
+        seconds = thingOf(world, item)?.seconds ?? (kind === 'make' ? SECONDS.make : SECONDS.get);
         effect = `${who} ${kind === 'make' ? 'makes' : 'gets'} a ${label(item)}.`;
       } else {
         if (!CONSUME.includes(action)) return deny('input_not_granted');
-        world.consume(member, target, easesOf(world, target));
+        world.consume(member, target, thingOf(world, target)?.eases ?? 0);
+        seconds = SECONDS.consume;
         effect = `${who} ${action === 'use' ? 'uses' : `${action}s`} the ${label(target)}.`;
       }
     } else if (verb === 'hand') {
@@ -172,7 +184,10 @@ export const sceneVerbs: SceneToolLayer = Object.freeze({
     if (verb === 'use' || verb === 'hand' || verb === 'take') world.record({ place: place!, kind: 'act', who: member, text: effect });
     const count = (receipts.get(world) ?? 0) + 1;
     receipts.set(world, count);
-    return { disposition: 'queued', receipt_id: `scene-act-${world.day}-${count}`, apply_tick: world.minute, effect, ...(read === undefined ? {} : { read }) };
+    const startedAt = world.second;
+    // Doing takes real time: the clock moves on by this act's duration, so a quick exchange spans seconds.
+    world.advance(seconds);
+    return { disposition: 'queued', receipt_id: `scene-act-${world.day}-${count}`, apply_tick: startedAt, seconds, effect, ...(read === undefined ? {} : { read }), ...(heard === undefined ? {} : { heard }) };
   },
 
   situation(world: SceneWorld, member: string): string {

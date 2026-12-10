@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import type { SceneRecord } from './harness.js';
 import { cueSequence, RecordedReplayPort } from './replay.js';
 
-const turn = (agent: string, text: string, patch: Partial<Extract<SceneRecord, { type: 'turn' }>> = {}): SceneRecord => ({ type: 'turn', scene: 0, day: 0, role: 'character', member: agent, agent, wake_id: 'w', ok: true, text, wake_text: '', tokens: { input: 1, output: 1, cached: 0 }, clock: '', ...patch });
+const turn = (agent: string, text: string, patch: Partial<Extract<SceneRecord, { type: 'turn' }>> = {}): SceneRecord => ({ type: 'turn', episode: 0, day: 0, role: 'character', member: agent, agent, wake_id: 'w', ok: true, text, wake_text: '', tokens: { input: 1, output: 1, cached: 0 }, clock: '', ...patch });
 
 describe('recorded replay', () => {
   it('lists cues in order', () => {
-    expect(cueSequence([{ type: 'cue', scene: 0, source: 'director', member: 'a', problems: [] }, turn('a', 'x'), { type: 'cue', scene: 0, source: 'silence', member: null, problems: [] }]))
+    expect(cueSequence([{ type: 'cue', episode: 0, source: 'director', member: 'a', problems: [] }, turn('a', 'x'), { type: 'cue', episode: 0, source: 'silence', member: null, problems: [] }]))
       .toEqual(['director:a', 'silence:-']);
   });
 

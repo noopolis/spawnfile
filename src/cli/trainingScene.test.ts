@@ -10,7 +10,7 @@ const SCENE = `
 scene: tiny
 setting: { city: Berlin, area: Mitte, place: a room }
 premise: A room.
-clock: { start: "2025-01-01 09:00", turn_minutes: 10, day_end: "09:30", nights: none }
+clock: { start: "2025-01-01 09:00", day_end: "09:30", nights: none }
 director: { model: opus }
 judge: { model: opus }
 places: { room: {} }
@@ -18,7 +18,7 @@ cast:
   a: { model: sonnet, persona: First., start: room }
   b: { model: sonnet, persona: Second., start: room }
 schedule:
-  - { at: "09:00", scene: Opening }
+  - { at: "09:00", episode: Opening }
 `;
 
 /** Answers every wake with the same reply, like a native host with a quiet model. */

@@ -6,12 +6,12 @@ premise: >-
   holidays). Outings are for food and medicine only. Mara and Julian have lived
   together for three years and have never spent a whole week indoors together.
   News is real March 2020 news.
-clock: { start: "2020-03-25 07:00", turn_minutes: 5, day_end: "22:30", nights: dream }
+clock: { start: "2020-03-25 07:00", day_end: "22:30", nights: dream }
 director:
   model: fable
   style: [quiet domestic realism, small frictions, tenderness under pressure, end on an image]
 judge: { model: fable }
-limits: { scene_turns: 24, quiet_ticks: 3 }
+limits: { episode_turns: 16, quiet_ticks: 3 }
 places:
   living:
     description: Living room with the TV, a sofa and Mara's laptop on the folding table.
@@ -27,7 +27,7 @@ places:
       machine:
         items:
           mate: { eases: 0.2 }
-          coffee: { eases: 0.3 }
+          coffee: { eases: 0.3, seconds: 240 }
   bedroom:
     description: Bedroom with Julian's mixing headphones on the nightstand.
     near: [living]
@@ -86,12 +86,12 @@ cast:
     mind: luna-mind
     start: bedroom
 schedule:
-  - { at: "07:30", open: kitchen, with: [mara], wake: [mara], scene: First coffee of the quarantine }
+  - { at: "07:30", open: kitchen, with: [mara], wake: [mara], episode: First coffee of the quarantine }
   - { at: "08:00", event: { place: living, text: "TV news: Argentina reports 387 confirmed cases and 6 deaths; the government calls for strict compliance with the isolation." } }
-  - { at: "08:20", arrive: julian, to: kitchen, wake: [julian], scene: Breakfast }
-  - { at: "10:00", open: living, with: [mara], event: { place: living, text: Mara's class video call starts; thirty muted squares. }, scene: Class from the folding table }
+  - { at: "08:20", arrive: julian, to: kitchen, wake: [julian], episode: Breakfast }
+  - { at: "10:00", open: living, with: [mara], event: { place: living, text: Mara's class video call starts; thirty muted squares. }, episode: Class from the folding table }
   - { at: "12:30", event: { place: living, text: "TV news: the Tokyo Olympics are postponed to 2021." } }
-  - { at: "13:00", open: kitchen, with: [mara, julian], scene: Who cooks }
-  - { at: "16:00", event: { place: living, text: "Julián's phone lights up on the sofa: a message from Nico, \"che, ¿hablamos?\"" }, scene: The message }
+  - { at: "13:00", open: kitchen, with: [mara, julian], episode: Who cooks }
+  - { at: "16:00", event: { place: living, text: "Julián's phone lights up on the sofa: a message from Nico, \"che, ¿hablamos?\"" }, episode: The message }
   - { at: "20:00", event: { place: living, text: "TV news: 117 new cases today, 502 in total; the 10,000-peso emergency family income announced on Monday is explained again." } }
-  - { at: "21:00", open: balcony, with: [mara, julian], event: { place: balcony, text: Neighbours on every balcony start applauding the health workers. }, scene: Twenty-one hundred hours }
+  - { at: "21:00", open: balcony, with: [mara, julian], event: { place: balcony, text: Neighbours on every balcony start applauding the health workers. }, episode: Twenty-one hundred hours }

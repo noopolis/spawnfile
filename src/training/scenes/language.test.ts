@@ -32,8 +32,8 @@ describe('scene language', () => {
 
   it('fills defaults', () => {
     const scene = parseSceneFile(minimal());
-    expect(scene.clock).toMatchObject({ turn_minutes: 1, day_end: '18:00', nights: 'dream' });
-    expect(scene.limits).toEqual({ scene_turns: 40, quiet_ticks: 3 });
+    expect(scene.clock).toMatchObject({ episode_minutes: 5, day_end: '18:00', nights: 'dream' });
+    expect(scene.limits).toEqual({ episode_turns: 16, quiet_ticks: 3 });
     expect(scene.places.room).toMatchObject({ space: 'room', bundles: {} });
     expect(scene.cast.a!.chance).toEqual({ spontaneous: 0, on_silence: 0 });
   });
@@ -70,6 +70,6 @@ describe('scene language', () => {
     expect(sceneMinute(scene, '09:30', 0)).toBe(570);
     expect(sceneMinute(scene, '09:30', 1)).toBe(1440 + 570);
     expect(sceneMinute(scene, '2025-01-03 08:00', 0)).toBe(2 * 1440 + 480);
-    expect(sceneClockText(scene, 1440 + 570)).toBe('2025-01-02 09:30');
+    expect(sceneClockText(scene, (1440 + 570) * 60 + 5)).toBe('2025-01-02 09:30:05');
   });
 });

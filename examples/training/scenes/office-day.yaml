@@ -4,12 +4,12 @@ premise: >-
   Havenlicht Digital, a fourteen-person agency in a former shipyard hall at NDSM.
   Last night a deploy took down a client's booking site; today everyone is tired,
   polite and quietly looking for someone to blame. All news here is invented.
-clock: { start: "2026-03-02 08:30", turn_minutes: 3, day_end: "17:30", nights: dream }
+clock: { start: "2026-03-02 08:30", day_end: "17:30", nights: dream }
 director:
   model: opus
   style: [keep scenes short, let small talk carry the tension, end on a choice]
 judge: { model: opus }
-limits: { scene_turns: 30, quiet_ticks: 3 }
+limits: { episode_turns: 16, quiet_ticks: 3 }
 places:
   desks:
     description: Long shared desks under the hall's steel roof trusses.
@@ -23,8 +23,8 @@ places:
       room-with-rules: { rules: [Wash your own mug., Last one to empty the machine refills the beans.] }
       machine:
         items:
-          coffee: { eases: 0.35 }
-          tea: { eases: 0.2 }
+          coffee: { eases: 0.35, seconds: 40 }
+          tea: { eases: 0.2, seconds: 60 }
   meeting-room:
     description: Glass box with a whiteboard still showing last week's sprint plan.
     near: [desks]
@@ -123,17 +123,17 @@ cast:
     chance: { spontaneous: 0.03 }
     start: kitchen
 schedule:
-  - { at: "08:30", wake: [ana, joost], scene: Morning after the outage }
-  - { at: "2026-03-02 09:00", event: { place: desks, text: "Email from the client: Kranenburg Hotels pauses the contract until it gets a root cause." }, wake: [sanne], scene: The client email }
+  - { at: "08:30", wake: [ana, joost], episode: Morning after the outage }
+  - { at: "2026-03-02 09:00", event: { place: desks, text: "Email from the client: Kranenburg Hotels pauses the contract until it gets a root cause." }, wake: [sanne], episode: The client email }
   - { when: { need: tiredness, above: 0.7 }, wake: that }
-  - { at: "2026-03-02 11:00", open: meeting-room, with: [sanne, tom], scene: Sanne asks Tom }
-  - { at: "2026-03-02 14:00", open: kitchen, with: [leo, mei], scene: Mei and the logs }
-  - { at: "2026-03-02 16:00", open: meeting-room, with: [sanne, tom, leo, ana], scene: The incident review }
-  - { at: "17:15", open: ndsm-pier, with: [kofi, priya, tom], scene: Waiting for the ferry }
-  - { at: "2026-03-03 08:30", open: desks, with: [ana, tom, leo, priya, mei], wake: [ana] }
-  - { at: "2026-03-03 09:30", event: { place: desks, text: "Office screen: Amsterdam council says the NDSM night ferry will stop running after 22:00 from April." }, scene: Ferry news }
-  - { at: "2026-03-03 10:00", open: ndsm-pier, with: [tom], wake: [tom], scene: Tom takes a call outside }
-  - { at: "2026-03-03 15:00", open: meeting-room, with: [sanne, tom, leo], scene: The written accounts are due }
+  - { at: "2026-03-02 11:00", open: meeting-room, with: [sanne, tom], episode: Sanne asks Tom }
+  - { at: "2026-03-02 14:00", open: kitchen, with: [leo, mei], episode: Mei and the logs }
+  - { at: "2026-03-02 16:00", open: meeting-room, with: [sanne, tom, leo, ana], episode: The incident review }
+  - { at: "17:15", open: ndsm-pier, with: [kofi, priya, tom], episode: Waiting for the ferry }
+  - { at: "2026-03-03 08:30", open: desks, with: [ana, tom, leo, priya, mei], wake: [ana], episode: Day two at the desks }
+  - { at: "2026-03-03 09:30", event: { place: desks, text: "Office screen: Amsterdam council says the NDSM night ferry will stop running after 22:00 from April." }, episode: Ferry news }
+  - { at: "2026-03-03 10:00", open: ndsm-pier, with: [tom], wake: [tom], episode: Tom takes a call outside }
+  - { at: "2026-03-03 15:00", open: meeting-room, with: [sanne, tom, leo], episode: The written accounts are due }
 stakes:
   blame-game:
     players: [tom, leo]

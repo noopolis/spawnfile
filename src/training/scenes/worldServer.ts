@@ -53,8 +53,8 @@ export class SceneWorldServer {
   /** The nudge envelope a wake carries as its transport text, binding this turn to the world. */
   nudge(member: string, wakeId: string): string {
     const decisionToken = randomBytes(24).toString('base64url');
-    this.decisions.set(decisionToken, { member, decisionId: `decision-${wakeId}`, tick: this.world.minute });
-    return JSON.stringify({ decision_token: decisionToken, run_id: this.runId, tick: this.world.minute, version: WORLD_NUDGE_VERSION });
+    this.decisions.set(decisionToken, { member, decisionId: `decision-${wakeId}`, tick: this.world.second });
+    return JSON.stringify({ decision_token: decisionToken, run_id: this.runId, tick: this.world.second, version: WORLD_NUDGE_VERSION });
   }
 
   async start(): Promise<void> {
@@ -93,15 +93,15 @@ export class SceneWorldServer {
     if (typeof body.request_id !== 'string' || typeof wakeId !== 'string' || wakeId === '') return { status: 400, body: { error: 'request_malformed' } };
     const decisionToken = randomBytes(24).toString('base64url');
     const decisionId = `decision-${wakeId}`;
-    this.decisions.set(decisionToken, { member, decisionId, tick: this.world.minute });
-    return { status: 200, body: { decision_id: decisionId, decision_token: decisionToken, issued_at_tick: this.world.minute, valid_through_tick: this.world.minute + 60 } };
+    this.decisions.set(decisionToken, { member, decisionId, tick: this.world.second });
+    return { status: 200, body: { decision_id: decisionId, decision_token: decisionToken, issued_at_tick: this.world.second, valid_through_tick: this.world.second + 3600 } };
   }
 
   private answer(operation: string, decision: Decision, body: Record<string, unknown>): unknown {
     const { member } = decision;
     const place = this.world.placeOf(member);
     if (operation === 'status') {
-      return { decision_id: decision.decisionId, tick: this.world.minute, clock: this.world.clock, place: place ?? null };
+      return { decision_id: decision.decisionId, tick: this.world.second, clock: this.world.clock, place: place ?? null };
     }
     if (operation === 'capabilities') return { tool_layer: this.tools.id, senses: this.tools.senses, affordances: this.tools.verbs };
     if (operation === 'affordances') return { affordances: this.tools.affordances(this.world, member) };

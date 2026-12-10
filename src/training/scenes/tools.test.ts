@@ -48,22 +48,28 @@ describe('scene verbs', () => {
   it('reads everything audible and readable as one digest, by act or by sense', () => {
     const world = new SceneWorld(scene, 0);
     world.speak('barista', 'Morning.');
-    world.record({ place: 'cafe', kind: 'speech', who: 'barista', to: 'guest', text: 'psst' });
+    sceneVerbs.act(world, 'barista', 'say', 'boss', { text: 'psst', volume: 'whisper' });
     const read = sceneVerbs.act(world, 'guest', 'read', 'here');
-    expect(read).toMatchObject({ disposition: 'queued', effect: 'guest looks and listens.', read: { place: 'cafe', present: ['barista', 'boss'], readable: ['House rule: No laptops.', 'Closed Mondays.'], holding: ['deflect', 'own-up'], tiredness: 0.6, on_the_spot: ['newspaper'] } });
-    expect(read.disposition === 'queued' && read.read?.heard).toEqual([{ clock: 540, who: 'barista', text: 'Morning.' }, { clock: 540, who: 'barista', whispered: true, text: 'psst' }]);
+    expect(read).toMatchObject({ disposition: 'queued', effect: 'guest looks and listens.', read: { place: 'cafe', present: ['barista', 'boss'], readable: ['House rule: No laptops.', 'Closed Mondays.'], holding: ['deflect', 'own-up'], tiredness: expect.closeTo(0.6, 3), on_the_spot: ['newspaper'] } });
+    expect(read.disposition === 'queued' && read.read?.heard).toEqual([{ clock: 32400, who: 'barista', text: 'Morning.' }, { clock: 32400, who: null, text: 'barista whispers to boss, too low to catch.' }]);
     expect(sceneVerbs.observe(world, 'away', 'surroundings')).toMatchObject({ sense: 'read', place: null, present: [], readable: [], tiredness: null, on_the_spot: [] });
     expect(sceneVerbs.observe(world, 'guest', 'read')).toMatchObject({ sense: 'read' });
     expect(sceneVerbs.observe(world, 'guest', 'smell')).toBeUndefined();
   });
 
-  it('says by volume: whisper to one, normal to the place, shout carries as gist next door', () => {
+  it('says by volume: everyone in range hears, in bands by distance', () => {
     const world = new SceneWorld(scene, 0);
-    expect(sceneVerbs.act(world, 'barista', 'say', 'guest', { text: 'just you', volume: 'whisper' })).toMatchObject({ effect: 'barista whispers to guest.' });
-    expect(sceneVerbs.act(world, 'barista', 'say', 'everyone', 'hello all')).toMatchObject({ effect: 'barista says.' });
+    world.move('away', 'street');
+    expect(sceneVerbs.act(world, 'barista', 'say', 'guest', { text: 'just you', volume: 'whisper' }))
+      .toMatchObject({ effect: 'barista whispers to guest.', heard: [{ who: 'guest', band: 'clear' }, { who: 'boss', band: 'gist' }] });
+    expect(sceneVerbs.act(world, 'barista', 'say', 'everyone', 'hello all')).toMatchObject({ effect: 'barista says.', heard: [{ who: 'guest', band: 'clear' }, { who: 'boss', band: 'clear' }] });
     expect(sceneVerbs.act(world, 'barista', 'say', 'boss', { text: 'FIRE', volume: 'shout' })).toMatchObject({ effect: 'barista shouts to boss.' });
-    expect(world.log.map(entry => [entry.place, entry.to ?? null, entry.text])).toEqual([
-      ['cafe', 'guest', '(to guest) just you'], ['cafe', null, 'hello all'], ['cafe', null, '(to boss) FIRE'], ['street', null, 'Someone shouts in the cafe.']]);
+    expect(world.log.filter(entry => entry.kind === 'speech').map(entry => [entry.place, entry.to ?? null, entry.text])).toEqual([
+      ['cafe', 'guest', 'just you'], ['cafe', null, 'hello all'], ['cafe', 'boss', 'FIRE']]);
+    const next = world.perceive('away').map(entry => entry.text);
+    expect(next[0]).toBe('Someone talks in the cafe.');
+    expect(next[1]).toMatch(/^Someone in the cafe: "(FIRE|\.\.\.)"$/u);
+    expect(next).toHaveLength(2);
     for (const input of [{ text: 'x', volume: 'sing' }, '  ', { text: '' }, 7]) expect(sceneVerbs.act(world, 'barista', 'say', 'everyone', input)).toMatchObject({ reason: 'input_not_granted' });
     expect(sceneVerbs.act(world, 'barista', 'say', 'everyone', { text: 'x', volume: 'whisper' })).toMatchObject({ reason: 'whisper_needs_a_listener' });
     expect(sceneVerbs.act(world, 'barista', 'say', 'everyone', { text: 'default' })).toMatchObject({ disposition: 'queued' });

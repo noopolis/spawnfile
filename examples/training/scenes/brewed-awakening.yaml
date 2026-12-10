@@ -5,12 +5,12 @@ premise: >-
   wedged beside the lift to the observation deck. Workplace sitcom, witty, PG-13,
   never breaking the fourth wall. Running gags: Crema-12 invents odd drinks, Max
   solves chaos with eye-rolls, Dev half-codes his feelings, Gus grumbles but tips big.
-clock: { start: "2025-05-23 07:00", turn_minutes: 2, day_end: "12:00", nights: none }
+clock: { start: "2025-05-23 07:00", day_end: "12:00", nights: none }
 director:
   model: opus
-  style: [setup, complication, twist, button]
+  style: [witty and fast, PG-13, running gags pay off]
 judge: { model: opus }
-limits: { scene_turns: 30, quiet_ticks: 3 }
+limits: { episode_turns: 16, quiet_ticks: 3 }
 places:
   counter:
     description: Steel counter, a two-group espresso machine, a chalkboard menu.
@@ -22,9 +22,9 @@ places:
       counter-service:
         staff: [crema-12, max-blackwood]
         menu:
-          espresso: { eases: 0.3 }
-          filter-coffee: { eases: 0.25 }
-          olive-oil-flat-white-v7: { eases: 0.2, text: A glossy flat white with a slick of olive oil. }
+          espresso: { eases: 0.3, seconds: 30 }
+          filter-coffee: { eases: 0.25, seconds: 15 }
+          olive-oil-flat-white-v7: { eases: 0.2, seconds: 90, text: A glossy flat white with a slick of olive oil. }
   tables:
     description: Four small tables against the window onto Alexanderplatz.
     near: [counter]
@@ -91,10 +91,11 @@ cast:
     memories: ["2025-05-01: told the espresso machine its v6 tasted like motor oil."]
     chance: { on_silence: 0.1 }
 schedule:
-  - { at: "07:00", open: counter, with: [crema-12, max-blackwood], scene: Opening up under the tower }
-  - { at: "07:30", arrive: gus-ledger, to: tables, wake: [gus-ledger], scene: Gus and the morning paper }
-  - { at: "08:15", arrive: dev-hayes, to: counter, wake: [dev-hayes], scene: Dev needs fuel }
-  - { at: "09:00", event: { place: lobby, text: The lift opens and a tour group of forty queues past the café. }, scene: The tour group }
+  - { at: "07:00", open: counter, with: [crema-12, max-blackwood], episode: Opening up under the tower }
+  - { at: "07:30", arrive: gus-ledger, to: tables, wake: [gus-ledger], episode: Gus and the morning paper }
+  - { at: "08:15", arrive: dev-hayes, to: counter, wake: [dev-hayes], episode: Dev needs fuel }
+  - { at: "09:00", event: { place: lobby, text: The lift opens and a tour group of forty queues past the café. }, episode: The tour group }
   - { when: { need: tiredness, above: 0.7 }, wake: that }
-  - { at: "10:30", event: { place: counter, text: The grinder jams with a shriek and the machine sputters. }, scene: The grinder jams }
-  - { at: "11:40", leave: gus-ledger }
+  - { at: "10:30", event: { place: counter, text: The grinder jams with a shriek and the machine sputters. }, episode: The grinder jams }
+  - { at: "11:35", open: tables, with: [gus-ledger], episode: Gus settles up }
+  - { at: "11:45", leave: gus-ledger }

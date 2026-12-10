@@ -32,9 +32,9 @@ describe('scene world server', () => {
     server = new SceneWorldServer(new SceneWorld(scene, 0), 'run-1');
     await server.start();
     const nudge = JSON.parse(server.nudge('a', 'wake-1')) as Record<string, unknown>;
-    expect(nudge).toMatchObject({ run_id: 'run-1', tick: 540, version: WORLD_NUDGE_VERSION });
+    expect(nudge).toMatchObject({ run_id: 'run-1', tick: 32400, version: WORLD_NUDGE_VERSION });
     const decision_token = nudge.decision_token as string;
-    expect((await call('status', { decision_token })).body).toEqual({ decision_id: 'decision-wake-1', tick: 540, clock: '2025-01-01 09:00', place: 'room' });
+    expect((await call('status', { decision_token })).body).toEqual({ decision_id: 'decision-wake-1', tick: 32400, clock: '2025-01-01 09:00:00', place: 'room' });
     expect((await call('capabilities', { decision_token })).body).toMatchObject({ tool_layer: 'noopolis.verbs.draft-2026-12-10', senses: ['read'] });
     expect(((await call('affordances', { decision_token })).body.affordances as unknown[]).length).toBe(8);
     expect((await call('observe', { decision_token, sense: 'read' })).body).toMatchObject({ sense: 'read', place: 'room' });
@@ -64,7 +64,7 @@ describe('scene world server', () => {
     expect(server.binding('a')).toEqual({ url: server.url, token: server.tokenFor('a') });
     const claimed = (await call('claim', { request_id: 'r1', wake_id: 'wake-9' })).body;
     expect(Object.keys(claimed).sort()).toEqual(['decision_id', 'decision_token', 'issued_at_tick', 'valid_through_tick']);
-    expect(claimed).toMatchObject({ decision_id: 'decision-wake-9', issued_at_tick: 540, valid_through_tick: 600 });
+    expect(claimed).toMatchObject({ decision_id: 'decision-wake-9', issued_at_tick: 32400, valid_through_tick: 36000 });
     expect((await call('status', { decision_token: claimed.decision_token })).status).toBe(200);
     expect((await call('status', { decision_token: claimed.decision_token }, server.tokenFor('b'))).status).toBe(403);
   });

@@ -37,7 +37,7 @@ describe('scene cast', () => {
     expect(characterInstructions(scene, 'julian')).toContain('# julian');
     expect(voiceInstructions(scene, 'mara', 'shadow')).toContain('# Shadow of Mara');
     expect(deliveryText(scene, 'room', '07:00', [])).toBe('#room (a flat, 07:00)\n(quiet)');
-    expect(deliveryText(scene, 'room', '07:00', [{ minute: 0, place: 'room', kind: 'speech', who: 'julian', text: 'Hola' }, { minute: 0, place: 'room', kind: 'event', text: 'Rain.' }], 'note'))
+    expect(deliveryText(scene, 'room', '07:00', [{ second: 0, minute: 0, place: 'room', kind: 'speech', who: 'julian', text: 'Hola' }, { second: 0, minute: 0, place: 'room', kind: 'event', text: 'Rain.' }], 'note'))
       .toBe('#room (a flat, 07:00)\njulian: Hola\n* Rain.\n\nnote');
     expect(seedText(['one'])).toContain('- one');
     expect(dreamText('2020-03-25 22:30')).toContain('Night after 2020-03-25 22:30');
