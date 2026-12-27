@@ -155,7 +155,7 @@ mode: swarm
 members: [{ id: desk, ref: .. }]
 memory: [{ id: ancestor, store: { kind: json } }]
 `);
-  await writeFile(parent, `${await readFile(parent, "utf8")}memory: [{ id: inherited, store: { kind: json } }]\n`);
+  await writeFile(parent, `${await readFile(parent, "utf8")}external: [editor]\nmemory: [{ id: inherited, store: { kind: json } }]\n`);
   const banksOf = async (member: string): Promise<string[] | undefined> => {
     const trial = await writeTrialProject(outer, path.join(root, `agents/${member}/Spawnfile`), "Candidate.", path.join(root, `trial-${member}`));
     const plan = await buildCompilePlan(trial.manifestPath, { manifestOverrides: trial.manifestOverrides });

@@ -70,10 +70,12 @@ export const writeTrialProject = async (
   const lastPrivate = chain.findLastIndex(({ manifest, memberId }) => !isAgentManifest(manifest) && !isRepresentative(manifest, memberId));
   for (const [index, link] of chain.slice(0, -1).entries()) {
     if (isAgentManifest(link.manifest)) continue;
-    const { networks: _networks, external_participants: _participants, ...team } = link.manifest;
+    const { networks: _networks, external_participants: _participants, external, ...team } = link.manifest;
     const memory = team.memory && withoutScheduledConsolidation(team.memory);
+    const keptExternal = external?.filter((id) => id === link.memberId);
     overrides.set(link.manifestPath, {
       ...team, members: (team.members ?? []).filter((member) => member.id === link.memberId),
+      ...(keptExternal?.length ? { external: keptExternal } : {}),
       ...(memory === undefined ? {} : { memory: index < lastPrivate ? memory.map((bank) => ({ ...bank, access: { members: [] } })) : memory }),
       ...(team.lead === undefined ? {} : { lead: link.memberId! })
     } as Manifest);
