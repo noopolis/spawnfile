@@ -125,6 +125,8 @@ export interface BrowserAgent {
   execution?: Record<string, unknown>;
   tools: readonly BrowserToolGrant[];
   rooms: readonly BrowserRoomBinding[];
+  /** Refs of the memory banks this agent can access, in byte order. */
+  memoryBanks: readonly string[];
 }
 
 export interface BrowserRoom {
@@ -145,11 +147,28 @@ export interface BrowserRoom {
   external_members: readonly string[];
 }
 
+/** Access facts of one declared memory bank. Store kind, path, volume and secrets are never exposed. */
+export interface BrowserMemoryBank {
+  /** Unique in the organization: the bank id, or `<ownerKind>:<ownerId>/<id>` when several banks share that id. */
+  ref: string;
+  /** The declared bank id, unique only within its owner. */
+  id: string;
+  ownerKind: "agent" | "team";
+  /** The agent id, or the team's root-relative source. */
+  ownerId: string;
+  /** `agent` for the owner alone, `team` for every direct slot, `members` when `access.members` restricts it. */
+  scope: "agent" | "members" | "team";
+  /** Concrete agents with access after child teams expand to their representatives. */
+  members: readonly string[];
+  persistenceMode: "durable" | "ephemeral";
+}
+
 export interface BrowserOrganizationInspection {
   name: string;
   teams: readonly BrowserTeam[];
   agents: readonly BrowserAgent[];
   rooms: readonly BrowserRoom[];
+  memoryBanks: readonly BrowserMemoryBank[];
   policy: { present: boolean; decisions: number };
   limits: BrowserOrganizationLimits;
 }
@@ -174,6 +193,11 @@ export interface BrowserOrganization {
   send(message: BrowserMessageInput): BrowserMessageResult;
   /** Reads the delivered messages one account can see. */
   read(account: string, query?: BrowserReadQuery): BrowserReadResult;
+  /**
+   * Whether an agent may read or write a memory bank, named by its `ref`.
+   * Unknown agents, unknown banks and ids shared by several banks are denied.
+   */
+  canAccessMemory(agentId: string, bankRef: string): boolean;
   /** Clears messages and message ids so a new loop starts clean. */
   reset(): void;
   inspect(): BrowserOrganizationInspection;

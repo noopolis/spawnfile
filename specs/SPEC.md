@@ -526,10 +526,10 @@ Rules:
 - `memory[*].retention.forgetting` MUST be `manual`, `decay`, or `ttl`; if omitted, it defaults to `manual`.
 - `memory[*].retention.ttl` MAY declare a duration when `forgetting: ttl`.
 - Agent-level memory banks are available only to that agent.
-- Team-level memory banks are available to all direct concrete members of that team by default.
+- Team-level memory banks are available to all direct member slots of that team by default.
 - `memory[*].access.members` MAY restrict a team-level bank to the listed direct member slots.
 - `memory[*].access.members` MUST name direct member slots of the declaring team.
-- Team-level memory banks do not automatically cross nested team boundaries.
+- A direct agent slot grants the bank to that agent. A direct child-team slot, whether listed or included by default, grants the bank only to the child team's concrete representatives, resolved through `external`, `lead`, or swarm fallback as for parent Moltnet rooms. The child team's other members MUST NOT receive the bank.
 - A parent team may expose a child team's representatives through `external`, `lead`, or swarm fallback, but that does not grant the parent memory access to the child team's memory bank.
 - Memory access principals and scopes MUST be derived from trusted compile/runtime context: concrete agent id, direct team context, current room, current pair, current task, and current artifact context. The model MUST NOT be trusted to declare its own principal.
 - Runtimes with native or in-process memory tooling MAY receive direct memory-kernel access.

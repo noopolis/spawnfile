@@ -1229,7 +1229,7 @@ describe("buildCompilePlan", () => {
     });
   });
 
-  it("defaults team memory access to direct concrete member slots only", async () => {
+  it("defaults team memory access to direct agents and child-team representatives only", async () => {
     const directory = await mkdtemp(path.join(os.tmpdir(), "spawnfile-team-memory-default-"));
     temporaryDirectories.push(directory);
 
@@ -1267,6 +1267,21 @@ describe("buildCompilePlan", () => {
         "    system: AGENTS.md"
       ].join("\n")
     );
+    await ensureDirectory(path.join(directory, "teams", "nested", "agents", "nested-private"));
+    await writeUtf8File(path.join(directory, "teams", "nested", "agents", "nested-private", "AGENTS.md"), "# Private\n");
+    await writeUtf8File(
+      path.join(directory, "teams", "nested", "agents", "nested-private", "Spawnfile"),
+      [
+        'spawnfile_version: "0.1"',
+        "kind: agent",
+        "name: nested-private",
+        "runtime: openclaw",
+        "",
+        "workspace:",
+        "  docs:",
+        "    system: AGENTS.md"
+      ].join("\n")
+    );
     await writeUtf8File(
       path.join(directory, "teams", "nested", "Spawnfile"),
       [
@@ -1281,7 +1296,20 @@ describe("buildCompilePlan", () => {
         "members:",
         "  - id: nested-member",
         "    ref: ./agents/nested-agent",
-        "mode: swarm"
+        "  - id: nested-private",
+        "    ref: ./agents/nested-private",
+        "memory:",
+        "  - id: nested-life",
+        "    store:",
+        "      kind: memory",
+        "  - id: nested-secret",
+        "    access:",
+        "      members: [nested-private]",
+        "    store:",
+        "      kind: memory",
+        "mode: hierarchical",
+        "lead: nested-member",
+        "external: [nested-member]"
       ].join("\n")
     );
     await writeUtf8File(
@@ -1322,14 +1350,22 @@ describe("buildCompilePlan", () => {
       throw new Error("expected both agent nodes");
     }
 
-    expect(memoryAccess).toHaveLength(1);
-    expect(memoryAccess[0]?.agentSource).toBe(workerAgentNode.value.source);
-    expect(memoryAccess[0]?.declaringKind).toBe("team");
-    expect(memoryAccess[0]?.slotId).toBe("worker");
-    expect(memoryAccess[0]?.source).toBe(outerTeam.value.source);
+    expect(memoryAccess).toHaveLength(2);
+    expect(memoryAccess.every((entry) =>
+      entry.declaringKind === "team" && entry.source === outerTeam.value.source)).toBe(true);
+    expect(new Map(memoryAccess.map((entry) => [entry.slotId, entry.agentSource]))).toEqual(new Map([
+      ["nested-member", nestedAgentNode.value.source],
+      ["worker", workerAgentNode.value.source]
+    ]));
 
-    const agentSourceSet = new Set(memoryAccess.map((entry) => entry.agentSource));
-    expect(agentSourceSet).toEqual(new Set([workerAgentNode.value.source]));
+    // The child team's private member does not inherit the parent bank, and no
+    // one outside an access list reaches the child team's own banks.
+    const slotsFor = (bankId: string) => (plan.memoryAccess ?? [])
+      .filter((entry) => entry.bank.id === bankId)
+      .map((entry) => entry.slotId)
+      .sort();
+    expect(slotsFor("nested-life")).toEqual(["nested-member", "nested-private"]);
+    expect(slotsFor("nested-secret")).toEqual(["nested-private"]);
   });
 
   it("applies team memory access lists to only listed direct slots", async () => {

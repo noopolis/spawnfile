@@ -28,15 +28,31 @@ networks:
         kind: sqlite
         path: /var/lib/spawnfile/moltnet/networks/luna-inner/moltnet.sqlite
       auth:
-        mode: open
-        public_read: true
-      human_ingress: true
+        mode: bearer
+        public_read: false
+        agent_registration: disabled
+        client:
+          token_id: luna-representative
+        tokens:
+          - id: luna-representative
+            secret: JUNGIAN_LUNA_REPRESENTATIVE_TOKEN
+            scopes: [attach, observe, write]
+            agents: [luna-representative]
+          - id: luna-animus
+            secret: JUNGIAN_LUNA_ANIMUS_TOKEN
+            scopes: [attach, observe, write]
+            agents: [luna-animus]
+          - id: luna-shadow
+            secret: JUNGIAN_LUNA_SHADOW_TOKEN
+            scopes: [attach, observe, write]
+            agents: [luna-shadow]
+      human_ingress: false
       direct_messages: false
     rooms:
       - id: luna-council
         members: [luna-representative, luna-animus, luna-shadow]
-        visibility: public
-        write_policy: registered_agents
+        visibility: private
+        write_policy: members
 
 memory:
   - id: luna-council

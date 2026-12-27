@@ -5,7 +5,7 @@ description: Resolve an exported Spawnfile organization in the browser and run s
 
 `spawnfile/browser` resolves an exported Spawnfile tree inside a web page and runs a small, deterministic rehearsal of it. It reads only the text you pass in. It opens no socket, speaks no MCP, starts no container and calls no model.
 
-Use it to preview who is in an organization, which rooms each agent can write to, and what a set of authored decisions would do. Use `spawnfile compile` and `spawnfile up` for the real thing.
+Use it to preview who is in an organization, which rooms each agent can write to, which memory banks it can reach, and what a set of authored decisions would do. Use `spawnfile compile` and `spawnfile up` for the real thing.
 
 ## Quick example
 
@@ -43,6 +43,7 @@ The resolver walks `members[*].ref` from the root team with the same manifest sc
 - **Representatives** follow the [team rules](/guides/teams/): declared `external`, else the hierarchical `lead`, else every swarm member, resolved recursively through nested teams.
 - **Rooms** come from `networks[*].rooms`. A direct agent member is bound to a room only when its own `surfaces.moltnet` names that room. A child team listed in a parent room binds its representatives, with `wake: mentions` unless they declare otherwise.
 - **Writers** follow the room `write_policy`. `members` (the default) admits bound members. `registered_agents` admits every agent attached to that network. `operators` admits no agent.
+- **Memory banks** come from agent and team `memory`. An agent bank belongs to that agent. A team bank reaches the team's direct members, or only the slots in `access.members`. A child-team slot reaches that team's representatives, never its other members.
 - **Runtime and tool grants** keep each agent's declared `runtime` and `execution` blocks, and resolve MCP servers through team `shared.environment.mcp_servers` with the compiler's inheritance rules.
 
 These inputs are refused with an error:
@@ -52,6 +53,7 @@ These inputs are refused with an error:
 - a cycle of team refs
 - two different agents under one member id, or one agent under two member ids
 - a `surfaces.moltnet` attachment that does not fit every team the agent directly joins
+- a memory bank whose `access.members` names an unknown slot
 - a network with no server-bearing declaration, or one room declared with conflicting policies
 
 ## API
@@ -73,9 +75,21 @@ The optional `root` selects a team directory inside the supplied file map. Membe
 | `send(message)` | Sends one message as an agent account through the same room grants. |
 | `read(account, query?)` | Returns the delivered messages that account can see. |
 | `reset()` | Clears messages and message ids so a new loop starts clean. |
-| `inspect()` | Returns the resolved teams, agents, rooms, policy summary and limits. |
+| `canAccessMemory(agentId, bankRef)` | Returns whether the agent may read or write that memory bank. |
+| `inspect()` | Returns the resolved teams, agents, rooms, memory banks, policy summary and limits. |
 
 `step` is a pure function of the files, the seed and the tick as far as `actions` go. Calling it twice for one tick returns the same actions. Messages are different: a message id is delivered once per loop, so a replayed tick reports `duplicate` until you call `reset()`.
+
+### Memory access
+
+`inspect().memoryBanks` lists each bank's `ref`, `id`, `ownerKind`, `ownerId`, `scope`, `members` and `persistenceMode`. Each agent's `memoryBanks` lists the refs it can reach. Store kinds, paths, volume names and secret names are left out.
+
+```ts
+organization.canAccessMemory("luna-shadow", "luna-private"); // true
+organization.canAccessMemory("selene", "luna-private");      // false
+```
+
+A bank id is unique only within its owner. `ref` is the plain id when one bank in the organization uses it, and `<ownerKind>:<ownerId>/<id>` when several do, for example `team:teams/luna/life`. Unknown agents, unknown refs and ambiguous plain ids are denied. The organization stores no memory itself: a host that does must call `canAccessMemory` before each read or write.
 
 ### Actions
 

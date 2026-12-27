@@ -15,6 +15,7 @@ import type {
   MemoryStore
 } from "../manifest/index.js";
 import { slugify } from "./helpers.js";
+import { resolveTeamRepresentatives } from "./moltnetRepresentativeResolution.js";
 
 const resolveMemoryIndex = (index?: MemoryIndex): ResolvedMemoryBank["index"] => ({
   graph: {
@@ -119,15 +120,40 @@ const getTeamNodes = (plan: CompilePlan): Map<string, ResolvedTeamNode> =>
       .map((node) => [node.value.source, node.value as ResolvedTeamNode])
   );
 
-const resolveTeamMembersForBank = (
+interface TeamBankGrant {
+  agentSource: string;
+  slotId: string;
+}
+
+/**
+ * Resolves one direct member slot of a bank's declaring team into concrete
+ * agents. A child-team slot reaches only that team's representatives, the same
+ * boundary parent Moltnet rooms use, so a parent bank never exposes itself to
+ * the child team's private members.
+ */
+const resolveTeamBankGrants = (
+  plan: CompilePlan,
   team: ResolvedTeamNode,
-  members?: string[]
-): string[] => {
-  if (members !== undefined) {
-    return members;
+  teamBySource: Map<string, ResolvedTeamNode>,
+  member: ResolvedTeamNode["members"][number],
+  bankId: string
+): TeamBankGrant[] => {
+  if (member.kind === "agent") {
+    return [{ agentSource: member.nodeSource, slotId: member.id }];
   }
 
-  return team.members.filter((member) => member.kind === "agent").map((member) => member.id);
+  const childTeam = teamBySource.get(member.nodeSource);
+  if (!childTeam) {
+    throw new SpawnfileError(
+      "validation_error",
+      `Unable to resolve team member ${member.id} in team ${team.name} for memory bank ${bankId}`
+    );
+  }
+
+  return resolveTeamRepresentatives(plan, childTeam, [team.source]).map((representative) => ({
+    agentSource: representative.agentSource,
+    slotId: representative.memberId
+  }));
 };
 
 export const resolvePlanMemoryAccess = (plan: CompilePlan): void => {
@@ -149,41 +175,34 @@ export const resolvePlanMemoryAccess = (plan: CompilePlan): void => {
 
   for (const team of teamBySource.values()) {
     for (const bank of team.memory ?? []) {
-      const allowedMembers = resolveTeamMembersForBank(team, bank.access?.members);
-      const validMemberIds = new Set(team.members.map((member) => member.id));
-
-      if (bank.access?.members) {
-        for (const memberId of bank.access.members) {
-          if (!validMemberIds.has(memberId)) {
-            throw new SpawnfileError(
-              "validation_error",
-              `Team ${team.name} memory bank ${bank.id} references unknown member ${memberId}`
-            );
-          }
-        }
-      }
+      const allowedMembers = bank.access?.members ?? team.members.map((member) => member.id);
 
       for (const memberId of allowedMembers) {
         const member = team.members.find((memberRef) => memberRef.id === memberId);
-        if (!member || member.kind !== "agent") {
-          continue;
-        }
-
-        const agentNode = agentBySource.get(member.nodeSource);
-        if (!agentNode) {
+        if (!member) {
           throw new SpawnfileError(
             "validation_error",
-            `Unable to resolve agent member ${memberId} in team ${team.name} for memory bank ${bank.id}`
+            `Team ${team.name} memory bank ${bank.id} references unknown member ${memberId}`
           );
         }
 
-        memoryAccess.push({
-          agentSource: agentNode.source,
-          declaringKind: "team",
-          slotId: memberId,
-          source: team.source,
-          bank
-        });
+        for (const grant of resolveTeamBankGrants(plan, team, teamBySource, member, bank.id)) {
+          const agentNode = agentBySource.get(grant.agentSource);
+          if (!agentNode) {
+            throw new SpawnfileError(
+              "validation_error",
+              `Unable to resolve agent member ${grant.slotId} in team ${team.name} for memory bank ${bank.id}`
+            );
+          }
+
+          memoryAccess.push({
+            agentSource: agentNode.source,
+            declaringKind: "team",
+            slotId: grant.slotId,
+            source: team.source,
+            bank
+          });
+        }
       }
     }
   }

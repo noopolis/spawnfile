@@ -21,6 +21,8 @@ execution:
 surfaces:
   moltnet:
     - network: luna_inner
+      auth:
+        token_id: luna-shadow
       rooms:
         luna-council:
           wake: mentions

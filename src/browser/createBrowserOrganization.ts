@@ -2,6 +2,7 @@ import { SpawnfileError } from "../shared/errors.js";
 
 import { resolveRuntimeGrant, resolveToolGrants } from "./grants.js";
 import { BROWSER_ORGANIZATION_LIMITS, POLICY_FILE_PATH, SIMFILE_IDENTIFIER_PATTERN_SOURCE } from "./limits.js";
+import { resolveMemory } from "./memory.js";
 import { compareText, normalizeFileKey } from "./paths.js";
 import { type BrowserAgentAction, type BrowserAgentDecision, chooseAction, isMindDecision, parseBrowserAgentPolicy } from "./policy.js";
 import { displaySource, resolveOrganizationGraph, resolveRepresentatives } from "./resolveOrganization.js";
@@ -66,6 +67,7 @@ export const createBrowserOrganization = (
   const root = options.root ? normalizeFileKey(options.root) : "";
   const graph = resolveOrganizationGraph(fileMap, root);
   const { bindings, rooms } = resolveRooms(graph);
+  const memory = resolveMemory(graph);
   const agentIds = [...graph.agents.keys()];
 
   const agents = [...graph.agents.values()].map((agent): BrowserAgent => ({
@@ -74,6 +76,7 @@ export const createBrowserOrganization = (
     memberships: agent.memberships
       .map((membership) => ({ slot: membership.slot, team: displaySource(membership.teamSource), teamName: membership.teamName }))
       .sort((left, right) => compareText(left.team, right.team)),
+    memoryBanks: memory.access.get(agent.id) ?? [],
     name: agent.manifest.name,
     principal_id: `agent:${agent.id}`,
     rooms: bindings.get(agent.id) ?? [],
@@ -101,6 +104,7 @@ export const createBrowserOrganization = (
   const inspection: BrowserOrganizationInspection = deepFreeze({
     agents,
     limits: BROWSER_ORGANIZATION_LIMITS,
+    memoryBanks: memory.banks,
     name: (graph.teams.get(graph.rootSource) as { manifest: { name: string } }).manifest.name,
     policy: { decisions: decisions.length, present: policySource !== undefined },
     rooms,
@@ -177,6 +181,7 @@ export const createBrowserOrganization = (
 
   return Object.freeze({
     agentIds: Object.freeze(agentIds),
+    canAccessMemory: (agentId: string, bankRef: string) => memory.access.get(agentId)?.includes(bankRef) ?? false,
     inspect: () => inspection,
     read: transport.read,
     reset: () => { pending.clear(); answered.clear(); transport.reset(); },
