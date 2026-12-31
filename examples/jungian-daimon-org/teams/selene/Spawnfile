@@ -28,15 +28,31 @@ networks:
         kind: sqlite
         path: /var/lib/spawnfile/moltnet/networks/selene-inner/moltnet.sqlite
       auth:
-        mode: open
-        public_read: true
-      human_ingress: true
+        mode: bearer
+        public_read: false
+        agent_registration: disabled
+        client:
+          token_id: selene-representative
+        tokens:
+          - id: selene-representative
+            secret: JUNGIAN_SELENE_REPRESENTATIVE_TOKEN
+            scopes: [attach, observe, write]
+            agents: [selene-representative]
+          - id: selene-animus
+            secret: JUNGIAN_SELENE_ANIMUS_TOKEN
+            scopes: [attach, observe, write]
+            agents: [selene-animus]
+          - id: selene-shadow
+            secret: JUNGIAN_SELENE_SHADOW_TOKEN
+            scopes: [attach, observe, write]
+            agents: [selene-shadow]
+      human_ingress: false
       direct_messages: false
     rooms:
       - id: selene-council
         members: [selene-representative, selene-animus, selene-shadow]
-        visibility: public
-        write_policy: registered_agents
+        visibility: private
+        write_policy: members
 
 memory:
   - id: selene-council

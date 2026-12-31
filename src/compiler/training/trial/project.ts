@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { getManifestPath, resolveProjectPath } from "../../../filesystem/index.js";
-import { isAgentManifest, isReferencedMember, loadManifest, type Manifest } from "../../../manifest/index.js";
+import { isAgentManifest, isReferencedMember, loadManifest, type Manifest, type TeamManifest } from "../../../manifest/index.js";
 import { SpawnfileError } from "../../../shared/index.js";
 
 /** The candidate's instructions become this agent's system document. */
@@ -22,6 +22,12 @@ const withoutScheduledConsolidation = (memory: NonNullable<Manifest["memory"]>):
     const { schedule: _schedule, ...consolidation } = bank.consolidation;
     return { ...bank, consolidation: { ...consolidation, mode: "disabled" } };
   });
+
+/** Whether a member speaks for its team in a parent context, before the trial trims the team around it. */
+const isRepresentative = (team: TeamManifest, memberId: string | undefined): boolean => {
+  const selected = team.external ?? (team.mode === "hierarchical" && team.lead ? [team.lead] : undefined);
+  return selected === undefined || selected.includes(memberId!);
+};
 
 /** The member chain from a team down to the subject's manifest, by referenced members. */
 const chainTo = async (teamPath: string, subjectPath: string, seen = new Set<string>()): Promise<{ manifestPath: string; manifest: Manifest; memberId?: string }[] | null> => {
@@ -45,7 +51,9 @@ const chainTo = async (teamPath: string, subjectPath: string, seen = new Set<str
  * with manifests replaced in memory: each team on the way down keeps only the member leading to the
  * subject and no networks or external participants; the subject loses its surfaces (federation), schedule
  * and training block and takes the candidate prompt as its system document. Memory banks remain available
- * with scheduled consolidation disabled so trial wakes come only from the training caller.
+ * with scheduled consolidation disabled so trial wakes come only from the training caller. Trimming makes
+ * the kept member its team's lead, so a team above a private member grants its banks to no one: that member
+ * never had them.
  */
 export const writeTrialProject = async (
   projectManifestPath: string, agentManifestPath: string, instructions: string, directory: string
@@ -59,12 +67,16 @@ export const writeTrialProject = async (
   const instructionsPath = path.join(directory, TRIAL_INSTRUCTIONS_FILE);
   await writeFile(instructionsPath, instructions);
   const overrides = new Map<string, Manifest>();
-  for (const link of chain.slice(0, -1)) {
+  const lastPrivate = chain.findLastIndex(({ manifest, memberId }) => !isAgentManifest(manifest) && !isRepresentative(manifest, memberId));
+  for (const [index, link] of chain.slice(0, -1).entries()) {
     if (isAgentManifest(link.manifest)) continue;
-    const { networks: _networks, external_participants: _participants, ...team } = link.manifest;
+    const { networks: _networks, external_participants: _participants, external, ...team } = link.manifest;
+    const memory = team.memory && withoutScheduledConsolidation(team.memory);
+    const keptExternal = external?.filter((id) => id === link.memberId);
     overrides.set(link.manifestPath, {
       ...team, members: (team.members ?? []).filter((member) => member.id === link.memberId),
-      ...(team.memory === undefined ? {} : { memory: withoutScheduledConsolidation(team.memory) }),
+      ...(keptExternal?.length ? { external: keptExternal } : {}),
+      ...(memory === undefined ? {} : { memory: index < lastPrivate ? memory.map((bank) => ({ ...bank, access: { members: [] } })) : memory }),
       ...(team.lead === undefined ? {} : { lead: link.memberId! })
     } as Manifest);
   }

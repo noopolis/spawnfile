@@ -38,6 +38,7 @@ describe("createBrowserOrganization", () => {
         { slot: "kit", team: "teams/desk", teamName: "desk" },
         { slot: "kit", team: "teams/desk/teams/press", teamName: "press" }
       ],
+      memoryBanks: [],
       name: "kit",
       principal_id: "agent:kit",
       rooms: [{ network: "local", room: "floor", via: "representative", wake: "mentions" }],

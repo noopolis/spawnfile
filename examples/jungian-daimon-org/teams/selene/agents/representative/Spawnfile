@@ -21,6 +21,8 @@ execution:
 surfaces:
   moltnet:
     - network: selene_inner
+      auth:
+        token_id: selene-representative
       rooms:
         selene-council:
           wake: mentions

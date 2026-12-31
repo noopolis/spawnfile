@@ -11,6 +11,15 @@ Each representative must consult its inner council room before answering:
 - `luna-council` for Luna
 - `selene-council` for Selene
 
+Each council is private: only its three members can read or write it, and each
+member attaches with its own bearer token. The servers refuse self-registration,
+anonymous reads and human ingress. Set these secrets before `spawnfile up`, for
+both `LUNA` and `SELENE`:
+
+- `JUNGIAN_<SELF>_REPRESENTATIVE_TOKEN`
+- `JUNGIAN_<SELF>_ANIMUS_TOKEN`
+- `JUNGIAN_<SELF>_SHADOW_TOKEN`
+
 Use this seed for live wake checks:
 
 1) Post one message containing `SF-JUNGIAN-SEEK` in `commons`.

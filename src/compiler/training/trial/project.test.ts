@@ -143,6 +143,28 @@ memory:
   });
 });
 
+it("does not give a private member the parent banks its team's lead holds", async () => {
+  const root = await team();
+  const parent = path.join(root, "Spawnfile");
+  const outer = path.join(root, "outer/Spawnfile");
+  await mkdir(path.dirname(outer));
+  await writeFile(outer, `spawnfile_version: "0.1"
+kind: team
+name: newsroom
+mode: swarm
+members: [{ id: desk, ref: .. }]
+memory: [{ id: ancestor, store: { kind: json } }]
+`);
+  await writeFile(parent, `${await readFile(parent, "utf8")}external: [editor]\nmemory: [{ id: inherited, store: { kind: json } }]\n`);
+  const banksOf = async (member: string): Promise<string[] | undefined> => {
+    const trial = await writeTrialProject(outer, path.join(root, `agents/${member}/Spawnfile`), "Candidate.", path.join(root, `trial-${member}`));
+    const plan = await buildCompilePlan(trial.manifestPath, { manifestOverrides: trial.manifestOverrides });
+    return plan.memoryAccess?.map(({ bank }) => bank.id);
+  };
+  expect(await banksOf("editor")).toEqual(["ancestor", "inherited"]);
+  expect(await banksOf("writer")).toEqual(["inherited"]);
+});
+
 it("refuses a subject that is not a member of the project", async () => {
   const root = await team();
   const other = await team();

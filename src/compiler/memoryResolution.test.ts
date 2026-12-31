@@ -56,11 +56,19 @@ const team = (members: ResolvedTeamNode["members"]): ResolvedTeamNode => ({
 
 const plan = (
   group: ResolvedTeamNode,
-  agents: ResolvedAgentNode[]
+  agents: ResolvedAgentNode[],
+  childTeams: ResolvedTeamNode[] = []
 ): CompilePlan => ({
   edges: [],
   nodes: [
     { id: "team:group", kind: "team", runtimeName: null, slug: "group", value: group },
+    ...childTeams.map((value) => ({
+      id: `team:${value.name}`,
+      kind: "team" as const,
+      runtimeName: null,
+      slug: value.name,
+      value
+    })),
     ...agents.map((value) => ({
       id: `agent:${value.name}`,
       kind: "agent" as const,
@@ -140,7 +148,7 @@ describe("memory resolution", () => {
     expect(resolved[3]?.store).toEqual({ dsn_secret: "MEMORY_DSN", kind: "postgres" });
   });
 
-  it("assigns private and shared banks, skips team members, and deduplicates access", () => {
+  it("assigns private and shared banks and deduplicates access", () => {
     const alpha = agent("alpha");
     alpha.memory = resolveDeclaredMemoryBanks(
       [bank("private")],
@@ -149,12 +157,11 @@ describe("memory resolution", () => {
       alpha.name
     );
     const group = team([
-      { id: "alpha", kind: "agent", nodeSource: alpha.source, runtimeName: "picoclaw" },
-      { id: "nested", kind: "team", nodeSource: "/org/nested/Spawnfile", runtimeName: null }
+      { id: "alpha", kind: "agent", nodeSource: alpha.source, runtimeName: "picoclaw" }
     ]);
     group.memory = resolveDeclaredMemoryBanks([
       bank("shared"),
-      bank("selected", { access: { members: ["alpha", "alpha", "nested"] } })
+      bank("selected", { access: { members: ["alpha", "alpha"] } })
     ], group.source, "team", group.name);
     const current = plan(group, [alpha]);
 
@@ -192,5 +199,89 @@ describe("memory resolution", () => {
       missingTeam.name
     ) as ResolvedMemoryBank[];
     expect(() => resolvePlanMemoryAccess(missingAgent)).toThrow(/Unable to resolve agent member alpha/);
+  });
+
+  describe("nested teams", () => {
+    const slots = (...agents: ResolvedAgentNode[]): ResolvedTeamNode["members"] =>
+      agents.map((value) => ({
+        id: value.name, kind: "agent", nodeSource: value.source, runtimeName: "picoclaw"
+      }));
+    const teamSlot = (value: ResolvedTeamNode): ResolvedTeamNode["members"][number] =>
+      ({ id: value.name, kind: "team", nodeSource: value.source, runtimeName: null });
+    const childTeam = (
+      name: string,
+      members: ResolvedTeamNode["members"],
+      overrides: Partial<ResolvedTeamNode> = {}
+    ): ResolvedTeamNode => ({ ...team(members), name, source: `/org/teams/${name}/Spawnfile`, ...overrides });
+    const withBanks = (value: ResolvedTeamNode, banks: MemoryBank[]): ResolvedTeamNode => {
+      value.memory = resolveDeclaredMemoryBanks(banks, value.source, "team", value.name);
+      return value;
+    };
+    const readers = (current: CompilePlan, bankId: string): string[] =>
+      (current.memoryAccess ?? [])
+        .filter((entry) => entry.bank.id === bankId)
+        .map((entry) => entry.agentSource.split("/")[2]!)
+        .sort();
+
+    const councilPlan = (): { current: CompilePlan; agents: Record<string, ResolvedAgentNode> } => {
+      const [ego, persona, shadow, self, mara] = ["ego", "persona", "shadow", "self", "mara"].map(agent);
+      const luna = withBanks(childTeam("luna", slots(ego!, persona!, shadow!, self!), {
+        external: ["ego"], externalExplicit: true, lead: "ego", mode: "hierarchical"
+      }), [
+        bank("luna-life"),
+        bank("luna-listed", { access: { members: ["ego", "persona", "shadow", "self"] } }),
+        bank("luna-shadow", { access: { members: ["shadow"] } })
+      ]);
+      const org = withBanks(team([...slots(mara!), teamSlot(luna)]), [
+        bank("org"),
+        bank("org-luna", { access: { members: ["luna"] } }),
+        bank("org-mara", { access: { members: ["mara"] } })
+      ]);
+      const current = plan(org, [ego!, persona!, shadow!, self!, mara!], [luna]);
+      resolvePlanMemoryAccess(current);
+      return { agents: { ego: ego!, mara: mara!, shadow: shadow! }, current };
+    };
+
+    it("gives a parent bank to the child team's representatives and never its private members", () => {
+      const { agents, current } = councilPlan();
+      expect(readers(current, "org")).toEqual(["ego", "mara"]);
+      expect(readers(current, "org-luna")).toEqual(["ego"]);
+      expect(readers(current, "org-mara")).toEqual(["mara"]);
+      expect(agents.ego!.memoryAccess?.find((entry) => entry.bank.id === "org"))
+        .toMatchObject({ declaringKind: "team", slotId: "ego", source: "/org/Spawnfile" });
+      expect(agents.shadow!.memoryAccess?.map((entry) => entry.bank.id))
+        .toEqual(["luna-life", "luna-listed", "luna-shadow"]);
+    });
+
+    it("keeps a child team's own banks inside that team and its access list", () => {
+      const { agents, current } = councilPlan();
+      expect(readers(current, "luna-life")).toEqual(["ego", "persona", "self", "shadow"]);
+      expect(readers(current, "luna-listed")).toEqual(["ego", "persona", "self", "shadow"]);
+      expect(readers(current, "luna-shadow")).toEqual(["shadow"]);
+      expect(agents.mara!.memoryAccess?.map((entry) => entry.bank.id).sort()).toEqual(["org", "org-mara"]);
+    });
+
+    it("follows representatives through several levels and swarm fallback", () => {
+      const [kit, ivy, hidden] = ["kit", "ivy", "hidden"].map(agent);
+      const press = childTeam("press", slots(kit!, ivy!));
+      const desk = childTeam("desk", [teamSlot(press), ...slots(hidden!)], {
+        lead: "press", mode: "hierarchical"
+      });
+      const current = plan(withBanks(team([teamSlot(desk)]), [bank("org")]), [kit!, ivy!, hidden!], [desk, press]);
+      resolvePlanMemoryAccess(current);
+      expect(readers(current, "org")).toEqual(["ivy", "kit"]);
+      expect(hidden!.memoryAccess).toBeUndefined();
+    });
+
+    it("rejects an unresolved child team and a representative cycle", () => {
+      const missing = childTeam("missing", []);
+      expect(() => resolvePlanMemoryAccess(plan(withBanks(team([teamSlot(missing)]), [bank("org")]), [])))
+        .toThrow(/Unable to resolve team member missing/);
+
+      const loop = childTeam("loop", []);
+      const org = withBanks(team([teamSlot(loop)]), [bank("org")]);
+      loop.members = [{ id: "back", kind: "team", nodeSource: org.source, runtimeName: null }];
+      expect(() => resolvePlanMemoryAccess(plan(org, [], [loop]))).toThrow(/Cycle detected/);
+    });
   });
 });
